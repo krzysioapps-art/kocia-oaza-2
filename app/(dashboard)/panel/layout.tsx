@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import {
     Cat,
     ClipboardList,
-    HeartHandshake,
     LayoutDashboard,
     LogOut,
 } from "lucide-react";
@@ -33,11 +32,6 @@ const navItems: NavItem[] = [
         href: "/panel/zgloszenia",
         label: "Zgłoszenia",
         icon: ClipboardList,
-    },
-    {
-        href: "/panel/zbiorki",
-        label: "Zbiórki",
-        icon: HeartHandshake,
     },
     {
         href: "/",

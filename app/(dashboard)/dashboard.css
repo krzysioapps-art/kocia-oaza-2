@@ -544,13 +544,6 @@
     line-height: 1.5;
 }
 
-.dashboard-home-card--fundraisers
-.dashboard-home-card__icon {
-    background: rgba(239, 180, 73, 0.13);
-
-    color: #b47a19;
-}
-
 .dashboard-home-card--bazarek
 .dashboard-home-card__icon {
     background: rgba(120, 104, 190, 0.1);
