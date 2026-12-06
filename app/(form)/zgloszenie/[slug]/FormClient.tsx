@@ -1,10 +1,18 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 import Container from "@/app/components/ui/Container";
-import Heading from "@/app/components/ui/Heading";
 import Button from "@/app/components/ui/Button";
+import ChoiceButton from "@/app/components/ui/ChoiceButton";
+import {
+    adoptionFormLimits,
+    adoptionReasonMinLength,
+    aloneTimes,
+    homeTypes,
+    isAdoptionEmail,
+    isAdoptionPhone,
+} from "@/lib/adoption/form-validation";
 
 import { ArrowLeft, ArrowRight, Heart, Home, CheckCircle } from "lucide-react";
 
@@ -40,76 +48,108 @@ const getPrimaryImage = (cat: Cat) => {
     );
 };
 
+const initialForm = {
+    name: "",
+    email: "",
+    phone: "",
+    homeType: "",
+    balcony: "",
+    secured: "",
+    people: "",
+    children: "",
+    childrenAge: "",
+    agreement: "",
+    aloneTime: "",
+    experience: "",
+    experienceDesc: "",
+    reason: "",
+    type: "",
+};
+
+type ValidatedField = "name" | "email" | "phone" | "reason";
+
 export default function FormClient({ cat }: Props) {
     const [step, setStep] = useState(0);
-
-    // 🔥 tylko to zmienione — inicjalizacja żeby nie było undefined
-    const [form, setForm] = useState<any>({
-        name: "",
-        email: "",
-        phone: "",
-        homeType: "",
-        balcony: "",
-        secured: "",
-        people: "",
-        children: "",
-        childrenAge: "",
-        agreement: "",
-        aloneTime: "",
-        experience: "",
-        experienceDesc: "",
-        reason: "",
-        type: "",
-    });
+    const [form, setForm] = useState(initialForm);
+    const [submitError, setSubmitError] = useState("");
+    const [submitting, setSubmitting] = useState(false);
+    const [touched, setTouched] = useState<Partial<Record<ValidatedField, boolean>>>({});
+    const [attemptedStep, setAttemptedStep] = useState<number | null>(null);
 
     const catName = cat?.name || "kota 🐾";
 
-    const update = (field: string, value: any) => {
-        setForm((prev: any) => ({ ...prev, [field]: value }));
+    const update = (field: keyof typeof initialForm, value: string) => {
+        setForm((prev) => ({ ...prev, [field]: value }));
+        setSubmitError("");
     };
 
-    const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
-
-    useEffect(() => {
-        if (!isMobile) {
-            const input = document.querySelector("input, textarea");
-            if (input) (input as HTMLElement).focus();
-        }
-    }, [step]);
+    const markTouched = (field: ValidatedField) => {
+        setTouched((previous) => ({ ...previous, [field]: true }));
+    };
 
     /* =========================
        🔐 WALIDACJE
     ========================= */
 
-    const isStep1Valid = form.name && form.email && form.phone;
+    const isBalconyAnswerComplete = form.balcony === "no" || Boolean(form.secured);
+    const isStep5Valid = form.reason.trim().length >= adoptionReasonMinLength;
+    const showStepErrors = attemptedStep === step;
 
-    const isStep2Valid =
-        form.homeType &&
-        form.balcony &&
-        (form.balcony === "no" || form.secured);
-
-    const isStep3Valid = form.agreement === "yes";
-
-    const isStep4Valid = form.aloneTime;
-
-    const isStep5Valid = form.reason?.length >= 20;
-
-    const canNext =
-        (step === 1 && isStep1Valid) ||
-        (step === 2 && isStep2Valid) ||
-        (step === 3 && isStep3Valid) ||
-        (step === 4 && isStep4Valid) ||
-        (step === 5 && isStep5Valid);
+    const contactErrors = {
+        name: !form.name.trim() ? "Wpisz imię i nazwisko." : "",
+        email: !isAdoptionEmail(form.email) ? "Podaj poprawny adres e-mail." : "",
+        phone: !isAdoptionPhone(form.phone) ? "Podaj poprawny numer telefonu." : "",
+    };
+    const visibleContactErrors = {
+        name: (showStepErrors || touched.name) && contactErrors.name,
+        email: (showStepErrors || touched.email) && contactErrors.email,
+        phone: (showStepErrors || touched.phone) && contactErrors.phone,
+    };
+    const stepHints = [
+        "",
+        Object.values(contactErrors).filter(Boolean).join(" "),
+        [
+            !form.homeType && "Wybierz typ mieszkania.",
+            !form.balcony && "Odpowiedz, czy masz balkon.",
+            form.balcony === "yes" && !isBalconyAnswerComplete && "Wybierz odpowiedź o zabezpieczeniu balkonu.",
+        ].filter(Boolean).join(" "),
+        form.agreement !== "yes" ? "Do wysłania zgłoszenia potrzebna jest zgoda wszystkich domowników." : "",
+        !form.aloneTime ? "Wybierz, ile godzin kot spędzałby sam w domu." : "",
+    ];
+    const stepHint = stepHints[step];
+    const visibleStepHint = step === 1
+        ? Object.values(visibleContactErrors).filter(Boolean).join(" ")
+        : showStepErrors && stepHint;
+    const showReasonError = !isStep5Valid && (showStepErrors || touched.reason);
 
     const [success, setSuccess] = useState(false);
 
+    const goToStep = (nextStep: number) => {
+        setAttemptedStep(null);
+        setStep(nextStep);
+    };
+
+    const handleNext = () => {
+        if (stepHint) {
+            setAttemptedStep(step);
+            return;
+        }
+        goToStep(step + 1);
+    };
+
     const handleSubmit = async () => {
+        if (submitting) return;
+        if (!isStep5Valid) {
+            setAttemptedStep(step);
+            return;
+        }
+        setSubmitting(true);
+        setSubmitError("");
+
         try {
-            const res = await fetch("/api/adoption", {
+            const response = await fetch("/api/adoption", {
                 method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
+                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     cat_id: cat?.id ?? null,
                     form_type: form.type,
@@ -117,56 +157,43 @@ export default function FormClient({ cat }: Props) {
                 }),
             });
 
-            if (!res.ok) throw new Error();
+            if (!response.ok) {
+                const result: unknown = await response.json().catch(() => null);
+                if (response.status === 400 && result && typeof result === "object"
+                    && "error" in result && typeof result.error === "string") {
+                    setSubmitError(result.error);
+                    return;
+                }
+                throw new Error("Nie udało się wysłać zgłoszenia");
+            }
 
             setSuccess(true);
-
-            // reset form
-            setForm({
-                name: "",
-                email: "",
-                phone: "",
-                homeType: "",
-                balcony: "",
-                secured: "",
-                people: "",
-                children: "",
-                childrenAge: "",
-                agreement: "",
-                aloneTime: "",
-                experience: "",
-                experienceDesc: "",
-                reason: "",
-                type: "",
-            });
-
-            setStep(0);
-
-        } catch (err) {
-            console.error(err);
-            alert("Błąd wysyłki 😿"); // to możesz później też podmienić
+        } catch {
+            setSubmitError("Nie udało się wysłać zgłoszenia. Spróbuj ponownie.");
+        } finally {
+            setSubmitting(false);
         }
     };
 
     if (success) {
         return (
-            <main className="form-page">
-                <Container>
-                    <div className="form-container form-success">
+            <main className="adoption-page">
+                <Container width="narrow">
+                    <div className="adoption-form form-success">
 
                         <div className="form-success__icon">
                             <CheckCircle size={48} />
                         </div>
 
-                        <h2 className="form-success__title">
+                        <h1 className="type-title">
                             Zgłoszenie wysłane!
-                        </h2>
+                        </h1>
 
-                        <p className="form-success__text">
+                        <p className="type-body">
                             Dziękujemy!
                         </p>
 
-                        <p className="text-sm">
+                        <p className="type-caption">
                             Skontaktujemy się z Tobą wkrótce.
                         </p>
 
@@ -181,14 +208,15 @@ export default function FormClient({ cat }: Props) {
     }
 
     return (
-        <main className="form-page">
-            <Container>
-                <div className="form-container">
+        <main className="adoption-page">
+            <Container width="narrow">
+                <div className="adoption-form">
 
                     <Button
                         href={cat?.slug ? `/koty/${cat.slug}` : "/koty"}
                         mode="outline"
                         className="button--icon"
+                        ariaLabel={cat?.slug ? "Wróć do profilu kota" : "Wróć do listy kotów"}
                     >
                         <ArrowLeft size={18} />
                     </Button>
@@ -201,19 +229,19 @@ export default function FormClient({ cat }: Props) {
                                     style={{ width: `${(step / 5) * 100}%` }}
                                 />
                             </div>
-                            <p className="text-sm text-center">
+                            <p className="type-caption text-center">
                                 Krok {step} z 5
                             </p>
                         </>
                     )}
 
-                    <Heading level="md">
+                    <h1 className="type-title">
                         {step === 0
                             ? "Formularz zgłoszeniowy"
                             : form.type === "temporary"
                                 ? `Daj dom tymczasowy dla ${catName}`
                                 : `Adoptuj ${catName}`}
-                    </Heading>
+                    </h1>
 
                     {cat?.id ? (
                         <div className="form-cat">
@@ -238,29 +266,33 @@ export default function FormClient({ cat }: Props) {
                             </p>
 
                             <div className="grid-2">
-                                <div
-                                    className={`card-base card-base--center ${form.type === "adoption" ? "active" : ""}`}
+                                <button
+                                    type="button"
+                                    className="card-base card-base--center control-focus"
+                                    aria-pressed={form.type === "adoption"}
                                     onClick={() => {
                                         update("type", "adoption");
-                                        setStep(1);
+                                        goToStep(1);
                                     }}
                                 >
-                                    <Home />
-                                    <h3>Dom stały</h3>
-                                    <p>Chcę adoptować kota</p>
-                                </div>
+                                    <Home aria-hidden="true" />
+                                    <span className="type-card">Dom stały</span>
+                                    <span>Chcę adoptować kota</span>
+                                </button>
 
-                                <div
-                                    className={`card-base card-base--center ${form.type === "temporary" ? "active" : ""}`}
+                                <button
+                                    type="button"
+                                    className="card-base card-base--center control-focus"
+                                    aria-pressed={form.type === "temporary"}
                                     onClick={() => {
                                         update("type", "temporary");
-                                        setStep(1);
+                                        goToStep(1);
                                     }}
                                 >
-                                    <Heart />
-                                    <h3>Dom tymczasowy</h3>
-                                    <p>Chcę pomóc tymczasowo</p>
-                                </div>
+                                    <Heart aria-hidden="true" />
+                                    <span className="type-card">Dom tymczasowy</span>
+                                    <span>Chcę pomóc tymczasowo</span>
+                                </button>
                             </div>
                         </>
                     )}
@@ -268,65 +300,91 @@ export default function FormClient({ cat }: Props) {
                     {/* STEP 1 */}
                     {step === 1 && (
                         <>
-                            <h3>Dane kontaktowe</h3>
+                            <h2 className="type-section">Dane kontaktowe</h2>
 
-                            <label>Imię i nazwisko</label>
-                            <input
-                                value={form.name}
-                                className={!form.name ? "input-error" : ""}
-                                onChange={(e) => update("name", e.target.value)}
-                            />
+                            <div className="floating-field">
+                                <input
+                                    id="adoption-name"
+                                    placeholder=" "
+                                    value={form.name}
+                                    maxLength={adoptionFormLimits.name}
+                                    className={visibleContactErrors.name ? "input-error" : ""}
+                                    aria-invalid={Boolean(visibleContactErrors.name)}
+                                    autoComplete="name"
+                                    onBlur={() => markTouched("name")}
+                                    onChange={(e) => update("name", e.target.value)}
+                                />
+                                <label htmlFor="adoption-name">Imię i nazwisko</label>
+                            </div>
 
-                            <label>Email</label>
-                            <input
-                                value={form.email}
-                                className={!form.email ? "input-error" : ""}
-                                onChange={(e) => update("email", e.target.value)}
-                            />
+                            <div className="floating-field">
+                                <input
+                                    id="adoption-email"
+                                    placeholder=" "
+                                    value={form.email}
+                                    maxLength={adoptionFormLimits.email}
+                                    className={visibleContactErrors.email ? "input-error" : ""}
+                                    aria-invalid={Boolean(visibleContactErrors.email)}
+                                    type="email"
+                                    autoComplete="email"
+                                    onBlur={() => markTouched("email")}
+                                    onChange={(e) => update("email", e.target.value)}
+                                />
+                                <label htmlFor="adoption-email">Adres e-mail</label>
+                            </div>
 
-                            <label>Telefon</label>
-                            <input
-                                value={form.phone}
-                                className={!form.phone ? "input-error" : ""}
-                                onChange={(e) => update("phone", e.target.value)}
-                            />
+                            <div className="floating-field">
+                                <input
+                                    id="adoption-phone"
+                                    placeholder=" "
+                                    value={form.phone}
+                                    maxLength={adoptionFormLimits.phone}
+                                    className={visibleContactErrors.phone ? "input-error" : ""}
+                                    aria-invalid={Boolean(visibleContactErrors.phone)}
+                                    type="tel"
+                                    autoComplete="tel"
+                                    onBlur={() => markTouched("phone")}
+                                    onChange={(e) => update("phone", e.target.value)}
+                                />
+                                <label htmlFor="adoption-phone">Numer telefonu</label>
+                            </div>
                         </>
                     )}
 
                     {/* STEP 2 */}
                     {step === 2 && (
                         <>
-                            <h3>Twoje mieszkanie</h3>
+                            <h2 className="type-section">Twoje mieszkanie</h2>
 
                             <div className="form-section">
                                 <p>Typ mieszkania</p>
                                 <div className="button-group">
-                                    {["flat", "house"].map((type) => (
-                                        <button
+                                    {homeTypes.map((type) => (
+                                        <ChoiceButton
                                             key={type}
-                                            className={form.homeType === type ? "active" : ""}
+                                            selected={form.homeType === type}
                                             onClick={() => update("homeType", type)}
                                         >
                                             {type === "flat" ? "Mieszkanie" : "Dom"}
-                                        </button>
+                                        </ChoiceButton>
                                     ))}
                                 </div>
                             </div>
 
                             <div className="form-section">
-                                <p>Balkon</p>
+                                <p>Czy masz balkon?</p>
                                 <div className="button-group">
-                                    <button className={form.balcony === "yes" ? "active" : ""} onClick={() => update("balcony", "yes")}>Tak</button>
-                                    <button className={form.balcony === "no" ? "active" : ""} onClick={() => update("balcony", "no")}>Nie</button>
+                                    <ChoiceButton selected={form.balcony === "yes"} onClick={() => update("balcony", "yes")}>Tak</ChoiceButton>
+                                    <ChoiceButton selected={form.balcony === "no"} onClick={() => update("balcony", "no")}>Nie</ChoiceButton>
                                 </div>
                             </div>
 
                             {form.balcony === "yes" && (
                                 <div className="form-section">
-                                    <p>Zabezpieczenie</p>
+                                    <p>Czy balkon jest zabezpieczony dla kota?</p>
                                     <div className="button-group">
-                                        <button className={form.secured === "yes" ? "active" : ""} onClick={() => update("secured", "yes")}>Tak</button>
-                                        <button className={form.secured === "no" ? "active" : ""} onClick={() => update("secured", "no")}>Zabezpieczę</button>
+                                        <ChoiceButton selected={form.secured === "yes"} onClick={() => update("secured", "yes")}>Tak</ChoiceButton>
+                                        <ChoiceButton selected={form.secured === "no"} onClick={() => update("secured", "no")}>Zabezpieczę</ChoiceButton>
                                     </div>
                                     {form.secured === "no" && (
                                         <p className="info">
@@ -341,39 +399,46 @@ export default function FormClient({ cat }: Props) {
                     {/* STEP 3 */}
                     {step === 3 && (
                         <>
-                            <h3>Domownicy</h3>
+                            <h2 className="type-section">Domownicy</h2>
 
-                            <div className="form-section">
-                                <label>Ile osób mieszka w domu?</label>
-                                <input value={form.people} onChange={(e) => update("people", e.target.value)} />
+                            <div className="form-section floating-field">
+                                <input
+                                    id="adoption-people"
+                                    placeholder=" "
+                                    value={form.people}
+                                    maxLength={adoptionFormLimits.people}
+                                    onChange={(e) => update("people", e.target.value)}
+                                />
+                                <label htmlFor="adoption-people">Liczba domowników (opcjonalnie)</label>
                             </div>
 
                             <div className="form-section">
-                                <p>Czy są dzieci?</p>
+                                <p>Czy w domu mieszkają dzieci? (opcjonalnie)</p>
                                 <div className="button-group">
-                                    <button className={form.children === "yes" ? "active" : ""} onClick={() => update("children", "yes")}>Tak</button>
-                                    <button className={form.children === "no" ? "active" : ""} onClick={() => update("children", "no")}>Nie</button>
+                                    <ChoiceButton selected={form.children === "yes"} onClick={() => update("children", "yes")}>Tak</ChoiceButton>
+                                    <ChoiceButton selected={form.children === "no"} onClick={() => update("children", "no")}>Nie</ChoiceButton>
                                 </div>
                             </div>
 
                             {form.children === "yes" && (
-                                <div className="form-section">
-                                    <label>Wiek dzieci</label>
-                                    <input value={form.childrenAge} onChange={(e) => update("childrenAge", e.target.value)} />
+                                <div className="form-section floating-field">
+                                    <input
+                                        id="adoption-children-age"
+                                        placeholder=" "
+                                        value={form.childrenAge}
+                                        maxLength={adoptionFormLimits.childrenAge}
+                                        onChange={(e) => update("childrenAge", e.target.value)}
+                                    />
+                                    <label htmlFor="adoption-children-age">Wiek dzieci (opcjonalnie)</label>
                                 </div>
                             )}
 
                             <div className="form-section">
-                                <p>Czy wszyscy się zgadzają?</p>
+                                <p>Czy wszyscy domownicy zgadzają się na przyjęcie kota?</p>
                                 <div className="button-group">
-                                    <button className={form.agreement === "yes" ? "active" : ""} onClick={() => update("agreement", "yes")}>Tak</button>
-                                    <button className={form.agreement === "no" ? "active" : ""} onClick={() => update("agreement", "no")}>Nie</button>
+                                    <ChoiceButton selected={form.agreement === "yes"} onClick={() => update("agreement", "yes")}>Tak</ChoiceButton>
+                                    <ChoiceButton selected={form.agreement === "no"} onClick={() => update("agreement", "no")}>Nie</ChoiceButton>
                                 </div>
-                                {form.agreement === "no" && (
-                                    <p className="warning">
-                                        Zgoda wszystkich domowników jest konieczna
-                                    </p>
-                                )}
                             </div>
 
 
@@ -383,42 +448,52 @@ export default function FormClient({ cat }: Props) {
                     {/* STEP 4 */}
                     {step === 4 && (
                         <>
-                            <h3>Opieka</h3>
+                            <h2 className="type-section">Opieka</h2>
 
-                            <div className="button-group">
-                                {["0-2", "2-4", "4-6", "6-8", "8+"].map((t) => (
-                                    <button key={t} className={form.aloneTime === t ? "active" : ""} onClick={() => update("aloneTime", t)}>
+                            <p id="adoption-alone-time">
+                                Ile godzin w ciągu typowego dnia kot spędzałby sam w domu?
+                            </p>
+                            <div className="button-group" role="group" aria-labelledby="adoption-alone-time">
+                                {aloneTimes.map((t) => (
+                                    <ChoiceButton
+                                        key={t}
+                                        selected={form.aloneTime === t}
+                                        onClick={() => update("aloneTime", t)}
+                                    >
                                         {t} h
-                                    </button>
+                                    </ChoiceButton>
                                 ))}
                             </div>
 
-                            <p>Czy miałeś kiedyś kota?</p>
+                            <p>Czy masz doświadczenie w opiece nad kotem? (opcjonalnie)</p>
 
                             <div className="button-group">
-                                <button
-                                    className={form.experience === "yes" ? "active" : ""}
+                                <ChoiceButton
+                                    selected={form.experience === "yes"}
                                     onClick={() => update("experience", "yes")}
                                 >
                                     Tak, mam doświadczenie
-                                </button>
+                                </ChoiceButton>
 
-                                <button
-                                    className={form.experience === "no" ? "active" : ""}
+                                <ChoiceButton
+                                    selected={form.experience === "no"}
                                     onClick={() => update("experience", "no")}
                                 >
                                     Nie, to mój pierwszy kot
-                                </button>
+                                </ChoiceButton>
                             </div>
 
                             {form.experience === "yes" && (
-                                <>
-                                    <label>Opisz swoje doświadczenie</label>
+                                <div className="floating-field">
                                     <textarea
+                                        id="adoption-experience"
+                                        placeholder=" "
                                         value={form.experienceDesc}
+                                        maxLength={adoptionFormLimits.experienceDesc}
                                         onChange={(e) => update("experienceDesc", e.target.value)}
                                     />
-                                </>
+                                    <label htmlFor="adoption-experience">Opis doświadczenia (opcjonalnie)</label>
+                                </div>
                             )}
 
                             {form.experience === "no" && (
@@ -432,47 +507,61 @@ export default function FormClient({ cat }: Props) {
                     {/* STEP 5 */}
                     {step === 5 && (
                         <>
-                            <h3>Dlaczego chcesz adoptować?</h3>
+                            <h2 className="type-section" id="adoption-reason-question">
+                                {form.type === "temporary"
+                                    ? "Dlaczego chcesz zostać domem tymczasowym dla kota?"
+                                    : "Dlaczego chcesz adoptować kota?"}
+                            </h2>
 
-                            <textarea value={form.reason} onChange={(e) => update("reason", e.target.value)} />
+                            <div className="floating-field">
+                                <textarea
+                                    id="adoption-reason"
+                                    aria-labelledby="adoption-reason-question adoption-reason-label"
+                                    placeholder=" "
+                                    aria-describedby="adoption-reason-minimum"
+                                    aria-invalid={Boolean(showReasonError)}
+                                    value={form.reason}
+                                    maxLength={adoptionFormLimits.reason}
+                                    onBlur={() => markTouched("reason")}
+                                    onChange={(e) => update("reason", e.target.value)}
+                                />
+                                <label id="adoption-reason-label" htmlFor="adoption-reason">Uzasadnienie</label>
+                            </div>
 
-                            <p className="text-sm">
-                                {form.reason.length}/20
+                            <p id="adoption-reason-minimum" className={showReasonError ? "warning" : "type-caption"}>
+                                Minimum {adoptionReasonMinLength} znaków.
                             </p>
-
-                            {form.reason.length < 20 && (
-                                <p className="warning">
-                                    Minimum 20 znaków
-                                </p>
-                            )}
                         </>
                     )}
+
+                    {submitError && <p className="warning" role="alert">{submitError}</p>}
 
                     {/* NAV */}
                     {step > 0 && (
                         <div className="form-nav">
-                            <Button mode="outline" onClick={() => setStep(step - 1)}>
+                            <Button mode="outline" size="large" onClick={() => goToStep(step - 1)} disabled={submitting}>
                                 Wstecz
                             </Button>
 
                             {step < 5 ? (
-                                <Button onClick={() => setStep(step + 1)} disabled={!canNext}>
+                                <Button size="large" onClick={handleNext}>
                                     Dalej <ArrowRight size={16} />
                                 </Button>
                             ) : (
                                 <Button
+                                    size="large"
                                     onClick={handleSubmit}
-                                    disabled={!isStep5Valid}
+                                    disabled={submitting}
                                 >
-                                    Wyślij zgłoszenie 🐾
+                                    {submitting ? "Wysyłanie…" : "Wyślij zgłoszenie 🐾"}
                                 </Button>
                             )}
                         </div>
                     )}
 
-                    {step > 0 && !canNext && (
-                        <p className="warning text-center">
-                            Uzupełnij wymagane pola, aby przejść dalej
+                    {visibleStepHint && (
+                        <p className="warning text-center" role="status">
+                            {visibleStepHint}
                         </p>
                     )}
 

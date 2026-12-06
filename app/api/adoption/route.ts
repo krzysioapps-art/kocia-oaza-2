@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { sendEmail } from "@/lib/email";
+import { validateAdoptionSubmission } from "@/lib/adoption/form-validation";
 
 function escapeHtml(value: unknown) {
   return String(value ?? "")
@@ -11,71 +12,48 @@ function escapeHtml(value: unknown) {
 }
 
 export async function POST(req: Request) {
+  const body: unknown = await req.json().catch(() => null);
+  const validated = validateAdoptionSubmission(body);
+  if (!validated.submission) {
+    return Response.json({ error: validated.error }, { status: 400 });
+  }
+
+  const { cat_id, data, form_type } = validated.submission;
+
   try {
     const supabase = await createClient();
-
-    const body = await req.json();
-
-    const {
-      cat_id,
-      data,
-      form_type,
-    } = body;
-
-    if (!data) {
-      return Response.json(
-        { error: "Brak danych formularza" },
-        { status: 400 }
-      );
-    }
-
-    // =========================
-    // 1. ZAPIS ZGŁOSZENIA
-    // =========================
-
-    const { error } = await supabase
-      .from("adoption_forms")
-      .insert([
-        {
-          cat_id,
-          data,
-          form_type,
-          status: "new",
-        },
-      ]);
-
-    if (error) {
-      throw error;
-    }
-
-    // =========================
-    // 2. POBIERZ NAZWĘ KOTA
-    // =========================
 
     let catName = "Nie wskazano";
 
     if (cat_id) {
-      const { data: cat } = await supabase
+      const { data: cat, error } = await supabase
         .from("cats")
         .select("name")
         .eq("id", cat_id)
         .maybeSingle();
 
-      if (cat?.name) {
-        catName = cat.name;
+      if (error) throw error;
+      if (!cat) {
+        return Response.json({ error: "Nie znaleziono wybranego kota." }, { status: 400 });
       }
+
+      catName = cat.name || catName;
     }
+
+    const { error } = await supabase.from("adoption_forms").insert({
+      cat_id,
+      data,
+      form_type,
+      status: "new",
+    });
+
+    if (error) throw error;
 
     // =========================
     // 3. TYP ZGŁOSZENIA
     // =========================
 
-    const formTypeLabel =
-      form_type === "temporary"
-        ? "Dom tymczasowy"
-        : form_type === "adoption"
-          ? "Adopcja"
-          : form_type || "Nie określono";
+    const formTypeLabel = form_type === "temporary" ? "Dom tymczasowy" : "Adopcja";
 
     // =========================
     // 4. NAZWY PÓL

@@ -783,7 +783,7 @@ export default function PublicCatsGrid({
                     {search && (
                         <button
                             type="button"
-                            className="public-cats__search-clear"
+                            className="public-cats__search-clear control-focus"
                             onClick={() =>
                                 setSearch("")
                             }
@@ -818,7 +818,7 @@ export default function PublicCatsGrid({
                                                 filter.value
                                             }
                                             type="button"
-                                            className={`public-cats__filter ${active
+                                            className={`public-cats__filter control-focus ${active
                                                     ? "is-active"
                                                     : ""
                                                 } public-cats__filter--${filter.value}`}
@@ -862,7 +862,7 @@ export default function PublicCatsGrid({
                                                 filter.value
                                             }
                                             type="button"
-                                            className={`public-cats__filter ${active
+                                            className={`public-cats__filter control-focus ${active
                                                     ? "is-active"
                                                     : ""
                                                 }`}
@@ -915,7 +915,7 @@ export default function PublicCatsGrid({
                                                 filter.value
                                             }
                                             type="button"
-                                            className={`public-cats__filter ${active
+                                            className={`public-cats__filter control-focus ${active
                                                     ? "is-active"
                                                     : ""
                                                 }`}
@@ -963,7 +963,7 @@ export default function PublicCatsGrid({
                                                 <button
                                                     key={tag}
                                                     type="button"
-                                                    className={`public-cats__filter ${active
+                                                    className={`public-cats__filter control-focus ${active
                                                             ? "is-active"
                                                             : ""
                                                         }`}
@@ -992,7 +992,8 @@ export default function PublicCatsGrid({
 
                 <button
                     type="button"
-                    className="public-cats__mobile-filter-button"
+                    className="public-cats__mobile-filter-button control-focus"
+                    aria-expanded={isFilterModalOpen}
                     onClick={
                         openFilterModal
                     }
@@ -1090,7 +1091,7 @@ export default function PublicCatsGrid({
                                                     filter.value
                                                 }
                                                 type="button"
-                                                className={`public-cats__modal-option ${active
+                                                className={`public-cats__modal-option control-focus ${active
                                                         ? "is-active"
                                                         : ""
                                                     } public-cats__modal-option--${filter.value}`}
@@ -1143,7 +1144,7 @@ export default function PublicCatsGrid({
                                                     filter.value
                                                 }
                                                 type="button"
-                                                className={`public-cats__modal-option ${active
+                                                className={`public-cats__modal-option control-focus ${active
                                                         ? "is-active"
                                                         : ""
                                                     }`}
@@ -1205,7 +1206,7 @@ export default function PublicCatsGrid({
                                                     filter.value
                                                 }
                                                 type="button"
-                                                className={`public-cats__modal-option ${active
+                                                className={`public-cats__modal-option control-focus ${active
                                                         ? "is-active"
                                                         : ""
                                                     }`}
@@ -1462,16 +1463,16 @@ export default function PublicCatsGrid({
 
                                     <div className="public-cat-card__body">
                                         <div className="public-cat-card__heading">
-                                            <h2>
+                                            <h2 className="type-card">
                                                 {cat.name}
                                             </h2>
 
-                                            <span className="public-cat-card__arrow">
+                                            <span className="public-cat-card__arrow" aria-hidden="true">
                                                 →
                                             </span>
                                         </div>
 
-                                        <div className="public-cat-card__meta">
+                                        <div className="public-cat-card__meta type-caption">
                                             {cat.gender ===
                                                 "male" && (
                                                     <span>

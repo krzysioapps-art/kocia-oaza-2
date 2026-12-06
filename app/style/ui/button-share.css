@@ -4,9 +4,9 @@
 
 .cat-share .share-root {
   position: relative;
-  width: 40px;
-  height: 40px;
-  flex: 0 0 40px;
+  width: var(--control-height);
+  height: var(--control-height);
+  flex: 0 0 var(--control-height);
 }
 
 /* BUTTON */

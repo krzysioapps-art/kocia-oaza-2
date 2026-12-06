@@ -9,6 +9,7 @@
     --color-bg: #ffffff;
     --color-bg-alt: #f5f5f7;
     --color-text: #000000;
+    --color-text-muted: #666;
 
     /* BACKGROUND / UI */
 
@@ -27,11 +28,25 @@
 
     /* UI */
     --color-border: #e5e5e5;
+    --color-control-error: #c0392b;
+    --control-height: 48px;
+    --control-height-compact: 40px;
+
+    --font-size-title: clamp(26px, 2.4vw, 34px);
+    --font-size-section: clamp(20px, 1.8vw, 24px);
+    --font-size-card: clamp(18px, 1.65vw, 22px);
+    --font-size-body: 16px;
+    --font-size-caption: 14px;
+    --line-height-heading: 1.25;
+    --line-height-body: 1.6;
+    --line-height-caption: 1.4;
 
     --radius-pill: 9999px;
 
     --navbar-height: 64px;
 
+    --container-width: 1200px;
+    --container-narrow-content-width: 560px;
     --container-padding: 24px;
 
     --radius-sm: 8px;
@@ -101,10 +116,15 @@ a {
 /* ---------- LAYOUT ---------- */
 
 .container {
-    max-width: 1200px;
+    max-width: var(--container-width);
     height: 100%;
     margin: 0 auto;
     padding: 0 var(--container-padding);
+}
+
+.container--narrow {
+    width: 100%;
+    max-width: calc(var(--container-narrow-content-width) + 2 * var(--container-padding));
 }
 
 .section {
@@ -261,6 +281,38 @@ a {
 }
 /* ---------- TYPOGRAPHY ---------- */
 
+.type-title,
+.type-section,
+.type-card {
+    font-family: var(--font-quicksand), system-ui, sans-serif;
+    font-weight: 700;
+    line-height: var(--line-height-heading);
+    overflow-wrap: anywhere;
+}
+
+.type-title {
+    font-size: var(--font-size-title);
+}
+
+.type-section {
+    font-size: var(--font-size-section);
+}
+
+.type-card {
+    font-size: var(--font-size-card);
+}
+
+.type-body {
+    font-size: var(--font-size-body);
+    line-height: var(--line-height-body);
+}
+
+.type-caption {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-caption);
+    line-height: var(--line-height-caption);
+}
+
 .heading {
     font-weight: 400;
     line-height: 1.2;
@@ -290,7 +342,7 @@ a {
 /* ---------- BUTTON ---------- */
 
 .button {
-    height: 40px;
+    min-height: var(--control-height-compact);
     padding: 0 20px;
     border-radius: var(--radius-pill);
 
@@ -308,6 +360,42 @@ a {
 
     gap: 8px;
     font-family: inherit;
+}
+
+.button--large {
+    min-height: var(--control-height);
+}
+
+.button:focus-visible,
+.control-focus:focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: 3px;
+}
+
+.choice-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--control-height-compact);
+    padding-inline: var(--space-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font: inherit;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+@media (hover: hover) {
+    .choice-button:hover {
+        background: var(--color-bg-alt);
+    }
+}
+
+.choice-button[aria-pressed="true"] {
+    border-color: var(--color-accent-1-strong);
+    background: var(--color-accent-1);
 }
 
 .button:hover {
@@ -567,8 +655,7 @@ a {
 }
 
 .button--icon {
-    width: 40px;
-    height: 40px;
+    width: var(--control-height-compact);
     padding: 0;
 
     display: inline-flex;

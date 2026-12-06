@@ -8,8 +8,10 @@
   padding-top: var(--space-5);
   padding-bottom: var(--space-5);
 
-  padding-left: var(--container-padding);
-  padding-right: var(--container-padding);
+  padding-inline: calc(
+    var(--container-padding) +
+    max(0px, (100% - var(--container-width)) / 2)
+  );
 
   scrollbar-width: none;
 }
@@ -20,13 +22,4 @@
 
 .slider {
   width: 100%;
-}
-
-/* DESKTOP */
-
-@media (min-width: 1200px) {
-  .slider__track {
-    padding-left: calc((100% - 1200px) / 2 + 24px);
-    padding-right: calc((100% - 1200px) / 2 + 24px);
-  }
 }

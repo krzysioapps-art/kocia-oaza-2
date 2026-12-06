@@ -2,19 +2,15 @@ import Container from "./Container";
 
 type Props = {
     children: React.ReactNode;
-    variant?: "default" | "alt" | "yell";
+    variant?: "default" | "alt" | "yell" | "green";
+    className?: string;
 };
 
-export default function Section({ children, variant = "default" }: Props) {
-    const variantClass =
-        variant === "alt"
-            ? "section--alt"
-            : variant === "yell"
-                ? "section--yell"
-                : "";
+export default function Section({ children, variant = "default", className }: Props) {
+    const variantClass = variant === "default" ? "" : `section--${variant}`;
 
     return (
-        <section className={`section ${variantClass}`}>
+        <section className={["section", variantClass, className].filter(Boolean).join(" ")}>
             <Container>{children}</Container>
         </section>
     );

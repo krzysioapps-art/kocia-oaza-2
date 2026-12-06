@@ -5,6 +5,7 @@ type ButtonProps = {
   children: React.ReactNode;
   variant?: Variant;
   mode?: Mode;
+  size?: "default" | "large";
 
   type?: "button" | "submit" | "reset";
 
@@ -14,12 +15,14 @@ type ButtonProps = {
   target?: string;
   rel?: string;
   className?: string;
+  ariaLabel?: string;
 };
 
 export default function Button({
   children,
   variant = "primary",
   mode = "solid",
+  size = "default",
 
   type = "button",
 
@@ -29,12 +32,14 @@ export default function Button({
   target,
   rel,
   className,
+  ariaLabel,
 }: ButtonProps) {
   const classes = [
     "button",
     mode === "outline"
       ? `button--outline-${variant}`
       : `button--${variant}`,
+    size === "large" && "button--large",
     disabled && "button--disabled",
     className,
   ]
@@ -50,6 +55,7 @@ export default function Button({
         rel={rel}
         className={classes}
         aria-disabled={disabled}
+        aria-label={ariaLabel}
       >
         {children}
       </a>
@@ -63,6 +69,7 @@ export default function Button({
       className={classes}
       onClick={onClick}
       disabled={disabled}
+      aria-label={ariaLabel}
     >
       {children}
     </button>

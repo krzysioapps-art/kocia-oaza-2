@@ -1,5 +1,7 @@
 import PostList from "@/app/components/news/PostList";
 import CatTabs from "@/app/components/ui/CatTabs";
+import Container from "@/app/components/ui/Container";
+import Button from "@/app/components/ui/Button";
 import { Clock, CheckCircle } from "lucide-react";
 import SimilarCatsSlider from "@/app/components/koty/SimilarCatsSlider";
 import { createClient } from "@/lib/supabase/server";
@@ -157,7 +159,7 @@ export default async function CatPage({ params }: PageProps) {
 
             <div className="cat-header">
                 <div className="cat-header__top">
-                    <div className="container cat-header__center">
+                    <Container className="cat-header__center">
 
                         <div className="cat-avatar-wrap">
                             <img
@@ -167,43 +169,47 @@ export default async function CatPage({ params }: PageProps) {
                             />
                         </div>
 
-                        <h1 className="cat-name">{cat.name}</h1>
+                        <h1 className="cat-name type-title">{cat.name}</h1>
 
 
-                        <div className="cat-age">
+                        <div className="cat-age type-caption">
                             <span className="cat-age__label">Wiek:</span>
                             <span className="cat-age__value">
                                 {formatAge(cat.birth_date) || "Brak danych"}
                             </span>
                         </div>
 
-                    </div>
+                    </Container>
                 </div>
             </div>
 
             <div className="cat-header__sticky">
-                <div className="container cat-header__row">
+                <Container className="cat-header__row">
 
                     <CatTabs />
 
                     {!isAdopted && (
                         <div className={`cat-actions ${hasVirtual ? "cat-actions--3" : "cat-actions--2"}`}>
 
-                            <a
+                            <Button
                                 href={`/zgloszenie/${cat.slug}`}
-                                className="cat-cta cat-cta--primary"
+                                size="large"
+                                className="cat-cta"
                             >
                                 Adoptuj
-                            </a>
+                            </Button>
 
                             {hasVirtual && (
-                                <a
+                                <Button
                                     href={cat.virtual_adoption_url}
-                                    className="cat-cta cat-cta--outline"
+                                    mode="outline"
+                                    size="large"
+                                    className="cat-cta"
                                     target="_blank"
+                                    rel="noopener noreferrer"
                                 >
                                     Adoptuj wirtualnie
-                                </a>
+                                </Button>
                             )}
 
                             <div className="cat-share">
@@ -213,12 +219,12 @@ export default async function CatPage({ params }: PageProps) {
                         </div>
                     )}
 
-                </div>
+                </Container>
             </div>
 
             <section className="section section--alt cat-section">
 
-                <div className="container">
+                <Container>
                     {!isAdopted && waitingLabel && (
                         <div className="cat-urgency card-base">
                             <Clock size={16} />
@@ -231,7 +237,7 @@ export default async function CatPage({ params }: PageProps) {
                             <aside className="cat-sidebar" id="info">
 
                                 <div className="card-base variant--primary">
-                                    <h3>Podstawowe informacje</h3>
+                                    <h2 className="type-card">Podstawowe informacje</h2>
 
                                     <div>Status: {getStatusLabel(cat.status)}</div>
                                     <div>Lokalizacja: {cat.location ?? "Brak danych"}</div>
@@ -243,7 +249,7 @@ export default async function CatPage({ params }: PageProps) {
                                 </div>
 
                                 <div className="card-base variant--tertiary" id="health">
-                                    <h3>Stan zdrowia</h3>
+                                    <h2 className="type-card">Stan zdrowia</h2>
 
                                     <div>
                                         <CheckCircle size={16} /> Sterylizacja: {cat.sterilized ? "Tak" : "Nie"}
@@ -267,10 +273,10 @@ export default async function CatPage({ params }: PageProps) {
                         <section className="cat-main">
 
                             <div className="cat-story card-base" id="story">
-                                <h2>Historia {cat.name}</h2>
+                                <h2 className="type-section">Historia {cat.name}</h2>
 
                                 {cat.description ? (
-                                    <p>{cat.description}</p>
+                                    <p className="type-body">{cat.description}</p>
                                 ) : (
                                     <div className="news-feed__empty">
                                         <p>Brak opisu dla tego kota</p>
@@ -279,12 +285,12 @@ export default async function CatPage({ params }: PageProps) {
                             </div>
 
                             <div className="cat-media card-base" id="media">
-                                <h2>Zdjęcia i filmy</h2>
+                                <h2 className="type-section">Zdjęcia i filmy</h2>
                                 <CatMedia media={allMedia} />
                             </div>
 
                             <div className="cat-posts" id="posts">
-                                <h2>Aktualności o {cat.name}</h2>
+                                <h2 className="type-section">Aktualności o {cat.name}</h2>
                                 <PostList catId={cat.id} />
                             </div>
 
@@ -297,7 +303,7 @@ export default async function CatPage({ params }: PageProps) {
                         </section>
 
                     </div>
-                </div>
+                </Container>
             </section>
         </main>
     );

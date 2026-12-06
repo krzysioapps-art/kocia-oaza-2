@@ -40,6 +40,13 @@ that an anonymous client cannot read it.
 Set `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and
 `CLOUDINARY_API_SECRET` to enable media uploads and deletion from the panel.
 
+### Deferred Cloudinary follow-up
+
+Verify that production media uploads use the authenticated `/api/upload/cats`
+endpoint. Configure the Cloudinary credentials if needed, then test uploading
+and deleting a test asset. Disable `kocia_oaza_unsigned` once the authenticated
+flow works and any other consumers of that preset have been checked.
+
 ## Getting Started
 
 First, run the development server:

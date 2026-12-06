@@ -13,12 +13,6 @@ export default function ShareButton({ title, url }: Props) {
 
   const finalUrl =
     url ?? (typeof window !== "undefined" ? window.location.href : "");
-  const getUrl = () => {
-    if (url) return url;
-    if (typeof window !== "undefined") return window.location.href;
-    return "";
-  };
-
   const [copied, setCopied] = useState(false);
 
   const copyLink = async () => {
@@ -75,13 +69,15 @@ export default function ShareButton({ title, url }: Props) {
     <div className="share-root">
       <button
         type="button"
-        className="share-btn"
+        className="share-btn control-focus"
+        aria-label="Udostępnij profil kota"
+        aria-expanded={open}
         onClick={(e) => {
           e.stopPropagation();
           setOpen(!open);
         }}
       >
-        <FaShareAlt size={18} />
+        <FaShareAlt size={18} aria-hidden="true" />
       </button>
 
       {open && (

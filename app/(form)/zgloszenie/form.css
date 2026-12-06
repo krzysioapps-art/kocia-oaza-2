@@ -2,20 +2,17 @@
    🧾 FORM PAGE
    ========================= */
 
-.form-page {
-    min-height: 100vh;
+.adoption-page {
+    min-height: 100svh;
+    padding-block: var(--space-4);
     display: flex;
     align-items: center;
     justify-content: center;
     background: var(--color-bg-alt);
 }
 
-.form-container {
+.adoption-form {
     width: 100%;
-    max-width: 560px;
-    margin-left: auto;
-    margin-right: auto;
-
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
@@ -25,16 +22,6 @@
     border-radius: var(--radius-lg);
 
     box-shadow: 0 12px 40px rgba(0, 0, 0, 0.06);
-}
-
-.form-page>.container {
-    width: 100%;
-}
-
-.form-content {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
 }
 
 .form-section {
@@ -49,7 +36,7 @@
    📊 PROGRESS
    ========================= */
 
-.progress {
+:where(.adoption-page) .progress {
     width: 100%;
     height: 6px;
     background: var(--color-bg-alt);
@@ -57,7 +44,7 @@
     overflow: hidden;
 }
 
-.progress__bar {
+:where(.adoption-page) .progress__bar {
     height: 100%;
     background: var(--color-accent-1-strong);
     transition: width 0.3s ease;
@@ -67,47 +54,39 @@
    🧠 TYPO / TEXT
    ========================= */
 
-.form-container h3 {
-    font-size: 20px;
-    margin-bottom: 4px;
-}
-
-.text {
+:where(.adoption-page) .text {
     text-align: center;
-}
-
-.text-sm {
-    font-size: 13px;
-    opacity: 0.7;
 }
 
 /* =========================
    🧩 STEP 0 (cards)
    ========================= */
 
-.grid-2 {
+:where(.adoption-page) .grid-2 {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: var(--space-2);
 }
 
-.card-base--center {
+:where(.adoption-page) .card-base--center {
     align-items: center;
     text-align: center;
+    background: var(--color-bg);
+    color: inherit;
+    font: inherit;
     cursor: pointer;
-
-    transition: transform 0.2s ease, box-shadow 0.2s ease, border 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
     border: 1px solid var(--color-border);
 }
 
-.card-base--center:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+@media (hover: hover) {
+    :where(.adoption-page) .card-base--center:hover {
+        background: var(--color-bg-alt);
+    }
 }
 
-/* ACTIVE CARD */
-.card-base--center.active {
-    border: 2px solid var(--color-accent-1-strong);
+:where(.adoption-page) .card-base--center[aria-pressed="true"] {
+    border-color: var(--color-accent-1-strong);
     background: var(--color-accent-1);
 }
 
@@ -115,13 +94,13 @@
    📝 INPUTS
    ========================= */
 
-label {
-    font-size: 13px;
-    opacity: 0.7;
+:where(.adoption-page) label {
+    font-size: var(--font-size-caption);
+    color: var(--color-text-muted);
 }
 
-input,
-textarea {
+:where(.adoption-page) input,
+:where(.adoption-page) textarea {
     width: 100%;
     padding: 12px 14px;
 
@@ -131,66 +110,87 @@ textarea {
     font-size: 16px;
     font-family: inherit;
 
-    transition: all 0.2s ease;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
-input:focus,
-textarea:focus {
-    outline: none;
+:where(.adoption-page) input:focus,
+:where(.adoption-page) textarea:focus {
+    outline: 2px solid var(--color-accent-1-strong);
+    outline-offset: 1px;
     border-color: var(--color-accent-1-strong);
-    box-shadow: 0 0 0 2px rgba(58, 163, 154, 0.15);
 }
 
-textarea {
+:where(.adoption-page) textarea {
     min-height: 120px;
     resize: vertical;
 }
 
+.floating-field {
+    position: relative;
+}
+
+.floating-field :is(input, textarea) {
+    display: block;
+    padding: 12px 14px;
+    line-height: var(--line-height-heading);
+}
+
+.floating-field input {
+    min-height: var(--control-height);
+}
+
+.floating-field label {
+    position: absolute;
+    top: 13px;
+    inset-inline-start: 14px;
+    max-width: calc(100% - 28px);
+    font-size: var(--font-size-caption);
+    line-height: var(--line-height-caption);
+    cursor: text;
+    transition: top 0.18s ease, transform 0.18s ease, font-size 0.18s ease;
+}
+
+.floating-field input + label {
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.floating-field :is(input, textarea):is(:focus, :not(:placeholder-shown)) + label {
+    top: 0;
+    inset-inline-start: 10px;
+    transform: translateY(-50%);
+    padding-inline: 4px;
+    background: var(--color-bg);
+    font-size: 12px;
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .floating-field label {
+        transition: none;
+    }
+}
+
 /* ERROR */
-.input-error {
-    border-color: #e74c3c;
+:where(.adoption-page) .input-error {
+    border-color: var(--color-control-error);
     background: #fff5f5;
 }
 
-/* =========================
-   🔘 BUTTON SELECT (YES/NO + OPTIONS)
-   ========================= */
-
-.form-container button:not(.button) {
-    padding: 10px 14px;
-    border-radius: var(--radius-pill);
-
-    border: 1px solid var(--color-border);
-    background: transparent;
-
-    cursor: pointer;
-
-    margin-right: 8px;
-    margin-top: 8px;
-
-    transition: all 0.2s ease;
-}
-
-/* HOVER */
-.form-container button:not(.button):hover {
-    background: var(--color-bg-alt);
-}
-
-/* ACTIVE */
-.form-container button.active {
-    background: var(--color-accent-1);
-    border-color: var(--color-accent-1-strong);
-    color: var(--color-accent-1-strong);
+:where(.adoption-page) .floating-field [aria-invalid="true"]:focus {
+    border-color: var(--color-control-error);
+    outline-color: var(--color-control-error);
 }
 
 /* =========================
    ⚠️ WARNING
    ========================= */
 
-.warning {
+:where(.adoption-page) .warning {
     margin-top: var(--space-1);
-    font-size: 14px;
-    color: #c0392b;
+    font-size: var(--font-size-caption);
+    line-height: var(--line-height-caption);
+    color: var(--color-control-error);
 }
 
 /* =========================
@@ -210,11 +210,15 @@ textarea {
    ========================= */
 
 @media (max-width: 768px) {
-    .form-container {
+    .adoption-page {
+        align-items: flex-start;
+    }
+
+    .adoption-form {
         padding: var(--space-3);
     }
 
-    .grid-2 {
+    :where(.adoption-page) .grid-2 {
         grid-template-columns: 1fr;
     }
 
@@ -228,7 +232,7 @@ textarea {
     }
 }
 
-.info {
+:where(.adoption-page) .info {
     margin-top: var(--space-1);
     font-size: 14px;
     color: #2c7a7b;
@@ -258,13 +262,11 @@ textarea {
     font-size: 16px;
 }
 
-.button-group {
+:where(.adoption-page) .button-group {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
-    /* było 8 → trochę więcej powietrza */
-    margin-top: 4px;
-    /* było 6 → ciaśniej */
+    gap: var(--space-1);
+    margin-top: var(--space-1);
 }
 
 .form-success {
@@ -276,14 +278,6 @@ textarea {
 .form-success__icon {
     color: var(--color-accent-1-strong);
     animation: popIn 0.4s ease;
-}
-
-.form-success__title {
-    font-size: 22px;
-}
-
-.form-success__text {
-    font-size: 16px;
 }
 
 @keyframes popIn {

@@ -137,7 +137,7 @@ export default async function CatsPage() {
         <section className="page-header">
           <Container>
             <div className="page-header__inner">
-              <Heading level="lg">
+              <Heading as="h1" level="lg">
                 Nasze koty
               </Heading>
 
@@ -168,11 +168,11 @@ export default async function CatsPage() {
           <div className="cats-page__hero-inner">
             <div>
 
-              <Heading level="lg">
+              <Heading as="h1" level="lg">
                 Poznaj nasze koty
               </Heading>
 
-              <p className="cats-page__intro">
+              <p className="cats-page__intro type-body">
                 Każdy z nich ma swoją
                 historię. Być może właśnie
                 tutaj czeka Twój przyszły
