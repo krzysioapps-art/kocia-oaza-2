@@ -1,13 +1,14 @@
-export const dynamic = "force-dynamic";
-
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { isAdminAuthenticated } from "@/lib/auth/admin";
-
 import { createClient } from "@/lib/supabase/server";
+import DashboardPageHeader from "../DashboardPageHeader";
+import ApplicationStatus from "./ApplicationStatus";
 
 import "./zgloszenia.css";
+
+export const dynamic = "force-dynamic";
 
 export default async function AdoptionFormsPage() {
     if (!(await isAdminAuthenticated())) {
@@ -15,154 +16,51 @@ export default async function AdoptionFormsPage() {
     }
 
     const supabase = await createClient();
-
-    const { data: forms } = await supabase
+    const { data: forms, error } = await supabase
         .from("adoption_forms")
-        .select("*")
-        .order("created_at", {
-            ascending: false,
-        });
+        .select("*, cats(name)")
+        .order("created_at", { ascending: false });
 
     return (
-        <main className="container section">
-            <div
-                style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: 32,
-                }}
-            >
-                <div>
-                    <h1 className="heading heading--lg">
-                        Zgłoszenia adopcyjne
-                    </h1>
+        <main className="container dashboard-page">
+            <DashboardPageHeader
+                title="Zgłoszenia"
+                description="Formularze adopcyjne i zgłoszenia do domów tymczasowych."
+            />
 
-                    <p
-                        className="text"
-                        style={{
-                            marginTop: 8,
-                        }}
-                    >
-                        Wszystkie formularze adopcyjne i domów tymczasowych.
-                    </p>
-                </div>
-
-                <div
-                    style={{
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: 16,
-                    }}
-                >
-                    {forms?.map((form) => (
-                        <Link
-                            key={form.id}
-                            href={`/panel/zgloszenia/${form.id}`}
-                            style={{
-                                padding: 20,
-                                border: "1px solid #e5e5e5",
-                                borderRadius: 16,
-
-                                display: "flex",
-                                justifyContent: "space-between",
-                                alignItems: "center",
-                                gap: 16,
-                                flexWrap: "wrap",
-
-                                background: "#fff",
-                            }}
-                        >
-                            <div
-                                style={{
-                                    display: "flex",
-                                    flexDirection: "column",
-                                    gap: 4,
-                                }}
+            {error ? (
+                <p className="dashboard-empty type-body" role="alert">Nie udało się wczytać zgłoszeń.</p>
+            ) : forms.length ? (
+                <ul className="application-list">
+                    {forms.map((form) => (
+                        <li key={form.id}>
+                            <Link
+                                href={`/panel/zgloszenia/${form.id}`}
+                                className="card-base application-list__entry control-focus"
                             >
-                                <strong>
-                                    {form.data?.name || "Brak imienia"}
-                                </strong>
+                                <div className="application-list__person">
+                                    <h2 className="type-card">{form.data?.name || "Brak imienia"}</h2>
+                                    {form.data?.email && <p className="type-caption">{form.data.email}</p>}
+                                    <p className="type-body">
+                                        {form.form_type === "temporary" ? "Dom tymczasowy" : "Adopcja"}
+                                        {" · "}
+                                        {form.cats?.name || "Ogólne zgłoszenie"}
+                                    </p>
+                                </div>
 
-                                <span
-                                    style={{
-                                        opacity: 0.6,
-                                        fontSize: 14,
-                                    }}
-                                >
-                                    {form.data?.email}
-                                </span>
-
-                                <span
-                                    style={{
-                                        fontSize: 14,
-                                    }}
-                                >
-                                    {form.form_type === "temporary"
-                                        ? "Dom tymczasowy"
-                                        : "Adopcja"}
-                                </span>
-
-                                <span
-                                    style={{
-                                        fontSize: 14,
-                                        opacity: 0.7,
-                                    }}
-                                >
-                                    Kot: {form.cats?.name || "Ogólne zgłoszenie"}
-                                </span>
-                            </div>
-
-                            <div
-                                style={{
-                                    display: "flex",
-                                    flexDirection: "column",
-                                    alignItems: "flex-end",
-                                    gap: 8,
-                                }}
-                            >
-                                <span
-                                    style={{
-                                        fontSize: 14,
-                                        opacity: 0.6,
-                                    }}
-                                >
-                                    {new Date(form.created_at).toLocaleDateString("pl-PL")}
-                                </span>
-
-                                <span
-                                    style={{
-                                        padding: "4px 10px",
-                                        borderRadius: 9999,
-
-                                        fontSize: 13,
-                                        fontWeight: 600,
-
-                                        background:
-                                            form.status === "approved"
-                                                ? "#dff5e6"
-                                                : form.status === "rejected"
-                                                    ? "#fde7ea"
-                                                    : form.status === "in_progress"
-                                                        ? "#f8f3e3"
-                                                        : "#d7efec",
-
-                                        color:
-                                            form.status === "approved"
-                                                ? "#1f8a4c"
-                                                : form.status === "rejected"
-                                                    ? "#c74b5a"
-                                                    : form.status === "in_progress"
-                                                        ? "#8b6c00"
-                                                        : "#3aa39a",
-                                    }}
-                                >
-                                    {form.status}
-                                </span>
-                            </div>
-                        </Link>
+                                <div className="application-list__meta">
+                                    <time className="type-caption" dateTime={form.created_at}>
+                                        {new Date(form.created_at).toLocaleDateString("pl-PL")}
+                                    </time>
+                                    <ApplicationStatus status={form.status} />
+                                </div>
+                            </Link>
+                        </li>
                     ))}
-                </div>
-            </div>
+                </ul>
+            ) : (
+                <p className="dashboard-empty type-body">Brak zgłoszeń.</p>
+            )}
         </main>
     );
 }

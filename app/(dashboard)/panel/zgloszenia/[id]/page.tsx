@@ -1,9 +1,11 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { isAdminAuthenticated } from "@/lib/auth/admin";
 import { createClient } from "@/lib/supabase/server";
 
+
+import DashboardPageHeader from "../../DashboardPageHeader";
+import ApplicationStatus from "../ApplicationStatus";
 
 import "../zgloszenia.css";
 
@@ -96,146 +98,90 @@ export default async function AdoptionFormDetailsPage({
     const data = form.data || {};
 
     return (
-        <main className="container section">
-            <div
-                style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: 24,
-                    maxWidth: 1000,
-                }}
-            >
-                <Link
-                    href="/panel/zgloszenia"
-                    style={{
-                        fontSize: 14,
-                        opacity: 0.7,
-                    }}
-                >
-                    ← Wróć do zgłoszeń
-                </Link>
+        <main className="container dashboard-page application-details">
+            <DashboardPageHeader
+                title={data.name || "Zgłoszenie"}
+                description={form.form_type === "temporary" ? "Dom tymczasowy" : "Adopcja"}
+                back={{ href: "/panel/zgloszenia", label: "Wróć do zgłoszeń" }}
+            />
 
-                <div>
-                    <h1 className="heading heading--lg">
-                        {data.name || "Zgłoszenie"}
-                    </h1>
+            <div className="application-details__summary">
+                <div className="dashboard-section">
+                    <h2>Dane kontaktowe</h2>
 
-                    <p
-                        style={{
-                            marginTop: 8,
-                            opacity: 0.7,
-                        }}
-                    >
+                    <p>
+                        <strong>Imię:</strong> {data.name || "—"}
+                    </p>
+
+                    <p>
+                        <strong>Email:</strong> {data.email || "—"}
+                    </p>
+
+                    <p>
+                        <strong>Telefon:</strong> {data.phone || "—"}
+                    </p>
+                </div>
+
+                <div className="dashboard-section">
+                    <h2>Informacje systemowe</h2>
+
+                    <p>
+                        <strong>Status:</strong> <ApplicationStatus status={form.status} />
+                    </p>
+
+                    <p>
+                        <strong>Typ:</strong>{" "}
                         {form.form_type === "temporary"
                             ? "Dom tymczasowy"
                             : "Adopcja"}
                     </p>
+
+                    <p>
+                        <strong>Kot:</strong>{" "}
+                        {form.cats?.name || "Ogólne zgłoszenie"}
+                    </p>
+
+                    <p>
+                        <strong>Data:</strong>{" "}
+                        {new Date(form.created_at).toLocaleString("pl-PL")}
+                    </p>
+
+                    <p>
+                        <strong>ID:</strong> {form.id}
+                    </p>
                 </div>
+            </div>
 
-                <div
-                    className="dashboard-top-grid"
-                    style={{
-                        display: "grid",
-                        gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-                        gap: 16,
-                    }}
-                >
-                    <div className="dashboard-section">
-                        <h2>Dane kontaktowe</h2>
+            <div className="application-details__answers">
+                {Object.entries(data)
+                    .filter(
+                        ([key]) =>
+                            ![
+                                "name",
+                                "email",
+                                "phone",
+                            ].includes(key)
+                    )
+                    .map(([key, value]) => {
+                        const prettyValue =
+                            values[key]?.[String(value)] ||
+                            String(value || "—");
 
-                        <p>
-                            <strong>Imię:</strong> {data.name || "—"}
-                        </p>
+                        return (
+                            <div
+                                key={key}
+                                className="dashboard-section"
+                            >
+                                <h2 className="type-card">
+                                    {labels[key] || key}
+                                </h2>
 
-                        <p>
-                            <strong>Email:</strong> {data.email || "—"}
-                        </p>
-
-                        <p>
-                            <strong>Telefon:</strong> {data.phone || "—"}
-                        </p>
-                    </div>
-
-                    <div className="dashboard-section">
-                        <h2>Informacje systemowe</h2>
-
-                        <p>
-                            <strong>Status:</strong> {form.status}
-                        </p>
-
-                        <p>
-                            <strong>Typ:</strong>{" "}
-                            {form.form_type === "temporary"
-                                ? "Dom tymczasowy"
-                                : "Adopcja"}
-                        </p>
-
-                        <p>
-                            <strong>Kot:</strong>{" "}
-                            {form.cats?.name || "Ogólne zgłoszenie"}
-                        </p>
-
-                        <p>
-                            <strong>Data:</strong>{" "}
-                            {new Date(form.created_at).toLocaleString("pl-PL")}
-                        </p>
-
-                        <p>
-                            <strong>ID:</strong> {form.id}
-                        </p>
-                    </div>
-                </div>
-
-                <div
-                    style={{
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: 16,
-                    }}
-                >
-                    {Object.entries(data)
-                        .filter(
-                            ([key]) =>
-                                ![
-                                    "name",
-                                    "email",
-                                    "phone",
-                                ].includes(key)
-                        )
-                        .map(([key, value]) => {
-                            const prettyValue =
-                                values[key]?.[String(value)] ||
-                                String(value || "—");
-
-                            return (
-                                <div
-                                    key={key}
-                                    className="dashboard-section"
-                                >
-                                    <p
-                                        style={{
-                                            fontSize: 13,
-                                            opacity: 0.6,
-                                            marginBottom: 8,
-                                            textTransform: "uppercase",
-                                            letterSpacing: "0.04em",
-                                        }}
-                                    >
-                                        {labels[key] || key}
-                                    </p>
-
-                                    <p
-                                        style={{
-                                            whiteSpace: "pre-wrap",
-                                            lineHeight: 1.8,
-                                        }}
-                                    >
-                                        {prettyValue}
-                                    </p>
-                                </div>
-                            );
-                        })}
-                </div>
+                                <p className="application-details__answer type-body">
+                                    {prettyValue}
+                                </p>
+                            </div>
+                        );
+                    })}
             </div>
         </main>
     );

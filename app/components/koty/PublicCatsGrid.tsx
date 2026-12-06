@@ -1,7 +1,9 @@
 "use client";
 
 import {
+    useEffect,
     useMemo,
+    useRef,
     useState,
 } from "react";
 
@@ -237,6 +239,31 @@ export default function PublicCatsGrid({
         isFilterModalOpen,
         setIsFilterModalOpen,
     ] = useState(false);
+
+    const filterDialogRef = useRef<HTMLDialogElement>(null);
+    const filterTriggerRef = useRef<HTMLButtonElement>(null);
+
+    useEffect(() => {
+        const dialog = filterDialogRef.current;
+        if (!isFilterModalOpen || !dialog) return;
+
+        const trigger = filterTriggerRef.current;
+        const mobile = window.matchMedia("(max-width: 700px)");
+        if (!dialog.open) dialog.showModal();
+
+        const closeOnDesktop = (event: MediaQueryListEvent) => {
+            if (!event.matches) setIsFilterModalOpen(false);
+        };
+        mobile.addEventListener("change", closeOnDesktop);
+
+        return () => {
+            mobile.removeEventListener("change", closeOnDesktop);
+            dialog.close();
+            if (trigger?.getClientRects().length) {
+                trigger.focus({ preventScroll: true });
+            }
+        };
+    }, [isFilterModalOpen]);
 
     const [
         draftStatuses,
@@ -731,33 +758,13 @@ export default function PublicCatsGrid({
         setDraftTags([]);
     }
 
-    const hasFilters =
-        search.trim() !== "" ||
-        selectedStatuses.length !==
-        DEFAULT_STATUSES.length ||
-        !selectedStatuses.includes(
-            "available"
-        ) ||
-        !selectedStatuses.includes(
-            "reserved"
-        ) ||
-        !selectedStatuses.includes(
-            "deceased"
-        ) ||
-        selectedGenders.length > 0 ||
-        selectedAges.length > 0 ||
-        selectedTags.length > 0;
+    const changedStatusCount = STATUS_FILTERS.filter(({ value }) =>
+        selectedStatuses.includes(value) !== DEFAULT_STATUSES.includes(value)
+    ).length;
 
     const activeFilterCount =
-        selectedStatuses.filter(
-            (status) =>
-                !DEFAULT_STATUSES.includes(
-                    status
-                )
-        ).length +
-        selectedGenders.length +
-        selectedAges.length +
-        selectedTags.length;
+        changedStatusCount + selectedGenders.length + selectedAges.length + selectedTags.length;
+    const hasFilters = search.trim() !== "" || activeFilterCount > 0;
 
     return (
         <div className="public-cats">
@@ -1006,6 +1013,7 @@ export default function PublicCatsGrid({
 
                 <button
                     type="button"
+                    ref={filterTriggerRef}
                     className="public-cats__mobile-filter-button control-focus"
                     aria-expanded={isFilterModalOpen}
                     onClick={
@@ -1047,21 +1055,24 @@ export default function PublicCatsGrid({
           ================================================= */}
 
             {isFilterModalOpen && (
-                <div
-                    className="public-cats__modal-backdrop"
-                    onClick={
-                        closeFilterModal
-                    }
-                >
-                    <div
-                        className="public-cats__modal"
-                        role="dialog"
-                        aria-modal="true"
-                        aria-labelledby="public-cats-filter-title"
-                        onClick={(event) =>
-                            event.stopPropagation()
+                <dialog
+                    ref={filterDialogRef}
+                    className="public-cats__modal"
+                    aria-modal="true"
+                    aria-labelledby="public-cats-filter-title"
+                    onCancel={(event) => {
+                        event.preventDefault();
+                        closeFilterModal();
+                    }}
+                    onClick={(event) => {
+                        if (event.target !== event.currentTarget) return;
+                        const rect = event.currentTarget.getBoundingClientRect();
+                        if (event.clientX < rect.left || event.clientX > rect.right
+                            || event.clientY < rect.top || event.clientY > rect.bottom) {
+                            closeFilterModal();
                         }
-                    >
+                    }}
+                >
                         <div className="public-cats__modal-header">
                             <div>
                                 <h2 id="public-cats-filter-title">
@@ -1076,7 +1087,7 @@ export default function PublicCatsGrid({
 
                             <button
                                 type="button"
-                                className="public-cats__modal-close"
+                                className="public-cats__modal-close control-focus"
                                 onClick={
                                     closeFilterModal
                                 }
@@ -1309,7 +1320,7 @@ export default function PublicCatsGrid({
                         <div className="public-cats__modal-footer">
                             <button
                                 type="button"
-                                className="public-cats__modal-clear"
+                                className="public-cats__modal-clear control-focus"
                                 onClick={() => {
                                     setDraftStatuses(
                                         DEFAULT_STATUSES
@@ -1329,7 +1340,7 @@ export default function PublicCatsGrid({
 
                             <button
                                 type="button"
-                                className="public-cats__modal-apply"
+                                className="public-cats__modal-apply control-focus"
                                 onClick={
                                     applyMobileFilters
                                 }
@@ -1337,8 +1348,7 @@ export default function PublicCatsGrid({
                                 Zapisz filtry
                             </button>
                         </div>
-                    </div>
-                </div>
+                </dialog>
             )}
 
             {/* =================================================

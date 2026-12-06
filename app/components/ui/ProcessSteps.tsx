@@ -5,7 +5,7 @@ import "@/app/style/ui/process-steps.css";
 
 type ProcessStep = {
     title: string;
-    description: string;
+    description: React.ReactNode;
     icon: LucideIcon;
     variant: "primary" | "secondary" | "tertiary";
     hint?: string;

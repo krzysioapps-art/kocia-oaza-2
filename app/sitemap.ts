@@ -12,7 +12,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/dom-tymczasowy",
     "/o-nas",
     "/porady",
-    "/aktualnosci",
     "/dolacz-do-nas",
     "/polityka-prywatnosci",
   ];

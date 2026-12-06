@@ -6,14 +6,13 @@ import type { Media } from "@/types/media";
 
 export default function CatMedia({ media }: { media: Media[] }) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
-console.log(media);
   return (
     <>
       {media.length > 0 ? (
         <div className="cat-media__grid">
           {media.map((m, i) => (
             <div
-              key={m.url}
+              key={m.id}
               className="cat-media__item"
               onClick={() => setActiveIndex(i)}
             >
@@ -26,6 +25,7 @@ console.log(media);
                     playsInline
                     preload="metadata"
                     className="cat-video"
+                    aria-label={m.label}
                   />
 
                   <div className="video-overlay">
@@ -33,13 +33,13 @@ console.log(media);
                   </div>
                 </>
               ) : (
-                <img src={m.url} alt="" />
+                <img src={m.url} alt={m.label} />
               )}
             </div>
           ))}
         </div>
       ) : (
-        <div className="news-feed__empty card-base">
+        <div className="cat-profile__empty card-base">
           <p>Brak zdjęć i filmów dla tego kota</p>
         </div>
       )}

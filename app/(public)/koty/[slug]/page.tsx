@@ -1,3 +1,6 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+
 import Container from "@/app/components/ui/Container";
 import Button from "@/app/components/ui/Button";
 import {
@@ -9,7 +12,8 @@ import {
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import CatMedia from "@/app/components/koty/CatMedia";
-import type { Media } from "@/types/media";
+import { labelCatMedia, sortCatMedia } from "@/lib/utils/catMedia";
+import type { CatMedia as CatMediaItem } from "@/types/cat";
 import {
     CAT_FELV_OPTIONS,
     CAT_FIV_OPTIONS,
@@ -18,9 +22,10 @@ import {
 import ShareBar from "@/app/components/ui/ShareButton";
 import { formatAge } from "@/lib/utils/formatAge";
 import { getWaitingLabel } from "@/lib/utils/getWaitingLabel";
+import { isCatAvailableForAdoption } from "@/lib/adoption/cat-availability";
 
 type PageProps = {
-    params: { slug: string };
+    params: Promise<{ slug: string }>;
 };
 
 /* =========================
@@ -53,16 +58,21 @@ function getBooleanLabel(value: boolean | null | undefined) {
     return value ? "Tak" : "Nie";
 }
 
-function getPrimaryImage(cat: any) {
+type CatImageSource = {
+    image_url?: string | null;
+    media?: { url: string | null; is_primary?: boolean | null }[] | null;
+};
+
+function getPrimaryImage(cat: CatImageSource, fallback = "/avatar.jpg") {
     return (
-        cat.media?.find((m: any) => m.is_primary)?.url ||
+        cat.media?.find((medium) => medium.is_primary)?.url ||
         cat.media?.[0]?.url ||
         cat.image_url ||
-        "/avatar.jpg"
+        fallback
     );
 }
 
-export async function generateMetadata({ params }: PageProps) {
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
     const { slug } = await params;
 
     const supabase = await createClient();
@@ -71,32 +81,39 @@ export async function generateMetadata({ params }: PageProps) {
         .from("cats")
         .select(`
             name,
+            status,
             description,
             slug,
             image_url,
             media:cat_media(url, is_primary)
         `)
         .eq("slug", slug)
+        .is("deleted_at", null)
         .maybeSingle();
 
     if (!cat) {
         return {
-            title: "Kocia Oaza",
+            title: "Nie znaleziono kota",
+            robots: { index: false, follow: false },
         };
     }
 
-
-    const image =
-        cat.media?.find((m: any) => m.is_primary)?.url ||
-        cat.media?.[0]?.url ||
-        cat.image_url ||
-        "https://new.kocia-oaza.pl/og-default.jpg";
+    const available = isCatAvailableForAdoption(cat.status);
+    const statusSuffix: Record<string, string> = {
+        reserved: "rezerwacja",
+        adopted: "ma już dom",
+        deceased: "za tęczowym mostem",
+    };
+    const suffix = cat.status ? statusSuffix[cat.status] : undefined;
+    const title = available ? `${cat.name} szuka domu` : [cat.name, suffix].filter(Boolean).join(" — ");
+    const description = available
+        ? cat.description?.slice(0, 160) || `Poznaj ${cat.name} i daj mu dom.`
+        : `Poznaj historię kota ${cat.name}.`;
+    const image = getPrimaryImage(cat, "https://new.kocia-oaza.pl/og-default.jpg");
 
     return {
-        title: `${cat.name} szuka domu | Kocia Oaza`,
-        description:
-            cat.description?.slice(0, 160) ||
-            `Poznaj ${cat.name} i daj mu dom ❤️`,
+        title,
+        description,
 
         alternates: {
             canonical: `https://new.kocia-oaza.pl/koty/${cat.slug}`,
@@ -108,10 +125,8 @@ export async function generateMetadata({ params }: PageProps) {
         },
 
         openGraph: {
-            title: `${cat.name} szuka domu`,
-            description:
-                cat.description?.slice(0, 160) ||
-                `Poznaj ${cat.name} i daj mu dom ❤️`,
+            title,
+            description,
             url: `https://new.kocia-oaza.pl/koty/${cat.slug}`,
             siteName: "Kocia Oaza",
             images: [
@@ -143,20 +158,27 @@ export default async function CatPage({ params }: PageProps) {
       media:cat_media(*)
     `)
         .eq("slug", slug)
+        .is("deleted_at", null)
         .maybeSingle();
 
-    if (!cat || error) {
-        return <div>Nie znaleziono kota</div>;
-    }
+    if (error) throw error;
+    if (!cat) notFound();
 
     // 🖼️ MEDIA
-    const allMedia: Media[] = cat.media ?? [];
+    const media: CatMediaItem[] = cat.media ?? [];
+    const allMedia = labelCatMedia(cat.name, sortCatMedia(media))
+        .map(({ id, url, media_type, label }) => ({ id, url, media_type, label }));
+    const primaryImage = getPrimaryImage(cat);
+    const mainPhotoLabel = allMedia.find(({ url, media_type }) => url === primaryImage && media_type !== "video")?.label
+        ?? (primaryImage === "/avatar.jpg" ? "" : `${cat.name?.trim() || "Kot"} – zdjęcie 1`);
 
     const isAdopted = cat.status === "adopted";
 
-    const hasVirtual = !!cat.virtual_adoption_url;
-
-    const waitingLabel = getWaitingLabel(cat.arrival_date);
+    const available = isCatAvailableForAdoption(cat.status);
+    const virtualAdoptionUrl = available || cat.status === "reserved" ? cat.virtual_adoption_url : null;
+    const showShare = !isAdopted;
+    const actionCount = Number(available) + Number(Boolean(virtualAdoptionUrl)) + Number(showShare);
+    const waitingLabel = available ? getWaitingLabel(cat.arrival_date) : null;
 
     return (
         <main className={`cat-page ${cat.gender === "female" ? "cat--female" : "cat--male"}`}>
@@ -165,8 +187,8 @@ export default async function CatPage({ params }: PageProps) {
                     <div className="cat-profile-banner">
                         <div className="cat-profile-banner__image-wrap">
                             <img
-                                src={getPrimaryImage(cat)}
-                                alt={cat.name}
+                                src={primaryImage}
+                                alt={mainPhotoLabel}
                                 className="cat-profile-banner__image"
                             />
                         </div>
@@ -185,6 +207,39 @@ export default async function CatPage({ params }: PageProps) {
                                     {getStatusLabel(cat.status)}
                                 </span>
                             </div>
+
+                            {actionCount > 0 && (
+                                <div className={`cat-actions cat-actions--${actionCount} cat-profile-banner__actions`}>
+                                    {available && (
+                                        <Button
+                                            href={`/zgloszenie/${cat.slug}`}
+                                            size="large"
+                                            className="cat-cta"
+                                        >
+                                            Adoptuj
+                                        </Button>
+                                    )}
+
+                                    {virtualAdoptionUrl && (
+                                        <Button
+                                            href={virtualAdoptionUrl}
+                                            mode="outline"
+                                            size="large"
+                                            className="cat-cta"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                        >
+                                            Adoptuj wirtualnie
+                                        </Button>
+                                    )}
+
+                                    {showShare && (
+                                        <div className="cat-share">
+                                            <ShareBar title="Sprawdź tego kota!" />
+                                        </div>
+                                    )}
+                                </div>
+                            )}
 
                             <div className="cat-profile-banner__facts">
                                 <div className="cat-profile-fact">
@@ -212,39 +267,10 @@ export default async function CatPage({ params }: PageProps) {
                                 </div>
                             </div>
 
-                            {!isAdopted && waitingLabel && (
+                            {waitingLabel && (
                                 <div className="cat-urgency">
                                     <Clock size={16} aria-hidden="true" />
                                     <span>{waitingLabel}</span>
-                                </div>
-                            )}
-
-                            {!isAdopted && (
-                                <div className={`cat-actions cat-profile-banner__actions ${hasVirtual ? "cat-actions--3" : "cat-actions--2"}`}>
-                                    <Button
-                                        href={`/zgloszenie/${cat.slug}`}
-                                        size="large"
-                                        className="cat-cta"
-                                    >
-                                        Adoptuj
-                                    </Button>
-
-                                    {hasVirtual && (
-                                        <Button
-                                            href={cat.virtual_adoption_url}
-                                            mode="outline"
-                                            size="large"
-                                            className="cat-cta"
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                        >
-                                            Adoptuj wirtualnie
-                                        </Button>
-                                    )}
-
-                                    <div className="cat-share">
-                                        <ShareBar title="Sprawdź tego kota!" />
-                                    </div>
                                 </div>
                             )}
                         </div>
@@ -293,7 +319,7 @@ export default async function CatPage({ params }: PageProps) {
                             {cat.description ? (
                                 <p className="type-body">{cat.description}</p>
                             ) : (
-                                <div className="news-feed__empty">
+                                <div className="cat-profile__empty">
                                     <p>Brak opisu dla tego kota</p>
                                 </div>
                             )}

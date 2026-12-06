@@ -113,6 +113,7 @@ export async function POST(
 
     const {
       data: latest,
+      error: latestError,
     } = await supabase
       .from("cat_media")
       .select("display_order")
@@ -122,12 +123,17 @@ export async function POST(
       )
       .order("display_order", {
         ascending: false,
+        nullsFirst: false,
       })
       .limit(1)
       .maybeSingle();
 
+    if (latestError && body.display_order == null) {
+      throw latestError;
+    }
+
     const nextOrder =
-      (latest?.display_order ?? -1) + 1;
+      Math.max(-1, latest?.display_order ?? -1) + 1;
 
     const {
       data,

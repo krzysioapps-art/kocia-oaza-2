@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import { createPortal } from "react-dom";
 import type { Media } from "@/types/media";
 
@@ -15,11 +15,9 @@ export default function GalleryModal({
 }) {
     const startX = useRef(0);
     const [index, setIndex] = useState(startIndex);
-    const [mounted, setMounted] = useState(false);
-
-    const next = () => setIndex((i) => (i + 1) % media.length);
-    const prev = () =>
-        setIndex((i) => (i - 1 + media.length) % media.length);
+    const next = useCallback(() => setIndex((i) => (i + 1) % media.length), [media.length]);
+    const prev = useCallback(() =>
+        setIndex((i) => (i - 1 + media.length) % media.length), [media.length]);
 
     const handleTouchStart = (e: React.TouchEvent) => {
         startX.current = e.touches[0].clientX;
@@ -35,10 +33,6 @@ export default function GalleryModal({
 
 
     useEffect(() => {
-        setMounted(true);
-    }, []);
-
-    useEffect(() => {
         const handleKey = (e: KeyboardEvent) => {
             if (e.key === "Escape") onClose();
             if (e.key === "ArrowRight") next();
@@ -50,17 +44,15 @@ export default function GalleryModal({
     }, [onClose, next, prev]);
 
     useEffect(() => {
+        const previousOverflow = document.body.style.overflow;
         document.body.style.overflow = "hidden";
         return () => {
-            document.body.style.overflow = "";
+            document.body.style.overflow = previousOverflow;
         };
     }, []);
 
-    if (!mounted) return null;
-
-
-
     const current = media[index];
+    if (typeof document === "undefined" || !current) return null;
 
     return createPortal(
         <div className="gallery-backdrop" onClick={onClose}>
@@ -70,15 +62,15 @@ export default function GalleryModal({
                 onTouchEnd={handleTouchEnd}
                 onClick={(e) => e.stopPropagation()}
             >
-                <button className="gallery-close" onClick={onClose}>
+                <button className="gallery-close" onClick={onClose} aria-label="Zamknij galerię">
                     ✕
                 </button>
 
-                <button className="gallery-prev" onClick={prev}>
+                <button className="gallery-prev" onClick={prev} aria-label="Poprzedni element galerii">
                     ‹
                 </button>
 
-                <button className="gallery-next" onClick={next}>
+                <button className="gallery-next" onClick={next} aria-label="Następny element galerii">
                     ›
                 </button>
 
@@ -89,9 +81,10 @@ export default function GalleryModal({
                         controls
                         autoPlay
                         playsInline
+                        aria-label={current.label}
                     />
                 ) : (
-                    <img src={current.url} alt="" />
+                    <img src={current.url} alt={current.label} />
                 )}
                 <div className="gallery-counter">
                     {index + 1} / {media.length}

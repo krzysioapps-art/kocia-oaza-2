@@ -9,12 +9,11 @@ import {
 import Container from "@/app/components/ui/Container";
 import Heading from "@/app/components/ui/Heading";
 import Button from "@/app/components/ui/Button";
-import Slider from "@/app/components/ui/Slider";
 import Card from "@/app/components/ui/Card";
-import PostCard from "@/app/components/ui/PostCard";
 import ProcessSteps from "@/app/components/ui/ProcessSteps";
 import Section from "@/app/components/ui/Section";
 import Reveal from "@/app/components/ui/Reveal";
+import HomeSliderSection from "./HomeSliderSection";
 
 import { createClient } from "@/lib/supabase/client";
 
@@ -22,7 +21,6 @@ import { formatAge } from "@/lib/utils/formatAge";
 import { getWaitingLabel } from "@/lib/utils/getWaitingLabel";
 
 import {
-  ArrowLeft,
   ArrowRight,
   Clock3,
   Mars,
@@ -411,15 +409,6 @@ function CatsSection() {
   const [loading, setLoading] =
     useState(true);
 
-  const trackRef =
-    useRef<HTMLDivElement>(null);
-
-  const [canLeft, setCanLeft] =
-    useState(false);
-
-  const [canRight, setCanRight] =
-    useState(false);
-
   useEffect(() => {
     async function load() {
       const supabase = createClient();
@@ -455,322 +444,192 @@ function CatsSection() {
     load();
   }, []);
 
-  const scroll = (dir: number) => {
-    const el = trackRef.current;
-
-    if (!el) return;
-
-    const firstCard =
-      el.children[0] as HTMLElement;
-
-    if (!firstCard) return;
-
-    const gap = parseFloat(getComputedStyle(el).columnGap) || 0;
-    const cardWidth =
-      firstCard.offsetWidth;
-
-    el.scrollBy({
-      left: dir * (cardWidth + gap),
-      behavior: "smooth",
-    });
-  };
-
-  const update = () => {
-    const el = trackRef.current;
-
-    if (!el) return;
-
-    const {
-      scrollLeft,
-      scrollWidth,
-      clientWidth,
-    } = el;
-
-    setCanLeft(
-      scrollLeft > 0
-    );
-
-    setCanRight(
-      scrollLeft + clientWidth <
-      scrollWidth - 2
-    );
-  };
-
-  useEffect(() => {
-    const el = trackRef.current;
-
-    if (!el) return;
-
-    update();
-
-    const observer =
-      new ResizeObserver(update);
-
-    observer.observe(el);
-
-    el.addEventListener(
-      "scroll",
-      update
-    );
-
-    window.addEventListener(
-      "resize",
-      update
-    );
-
-    return () => {
-      observer.disconnect();
-
-      el.removeEventListener(
-        "scroll",
-        update
-      );
-
-      window.removeEventListener(
-        "resize",
-        update
-      );
-    };
-  }, [latest]);
-
   return (
-    <section className="home-section cats-section">
-        <Container>
-          <div className="section__header">
-            <Reveal>
-              <Heading level="lg">
-                Każdy kot ma swoją historię
-              </Heading>
-            </Reveal>
+    <HomeSliderSection
+      id="home-cats"
+      className="cats-section"
+      title="Każdy kot ma swoją historię"
+      description="Trafiają do nas koty chore, porzucone i zapomniane..."
+      previousLabel="Poprzednie koty"
+      nextLabel="Następne koty"
+      action={{ href: "/koty", label: "Zobacz wszystkie koty" }}
+    >
+      {loading
+        ? Array.from({ length: 4 }).map((_, index) => (
+          <div
+            className="cats-section__card cats-section__card--skeleton"
+            key={`cat-skeleton-${index}`}
+            aria-hidden="true"
+          >
+            <div className="cats-section__skeleton-image" />
 
-            <Reveal delay={80}>
-              <p className="type-body home-section__intro">
-                Trafiają do nas koty chore,
-                porzucone i zapomniane...
-              </p>
-            </Reveal>
+            <div className="cats-section__body">
+              <div className="cats-section__skeleton-title" />
+
+              <div className="cats-section__skeleton-meta">
+                <span />
+                <span />
+              </div>
+
+              <div className="cats-section__skeleton-text">
+                <span />
+                <span />
+              </div>
+
+              <div className="cats-section__skeleton-link" />
+            </div>
           </div>
-        </Container>
+        ))
+        : latest.map((cat) => {
+          const status =
+            (cat.status ??
+              "available") as CatStatus;
 
-        <Reveal delay={120}>
-          <Slider ref={trackRef}>
-            {loading
-              ? Array.from({ length: 4 }).map((_, index) => (
-                <div
-                  className="cats-section__card cats-section__card--skeleton"
-                  key={`cat-skeleton-${index}`}
-                  aria-hidden="true"
-                >
-                  <div className="cats-section__skeleton-image" />
+          const age =
+            formatAge(
+              cat.birth_date
+            );
 
-                  <div className="cats-section__body">
-                    <div className="cats-section__skeleton-title" />
+          const waitingLabel =
+            getWaitingLabel(
+              cat.arrival_date
+            );
 
-                    <div className="cats-section__skeleton-meta">
-                      <span />
-                      <span />
-                    </div>
+          const isDeceased =
+            status === "deceased";
 
-                    <div className="cats-section__skeleton-text">
-                      <span />
-                      <span />
-                    </div>
+          return (
+            <Card
+              key={cat.id}
+              href={`/koty/${cat.slug}`}
+              className={`card-base cats-section__card control-focus ${isDeceased
+                ? "cats-section__card--deceased"
+                : ""
+                }`}
+            >
+              <div className="cats-section__image-wrap">
+                <img
+                  className="cats-section__image"
+                  src={getPrimaryImage(cat)}
+                  alt={`Kot ${cat.name}`}
+                />
 
-                    <div className="cats-section__skeleton-link" />
-                  </div>
-                </div>
-              ))
-              : latest.map((cat) => {
-                const status =
-                  (cat.status ??
-                    "available") as CatStatus;
-
-                const age =
-                  formatAge(
-                    cat.birth_date
-                  );
-
-                const waitingLabel =
-                  getWaitingLabel(
-                    cat.arrival_date
-                  );
-
-                const isDeceased =
-                  status === "deceased";
-
-                return (
-                  <Card
-                    key={cat.id}
-                    href={`/koty/${cat.slug}`}
-                    className={`card-base cats-section__card control-focus ${isDeceased
-                      ? "cats-section__card--deceased"
-                      : ""
-                      }`}
+                {isDeceased && (
+                  <div
+                    className="cats-section__rainbow"
+                    aria-label="Za tęczowym mostem"
+                    title="Za tęczowym mostem"
                   >
-                    <div className="cats-section__image-wrap">
-                      <img
-                        className="cats-section__image"
-                        src={getPrimaryImage(cat)}
-                        alt={`Kot ${cat.name}`}
-                      />
+                    🌈
+                  </div>
+                )}
 
-                      {isDeceased && (
-                        <div
-                          className="cats-section__rainbow"
-                          aria-label="Za tęczowym mostem"
-                          title="Za tęczowym mostem"
-                        >
-                          🌈
-                        </div>
-                      )}
+                <div
+                  className={`cats-section__status cats-section__status--${status}`}
+                >
+                  {isDeceased ? (
+                    <>
+                      <span>
+                        {getStatusLabel(
+                          status,
+                          cat.gender
+                        )}
+                      </span>
 
-                      <div
-                        className={`cats-section__status cats-section__status--${status}`}
-                      >
-                        {isDeceased ? (
-                          <>
-                            <span>
-                              {getStatusLabel(
-                                status,
-                                cat.gender
-                              )}
+                      <small>
+                        za tęczowy most
+                      </small>
+                    </>
+                  ) : (
+                    getStatusLabel(
+                      status,
+                      cat.gender
+                    )
+                  )}
+                </div>
+              </div>
+
+              <div className="cats-section__body">
+                <div className="cats-section__heading">
+                  <h3 className="type-card">
+                    {cat.name}
+                  </h3>
+
+                  <span className="cats-section__arrow" aria-hidden="true">
+                    →
+                  </span>
+                </div>
+
+                <div className="cats-section__meta type-caption">
+                  {cat.gender ===
+                    "female" && (
+                      <span>
+                        <Venus size={15} />
+                        Kotka
+                      </span>
+                    )}
+
+                  {cat.gender ===
+                    "male" && (
+                      <span>
+                        <Mars size={15} />
+                        Kocurek
+                      </span>
+                    )}
+
+                  {age && (
+                    <span>
+                      {age}
+                    </span>
+                  )}
+                </div>
+
+                {status ===
+                  "available" &&
+                  waitingLabel && (
+                    <div className="cats-section__waiting">
+                      <Clock3 size={14} />
+                      {waitingLabel}
+                    </div>
+                  )}
+
+                {cat.tags &&
+                  cat.tags.length >
+                  0 && (
+                    <div className="cats-section__tags">
+                      {cat.tags
+                        .slice(0, 3)
+                        .map(
+                          (
+                            tag: string
+                          ) => (
+                            <span
+                              key={tag}
+                            >
+                              {tag}
                             </span>
-
-                            <small>
-                              za tęczowy most
-                            </small>
-                          </>
-                        ) : (
-                          getStatusLabel(
-                            status,
-                            cat.gender
                           )
                         )}
-                      </div>
                     </div>
+                  )}
 
-                    <div className="cats-section__body">
-                      <div className="cats-section__heading">
-                        <h3 className="type-card">
-                          {cat.name}
-                        </h3>
+                {cat.description && (
+                  <p className="cats-section__description">
+                    {cat.description}
+                  </p>
+                )}
 
-                        <span className="cats-section__arrow" aria-hidden="true">
-                          →
-                        </span>
-                      </div>
-
-                      <div className="cats-section__meta type-caption">
-                        {cat.gender ===
-                          "female" && (
-                            <span>
-                              <Venus size={15} />
-                              Kotka
-                            </span>
-                          )}
-
-                        {cat.gender ===
-                          "male" && (
-                            <span>
-                              <Mars size={15} />
-                              Kocurek
-                            </span>
-                          )}
-
-                        {age && (
-                          <span>
-                            {age}
-                          </span>
-                        )}
-                      </div>
-
-                      {status ===
-                        "available" &&
-                        waitingLabel && (
-                          <div className="cats-section__waiting">
-                            <Clock3 size={14} />
-                            {waitingLabel}
-                          </div>
-                        )}
-
-                      {cat.tags &&
-                        cat.tags.length >
-                        0 && (
-                          <div className="cats-section__tags">
-                            {cat.tags
-                              .slice(0, 3)
-                              .map(
-                                (
-                                  tag: string
-                                ) => (
-                                  <span
-                                    key={tag}
-                                  >
-                                    {tag}
-                                  </span>
-                                )
-                              )}
-                          </div>
-                        )}
-
-                      {cat.description && (
-                        <p className="cats-section__description">
-                          {cat.description}
-                        </p>
-                      )}
-
-                      <span className="cats-section__link">
-                        Zobacz profil
-                        <span>
-                          →
-                        </span>
-                      </span>
-                    </div>
-                  </Card>
-                );
-              })}
-          </Slider>
-        </Reveal>
-
-        <Container>
-          <Reveal
-            className="cats-section__footer"
-            delay={180}
-          >
-            <button
-              type="button"
-              className="cats-section__nav control-focus"
-              onClick={() =>
-                scroll(-1)
-              }
-              disabled={!canLeft}
-              aria-label="Poprzednie koty"
-            >
-              <ArrowLeft size={20} />
-            </button>
-
-            <Button
-              variant="primary"
-              size="large"
-              href="/koty"
-            >
-              Zobacz wszystkie koty
-            </Button>
-
-            <button
-              type="button"
-              className="cats-section__nav control-focus"
-              onClick={() =>
-                scroll(1)
-              }
-              disabled={!canRight}
-              aria-label="Następne koty"
-            >
-              <ArrowRight size={20} />
-            </button>
-          </Reveal>
-        </Container>
-    </section>
+                <span className="cats-section__link">
+                  Zobacz profil
+                  <span>
+                    →
+                  </span>
+                </span>
+              </div>
+            </Card>
+          );
+        })}
+    </HomeSliderSection>
   );
 }
 
@@ -897,275 +756,6 @@ function FinalCTA() {
   );
 }
 
-/* =========================================================
-   NEWS SECTION
-========================================================= */
-
-function NewsSection() {
-  const [posts, setPosts] =
-    useState<any[]>([]);
-
-  const trackRef =
-    useRef<HTMLDivElement>(null);
-
-  const [canLeft, setCanLeft] =
-    useState(false);
-
-  const [canRight, setCanRight] =
-    useState(false);
-
-  useEffect(() => {
-    async function loadPosts() {
-      const supabase =
-        createClient();
-
-      const { data } =
-        await supabase
-          .from("posts")
-          .select(`
-            id,
-            message,
-            created_time,
-            author_name,
-            author_avatar,
-
-            post_media (
-              url,
-              type
-            ),
-
-            post_cats (
-              cats (
-                id,
-                name,
-                slug
-              )
-            )
-          `)
-          .eq(
-            "is_published",
-            true
-          )
-          .order(
-            "created_time",
-            {
-              ascending: false,
-            }
-          )
-          .limit(12);
-
-      const mapped =
-        (data ?? []).map(
-          (p: any) => ({
-            post_id: p.id,
-            message:
-              p.message ?? "",
-            created_time:
-              p.created_time,
-
-            author: {
-              name:
-                p.author_name,
-              profile_picture:
-                p.author_avatar,
-            },
-
-            reactions: {
-              total_count: 0,
-            },
-
-            comments: {
-              total_count: 0,
-            },
-
-            media:
-              p.post_media ?? [],
-
-            cats:
-              p.post_cats
-                ?.map(
-                  (c: any) =>
-                    c.cats
-                )
-                .filter(Boolean) ??
-              [],
-          })
-        );
-
-      setPosts(mapped);
-    }
-
-    loadPosts();
-  }, []);
-
-  const scroll = (
-    dir: number
-  ) => {
-    const el =
-      trackRef.current;
-
-    if (!el) return;
-
-    const firstCard =
-      el.children[0] as HTMLElement;
-
-    if (!firstCard) return;
-
-    const gap = 16;
-
-    const cardWidth =
-      firstCard.offsetWidth;
-
-    el.scrollBy({
-      left:
-        dir *
-        (cardWidth + gap),
-      behavior: "smooth",
-    });
-  };
-
-  const update = () => {
-    const el =
-      trackRef.current;
-
-    if (!el) return;
-
-    const {
-      scrollLeft,
-      scrollWidth,
-      clientWidth,
-    } = el;
-
-    setCanLeft(
-      scrollLeft > 0
-    );
-
-    setCanRight(
-      scrollLeft +
-      clientWidth <
-      scrollWidth - 2
-    );
-  };
-
-  useEffect(() => {
-    const el =
-      trackRef.current;
-
-    if (!el) return;
-
-    update();
-
-    el.addEventListener(
-      "scroll",
-      update
-    );
-
-    window.addEventListener(
-      "resize",
-      update
-    );
-
-    return () => {
-      el.removeEventListener(
-        "scroll",
-        update
-      );
-
-      window.removeEventListener(
-        "resize",
-        update
-      );
-    };
-  }, []);
-
-  return (
-    <section className="section section--alt">
-      <div className="cats-section">
-        <Container>
-          <div className="section__header">
-            <Reveal>
-              <Heading level="lg">
-                Aktualności
-              </Heading>
-            </Reveal>
-
-            <Reveal delay={80}>
-              <p className="text">
-                Co nowego u naszych kotów i w fundacji
-              </p>
-            </Reveal>
-          </div>
-        </Container>
-
-        <Reveal delay={120}>
-          <Slider ref={trackRef}>
-            {posts.map(
-              (post) => (
-                <PostCard
-                  key={
-                    post.post_id
-                  }
-                  post={post}
-                />
-              )
-            )}
-          </Slider>
-        </Reveal>
-
-        <Container>
-          <Reveal
-            className="cats-section__footer"
-            delay={180}
-          >
-            <button
-              type="button"
-              className="cats-section__nav"
-              onClick={() =>
-                scroll(-1)
-              }
-              disabled={
-                !canLeft
-              }
-              aria-label="Poprzednie aktualności"
-            >
-              <ArrowLeft
-                size={20}
-              />
-            </button>
-
-            <Button
-              href="/aktualnosci"
-              mode="outline"
-            >
-              Zobacz wszystkie aktualności
-            </Button>
-
-            <button
-              type="button"
-              className="cats-section__nav"
-              onClick={() =>
-                scroll(1)
-              }
-              disabled={
-                !canRight
-              }
-              aria-label="Następne aktualności"
-            >
-              <ArrowRight
-                size={20}
-              />
-            </button>
-          </Reveal>
-        </Container>
-      </div>
-    </section>
-  );
-}
-
-
-
-
-
 type Fundraiser = {
   slug: string;
   title: string;
@@ -1190,15 +780,6 @@ const fundraiserCurrency = new Intl.NumberFormat("pl-PL", {
 function FundraisersSection() {
   const [fundraisers, setFundraisers] =
     useState<Fundraiser[]>([]);
-
-  const trackRef =
-    useRef<HTMLDivElement>(null);
-
-  const [canLeft, setCanLeft] =
-    useState(false);
-
-  const [canRight, setCanRight] =
-    useState(false);
 
   useEffect(() => {
     async function loadFundraisers() {
@@ -1228,213 +809,91 @@ function FundraisersSection() {
     loadFundraisers();
   }, []);
 
-  const scroll = (dir: number) => {
-    const el = trackRef.current;
-
-    if (!el) return;
-
-    const firstCard =
-      el.children[0] as HTMLElement;
-
-    if (!firstCard) return;
-
-    const gap = parseFloat(getComputedStyle(el).columnGap) || 0;
-    const cardWidth =
-      firstCard.offsetWidth;
-
-    el.scrollBy({
-      left: dir * (cardWidth + gap),
-      behavior: "smooth",
-    });
-  };
-
-  const update = () => {
-    const el = trackRef.current;
-
-    if (!el) return;
-
-    const {
-      scrollLeft,
-      scrollWidth,
-      clientWidth,
-    } = el;
-
-    setCanLeft(scrollLeft > 0);
-
-    setCanRight(
-      scrollLeft + clientWidth <
-      scrollWidth - 2
-    );
-  };
-
-  useEffect(() => {
-    const el = trackRef.current;
-
-    if (!el) return;
-
-    update();
-
-    const observer =
-      new ResizeObserver(update);
-
-    observer.observe(el);
-
-    el.addEventListener(
-      "scroll",
-      update
-    );
-
-    window.addEventListener(
-      "resize",
-      update
-    );
-
-    return () => {
-      observer.disconnect();
-
-      el.removeEventListener(
-        "scroll",
-        update
-      );
-
-      window.removeEventListener(
-        "resize",
-        update
-      );
-    };
-  }, [fundraisers]);
-
   return (
-    <section className="home-section fundraisers-section section--alt">
-        <Container>
-          <div className="section__header">
-            <Reveal>
-              <Heading level="lg">
-                Pomóż nam ratować kolejne koty
-              </Heading>
-            </Reveal>
+    <HomeSliderSection
+      id="home-fundraisers"
+      className="fundraisers-section section--alt"
+      title="Pomóż nam ratować kolejne koty"
+      description="Każda wpłata pomaga opłacić leczenie, karmę i bezpieczne schronienie."
+      previousLabel="Poprzednie zbiórki"
+      nextLabel="Następne zbiórki"
+      action={{
+        href: "https://www.ratujemyzwierzaki.pl/en/organizacje/kociaoaza",
+        label: "Zobacz wszystkie zbiórki",
+      }}
+    >
+      {fundraisers.map((item) => {
+        const stats = item.stats;
+        const progress = stats ? Math.max(0, Math.min(stats.percentage, 100)) : 0;
 
-            <Reveal delay={80}>
-              <p className="type-body home-section__intro">
-                Każda wpłata pomaga opłacić
-                leczenie, karmę i bezpieczne
-                schronienie.
-              </p>
-            </Reveal>
-          </div>
-        </Container>
-
-        <Reveal delay={120}>
-          <Slider ref={trackRef}>
-            {fundraisers.map((item) => {
-              const stats = item.stats;
-              const progress = stats ? Math.max(0, Math.min(stats.percentage, 100)) : 0;
-
-              return (
-                <article
-                  className="fundraisers-section__card"
-                  key={item.slug}
-                >
-                  <a
-                    href={`https://www.ratujemyzwierzaki.pl/en/${item.slug}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="fundraisers-section__link control-focus"
-                  >
-                    {item.imageUrl && (
-                      <img
-                        className="fundraisers-section__image"
-                        src={item.imageUrl}
-                        alt=""
-                      />
-                    )}
-
-                    <div className="fundraisers-section__body">
-                      <h3 className="type-card">{item.title}</h3>
-
-                      {stats && (
-                        <>
-                          <dl className="fundraisers-section__amounts">
-                            <div>
-                              <dt className="type-caption">Zebrano</dt>
-                              <dd className="type-card">{fundraiserCurrency.format(stats.amount)}</dd>
-                            </div>
-                            <div>
-                              <dt className="type-caption">Cel zbiórki</dt>
-                              <dd>{fundraiserCurrency.format(stats.target)}</dd>
-                            </div>
-                          </dl>
-
-                          <div
-                            className="fundraisers-section__progress"
-                            role="progressbar"
-                            aria-label="Realizacja celu zbiórki"
-                            aria-valuenow={Math.round(progress)}
-                            aria-valuetext={`${Math.round(stats.percentage)}% celu`}
-                          >
-                            <div
-                              className="fundraisers-section__progress-bar"
-                              style={{ width: `${progress}%` }}
-                            />
-                          </div>
-                        </>
-                      )}
-
-                      {item.daysLeft !== null && (
-                        <div className="fundraisers-section__days type-caption">
-                          {item.daysLeft === 1
-                            ? "Został 1 dzień"
-                            : `Zostało ${item.daysLeft} dni`}
-                        </div>
-                      )}
-
-                      <span className="fundraisers-section__cta">
-                        Zobacz zbiórkę
-                        <span aria-hidden="true">→</span>
-                      </span>
-                    </div>
-                  </a>
-                </article>
-              );
-            })}
-          </Slider>
-        </Reveal>
-
-        <Container>
-          <Reveal
-            className="cats-section__footer"
-            delay={180}
+        return (
+          <article
+            className="fundraisers-section__card"
+            key={item.slug}
           >
-            <button
-              type="button"
-              className="cats-section__nav control-focus"
-              onClick={() => scroll(-1)}
-              disabled={!canLeft}
-              aria-label="Poprzednie zbiórki"
+            <a
+              href={`https://www.ratujemyzwierzaki.pl/en/${item.slug}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="fundraisers-section__link control-focus"
             >
-              <ArrowLeft size={20} />
-            </button>
+              {item.imageUrl && (
+                <img
+                  className="fundraisers-section__image"
+                  src={item.imageUrl}
+                  alt=""
+                />
+              )}
 
-            <Button
-              variant="primary"
-              size="large"
-              href="https://www.ratujemyzwierzaki.pl/en/organizacje/kociaoaza"
-            >
-              Zobacz wszystkie zbiórki
-            </Button>
+              <div className="fundraisers-section__body">
+                <h3 className="type-card">{item.title}</h3>
 
-            <button
-              type="button"
-              className="cats-section__nav control-focus"
-              onClick={() => scroll(1)}
-              disabled={!canRight}
-              aria-label="Następne zbiórki"
-            >
-              <ArrowRight size={20} />
-            </button>
-          </Reveal>
-        </Container>
-    </section>
+                {stats && (
+                  <>
+                    <dl className="fundraisers-section__amounts">
+                      <div>
+                        <dt className="type-caption">Zebrano</dt>
+                        <dd className="type-card">{fundraiserCurrency.format(stats.amount)}</dd>
+                      </div>
+                      <div>
+                        <dt className="type-caption">Cel zbiórki</dt>
+                        <dd>{fundraiserCurrency.format(stats.target)}</dd>
+                      </div>
+                    </dl>
+
+                    <div
+                      className="fundraisers-section__progress"
+                      role="progressbar"
+                      aria-label="Realizacja celu zbiórki"
+                      aria-valuenow={Math.round(progress)}
+                      aria-valuetext={`${Math.round(stats.percentage)}% celu`}
+                    >
+                      <div
+                        className="fundraisers-section__progress-bar"
+                        style={{ width: `${progress}%` }}
+                      />
+                    </div>
+                  </>
+                )}
+
+                {item.daysLeft !== null && (
+                  <div className="fundraisers-section__days type-caption">
+                    {item.daysLeft === 1
+                      ? "Został 1 dzień"
+                      : `Zostało ${item.daysLeft} dni`}
+                  </div>
+                )}
+
+                <span className="fundraisers-section__cta">
+                  Zobacz zbiórkę
+                  <span aria-hidden="true">→</span>
+                </span>
+              </div>
+            </a>
+          </article>
+        );
+      })}
+    </HomeSliderSection>
   );
 }
 

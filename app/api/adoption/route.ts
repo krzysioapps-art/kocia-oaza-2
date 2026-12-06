@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { sendEmail } from "@/lib/email";
+import { isCatAvailableForAdoption } from "@/lib/adoption/cat-availability";
 import { validateAdoptionSubmission } from "@/lib/adoption/form-validation";
 
 function escapeHtml(value: unknown) {
@@ -28,13 +29,18 @@ export async function POST(req: Request) {
     if (cat_id) {
       const { data: cat, error } = await supabase
         .from("cats")
-        .select("name")
+        .select("name, status")
         .eq("id", cat_id)
+        .is("deleted_at", null)
         .maybeSingle();
 
       if (error) throw error;
       if (!cat) {
         return Response.json({ error: "Nie znaleziono wybranego kota." }, { status: 400 });
+      }
+
+      if (!isCatAvailableForAdoption(cat.status)) {
+        return Response.json({ error: "Ten kot jest obecnie niedostępny do adopcji." }, { status: 400 });
       }
 
       catName = cat.name || catName;

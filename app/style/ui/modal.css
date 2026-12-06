@@ -116,6 +116,28 @@
   color: white;
 }
 
+@media (max-width: 1200px) {
+  .gallery-prev,
+  .gallery-next,
+  .gallery-close {
+    display: grid;
+    place-items: center;
+    width: var(--control-height-compact);
+    height: var(--control-height-compact);
+    padding: 0;
+    border-radius: var(--radius-pill);
+    background: rgb(0 0 0 / 70%);
+    line-height: 1;
+  }
+
+  .gallery-prev { left: var(--space-1); }
+  .gallery-next { right: var(--space-1); }
+  .gallery-close {
+    top: var(--space-1);
+    right: var(--space-1);
+  }
+}
+
 .modal-backdrop,
 .gallery-backdrop {
   backdrop-filter: blur(8px);

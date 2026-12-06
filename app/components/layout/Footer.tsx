@@ -1,209 +1,174 @@
-// app/components/layout/Footer.tsx
-
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { ChevronDown } from "lucide-react";
+import { FaFacebookF, FaInstagram, FaTiktok } from "react-icons/fa";
+import { FiCheck, FiCopy } from "react-icons/fi";
 
 import Container from "@/app/components/ui/Container";
 
-import { FaFacebookF, FaInstagram, FaTiktok } from "react-icons/fa";
-import { FiCopy, FiCheck } from "react-icons/fi";
+import "./footer.css";
+
+const accountNumber = "66 2530 0008 2090 1073 2242 0001";
+const email = "kocia.oaza@gmail.com";
+
+const footerLinks = [
+    { href: "/", label: "Witaj" },
+    { href: "/o-nas", label: "O nas" },
+    { href: "/jak-pomagamy", label: "Jak pomagamy" },
+    { href: "/koty", label: "Koty" },
+    { href: "/jak-adoptowac", label: "Jak adoptować" },
+    { href: "/porady", label: "Porady" },
+    { href: "/polityka-prywatnosci", label: "Polityka prywatności" },
+];
+
+const socialLinks = [
+    { href: "https://www.facebook.com/Kociooaza", label: "Facebook", icon: FaFacebookF },
+    { href: "https://www.instagram.com/kociaoaza/", label: "Instagram", icon: FaInstagram },
+    { href: "https://www.tiktok.com/@kocia.oaza", label: "TikTok", icon: FaTiktok },
+];
 
 export default function Footer() {
-    const [copied, setCopied] = useState(false);
     const [linksOpen, setLinksOpen] = useState(false);
-    const accountNumber = "66 2530 0008 2090 1073 2242 0001";
+    const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "error">("idle");
+    const resetCopyFeedback = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-    const handleCopy = async () => {
-        await navigator.clipboard.writeText(accountNumber);
+    useEffect(() => {
+        return () => {
+            if (resetCopyFeedback.current) clearTimeout(resetCopyFeedback.current);
+        };
+    }, []);
 
-        setCopied(true);
+    async function handleCopy() {
+        if (resetCopyFeedback.current) clearTimeout(resetCopyFeedback.current);
 
-        setTimeout(() => {
-            setCopied(false);
-        }, 2000);
-    };
+        try {
+            await navigator.clipboard.writeText(accountNumber);
+            setCopyStatus("copied");
+            resetCopyFeedback.current = setTimeout(() => setCopyStatus("idle"), 2000);
+        } catch {
+            setCopyStatus("error");
+        }
+    }
 
     return (
         <footer className="footer">
             <Container>
                 <div className="footer__grid">
-                    {/* INFO */}
-                    <div className="footer__col">
-                        <h3 className="footer__logo">
-                            Stowarzyszenie Kocia Oaza Koci Raj
-                        </h3>
-
-                        <p className="footer__text">
+                    <div className="footer__column">
+                        <h2 className="type-card">Stowarzyszenie Kocia Oaza Koci Raj</h2>
+                        <p className="type-body footer__description">
                             Pomagamy kotom znaleźć kochające domy. Każdy kotek
                             zasługuje na bezpieczne i szczęśliwe miejsce.
                         </p>
                     </div>
 
-                    {/* LINKS */}
-                    <div className={`footer__col footer__linksCol ${linksOpen ? "is-open" : ""}`}>
+                    <div className="footer__column footer__links-column" data-open={linksOpen}>
+                        <h2 className="type-card footer__links-title">Linki</h2>
                         <button
                             type="button"
-                            className="footer__linksToggle"
-                            onClick={() => setLinksOpen((prev) => !prev)}
+                            className="footer__links-toggle control-focus"
+                            onClick={() => setLinksOpen((previous) => !previous)}
                             aria-expanded={linksOpen}
+                            aria-controls="footer-links"
                         >
-                            <span>Linki</span>
-
-                            <span
-                                className="footer__linksIcon"
-                                aria-hidden="true"
-                            >
-                                +
-                            </span>
+                            Linki
+                            <ChevronDown size={20} aria-hidden="true" />
                         </button>
 
-                        <div className="footer__links">
-                            <a href="/">Witaj</a>
-                            <a href="/o-nas">O nas</a>
-                            <a href="/jak-pomagamy">Jak pomagamy</a>
-                            <a href="/aktualnosci">Aktualności</a>
-                            <a href="/koty">Koty</a>
-                            <a href="/jak-adoptowac">Jak adoptować</a>
-                            <a href="/porady">Porady</a>
-                            <a href="/polityka-prywatnosci">
-                                Polityka prywatności
-                            </a>
-
+                        <nav id="footer-links" className="footer__links" aria-label="Linki w stopce">
+                            {footerLinks.map(({ href, label }) => (
+                                <Link key={href} href={href} className="control-focus">
+                                    {label}
+                                </Link>
+                            ))}
                             <button
                                 type="button"
-                                className="footer__cookieSettings"
-                                onClick={() => {
-                                    window.dispatchEvent(
-                                        new Event("kocia-oaza-open-cookie-settings")
-                                    );
-                                }}
+                                className="footer__cookie-settings control-focus"
+                                onClick={() => window.dispatchEvent(new Event("kocia-oaza-open-cookie-settings"))}
                             >
                                 Ustawienia cookies
                             </button>
-                        </div>
+                        </nav>
                     </div>
 
-                    {/* CONTACT */}
-                    <div className="footer__col">
-                        <h4 className="footer__heading">Kontakt</h4>
-
-                        <div className="footer__contact">
-                            <a href="mailto:kocia.oaza@gmail.com">
-                                kocia.oaza@gmail.com
-                            </a>
-
-                            <a href="tel:+48515621000">
-                                515 621 000
-                            </a>
-
+                    <div className="footer__column">
+                        <h2 className="type-card">Kontakt</h2>
+                        <address className="footer__contact">
+                            <a className="control-focus" href={`mailto:${email}`}>{email}</a>
+                            <a className="control-focus" href="tel:+48515621000">515 621 000</a>
                             <span>Warszawa</span>
-                        </div>
+                        </address>
 
-                        {/* DONATIONS */}
-                        <div className="footer__donations">
-                            <h4 className="footer__heading">
-                                Wesprzyj nas
-                            </h4>
-
-                            <div className="footer__donationBox">
-                                <span className="footer__donationLabel">
-                                    Nr konta:
-                                </span>
-
-                                <div className="footer__accountRow">
-                                    <span className="footer__accountNumber">
-                                        {accountNumber}
-                                    </span>
-
-                                    <button
-                                        type="button"
-                                        onClick={handleCopy}
-                                        className="footer__copyBtn"
-                                        aria-label="Kopiuj numer konta"
-                                    >
-                                        {copied ? (
-                                            <FiCheck size={16} />
-                                        ) : (
-                                            <FiCopy size={16} />
-                                        )}
-                                    </button>
-                                </div>
-
-                                <div className="footer__paypal">
-                                    <span className="footer__donationLabel">
-                                        PayPal:
-                                    </span>
-
-                                    <a href="mailto:kocia.oaza@gmail.com">
-                                        kocia.oaza@gmail.com
-                                    </a>
-                                </div>
-
+                        <div className="footer__social">
+                            {socialLinks.map(({ href, label, icon: Icon }) => (
                                 <a
-                                    href="https://www.ratujemyzwierzaki.pl/kociaoaza"
+                                    key={href}
+                                    href={href}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="footer__donationLink"
+                                    aria-label={label}
+                                    className="control-focus"
                                 >
-                                    Wesprzyj na RatujemyZwierzaki →
+                                    <Icon size={16} aria-hidden="true" />
                                 </a>
-
-                                <div className="footer__krs">
-                                    <span className="footer__donationLabel">
-                                        Podaruj nam 1,5%
-                                    </span>
-
-                                    <p>
-                                        KRS 0000270261
-                                    </p>
-
-                                    <p>
-                                        Cel szczegółowy:
-                                        <br />
-                                        Kocia Oaza Koci Raj 13231
-                                    </p>
-                                </div>
-                            </div>
+                            ))}
                         </div>
+                    </div>
 
-                        {/* SOCIAL */}
-                        <div className="footer__social">
+                    <div className="footer__column">
+                        <h2 className="type-card">Wesprzyj nas</h2>
+                        <div className="footer__donations">
+                            <div>
+                                <span className="type-caption">Numer konta</span>
+                                <div className="footer__account">
+                                    <span className="footer__account-number">{accountNumber}</span>
+                                    <button
+                                        type="button"
+                                        className="footer__copy control-focus"
+                                        aria-label="Kopiuj numer konta"
+                                        onClick={handleCopy}
+                                    >
+                                        {copyStatus === "copied"
+                                            ? <FiCheck size={18} aria-hidden="true" />
+                                            : <FiCopy size={18} aria-hidden="true" />}
+                                    </button>
+                                </div>
+                                <p className="footer__copy-status type-caption" role="status">
+                                    {copyStatus === "copied" && "Skopiowano numer konta."}
+                                    {copyStatus === "error" && "Nie udało się skopiować numeru. Możesz zaznaczyć go ręcznie."}
+                                </p>
+                            </div>
+
+                            <div className="footer__payment">
+                                <span className="type-caption">PayPal</span>
+                                <a className="control-focus" href={`mailto:${email}`}>{email}</a>
+                            </div>
+
                             <a
-                                href="https://www.facebook.com/Kociooaza"
+                                href="https://www.ratujemyzwierzaki.pl/kociaoaza"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                aria-label="Facebook"
+                                className="footer__donate-link control-focus"
                             >
-                                <FaFacebookF size={16} />
+                                Wesprzyj na RatujemyZwierzaki <span aria-hidden="true">→</span>
                             </a>
 
-                            <a
-                                href="https://www.instagram.com/kociaoaza/"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label="Instagram"
-                            >
-                                <FaInstagram size={16} />
-                            </a>
-
-                            <a
-                                href="https://www.tiktok.com/@kocia.oaza"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label="TikTok"
-                            >
-                                <FaTiktok size={16} />
-                            </a>
+                            <div className="footer__tax">
+                                <strong>Podaruj nam 1,5%</strong>
+                                <span>KRS 0000270261</span>
+                                <span>Cel szczegółowy</span>
+                                <span>Kocia Oaza Koci Raj 13231</span>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                {/* BOTTOM */}
-                <div className="footer__bottom">
+                <p className="footer__bottom type-caption">
                     © 2026 Stowarzyszenie Kocia Oaza Koci Raj. Każdy kotek
                     zasługuje na miłość.
-                </div>
+                </p>
             </Container>
         </footer>
     );

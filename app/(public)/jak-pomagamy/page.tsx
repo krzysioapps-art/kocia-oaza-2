@@ -1,20 +1,15 @@
 import type { Metadata } from "next";
 
-import Container from "@/app/components/ui/Container";
-import Heading from "@/app/components/ui/Heading";
+import Image from "next/image";
+import { ArrowRight, Heart, Home, PawPrint, Scissors, Sparkles, Stethoscope } from "lucide-react";
+
 import Button from "@/app/components/ui/Button";
+import InfoCards from "@/app/components/ui/InfoCards";
+import PageIntro from "@/app/components/ui/PageIntro";
+import ProcessSteps from "@/app/components/ui/ProcessSteps";
+import Section from "@/app/components/ui/Section";
 
 import "./how-we-help.css";
-
-import {
-    Heart,
-    Scissors,
-    Home,
-    PawPrint,
-    Stethoscope,
-    Sparkles,
-    ArrowRight,
-} from "lucide-react";
 
 export const metadata: Metadata = {
     title: "Jak pomagamy kotom | Kocia Oaza",
@@ -34,464 +29,223 @@ export const metadata: Metadata = {
     },
 };
 
+const supportUrl = "https://www.ratujemyzwierzaki.pl/en/kociaoaza";
+const helpOptionsId = "jak-mozesz-pomoc";
+
+const careSteps = [
+    {
+        title: "Trafia do nas",
+        description: (
+            <>
+                Przyjmujemy koty <strong>chore, po wypadkach i porzucone</strong> lub zabezpieczone
+                z interwencji. Często wymagają natychmiastowej pomocy.
+            </>
+        ),
+        icon: PawPrint,
+        variant: "primary",
+    },
+    {
+        title: "Leczenie",
+        description: "Diagnostyka, wizyty u weterynarza i pełna opieka. Każdy kot dostaje tyle czasu, ile potrzebuje.",
+        icon: Stethoscope,
+        variant: "secondary",
+    },
+    {
+        title: "Regeneracja",
+        description: "Kot dochodzi do siebie fizycznie i psychicznie. Uczy się zaufania i poczucia bezpieczeństwa.",
+        icon: Sparkles,
+        variant: "tertiary",
+    },
+    {
+        title: "Nowy dom",
+        description: "Szukamy odpowiedniego opiekuna. Proces adopcji nie jest przypadkowy.",
+        icon: Home,
+        variant: "primary",
+    },
+] as const;
+
+const processPhotos = [
+    { src: "/proces1.jpg", alt: "Leczenie kota u weterynarza" },
+    { src: "/proces2.jpg", alt: "Opieka nad kotem" },
+    { src: "/proces3.jpg", alt: "Kot w trakcie regeneracji" },
+];
+
+const outdoorPhotos = [
+    { src: "/jak-pomagamy1.jpg", alt: "Kot wolno żyjący" },
+    { src: "/jak-pomagamy2.jpg", alt: "Koty wolno żyjące zimą" },
+    { src: "/jak-pomagamy3.jpg", alt: "Dokarmianie kotów" },
+];
+
+const outdoorCare = [
+    {
+        title: "Codzienna opieka",
+        description: "Zapewniamy karmę i świeżą wodę każdego dnia.",
+        icon: PawPrint,
+        variant: "primary",
+    },
+    {
+        title: "Schronienie",
+        description: "Budujemy ocieplane domki i regularnie wymieniamy w nich słomę.",
+        icon: Home,
+        variant: "secondary",
+    },
+    {
+        title: "Kontrola populacji",
+        description: "Prowadzimy kastracje, aby zapobiegać bezdomności.",
+        icon: Scissors,
+        variant: "tertiary",
+    },
+] as const;
+
+const results = [
+    { value: "120+", label: "uratowanych kotów", icon: Heart, variant: "primary" },
+    { value: "300+", label: "kastracji", icon: Scissors, variant: "secondary" },
+    { value: "40+", label: "adopcji", icon: Home, variant: "tertiary" },
+];
+
+const helpOptions = [
+    {
+        title: "Adoptuj",
+        description: "Daj kotu bezpieczny, stały dom.",
+        icon: Home,
+        variant: "primary",
+        action: { href: "/koty", label: "Zobacz koty" },
+    },
+    {
+        title: "Dom tymczasowy",
+        description: "Pomóż kotu dojść do siebie.",
+        icon: PawPrint,
+        variant: "secondary",
+        action: { href: "/dom-tymczasowy", label: "Dowiedz się więcej" },
+    },
+    {
+        title: "Wesprzyj",
+        description: "Pomóż finansować leczenie.",
+        icon: Heart,
+        variant: "tertiary",
+        action: { href: supportUrl, label: "Wesprzyj nas", newTab: true },
+    },
+] as const;
+
+function PhotoGrid({ photos }: { photos: readonly { src: string; alt: string }[] }) {
+    return (
+        <div className="grid-3 how-photo-grid">
+            {photos.map(({ src, alt }) => (
+                <div className="how-photo-grid__item" key={src}>
+                    <Image
+                        src={src}
+                        alt={alt}
+                        fill
+                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 33vw, 368px"
+                    />
+                </div>
+            ))}
+        </div>
+    );
+}
+
 export default function HowWeHelpPage() {
     return (
         <main className="how-help-page">
-
-            {/* =====================================================
-                HEADER
-            ===================================================== */}
-
-            <section className="page-header-neutral">
-                <Container>
-                    <div className="page-header__inner">
-                        <Heading level="lg">
-                            Co robimy każdego dnia
-                        </Heading>
-
-                        <p className="text">
-                            Ratujemy, leczymy i pomagamy kotom wrócić
-                            do normalnego życia.
-                        </p>
-
-                        <p className="text">
-                            Trafiają do nas koty chore, porzucone,
-                            często w bardzo złym stanie.{" "}
-                            <span className="text-highlight">
-                                Każdy przypadek to czas, koszty i ogromne
-                                zaangażowanie
-                            </span>{" "}
-                            — ale przede wszystkim szansa na nowe życie.
-                        </p>
-                    </div>
-                </Container>
-            </section>
-
-            {/* =====================================================
-                PROCESS
-            ===================================================== */}
-
-            <section className="section how-process">
-                <Container>
-                    <div className="section__header">
-                        <Heading level="md">
-                            Jak pomagamy kotom pod naszą opieką
-                        </Heading>
-
-                        <p className="text">
-                            Od momentu przyjęcia kota aż do znalezienia
-                            domu — <strong>każdy etap ma znaczenie.</strong>
-                        </p>
-                    </div>
-
-                    <div className="how-process__steps section__content">
-
-                        <div className="how-process__step">
-                            <div className="how-process__icon how-process__icon--primary">
-                                <PawPrint />
-                            </div>
-
-                            <span className="how-process__number">
-                                01
-                            </span>
-
-                            <h3>
-                                Trafia do nas
-                            </h3>
-
-                            <p>
-                                Przyjmujemy koty{" "}
-                                <strong>
-                                    chore, po wypadkach i porzucone
-                                </strong>{" "}
-                                lub zabezpieczone z interwencji.
-                                Często wymagają natychmiastowej pomocy.
-                            </p>
-                        </div>
-
-                        <div className="how-process__step">
-                            <div className="how-process__icon how-process__icon--secondary">
-                                <Stethoscope />
-                            </div>
-
-                            <span className="how-process__number">
-                                02
-                            </span>
-
-                            <h3>
-                                Leczenie
-                            </h3>
-
-                            <p>
-                                Diagnostyka, wizyty u weterynarza
-                                i pełna opieka. Każdy kot dostaje
-                                tyle czasu, ile potrzebuje.
-                            </p>
-                        </div>
-
-                        <div className="how-process__step">
-                            <div className="how-process__icon how-process__icon--tertiary">
-                                <Sparkles />
-                            </div>
-
-                            <span className="how-process__number">
-                                03
-                            </span>
-
-                            <h3>
-                                Regeneracja
-                            </h3>
-
-                            <p>
-                                Kot dochodzi do siebie fizycznie
-                                i psychicznie. Uczy się zaufania
-                                i poczucia bezpieczeństwa.
-                            </p>
-                        </div>
-
-                        <div className="how-process__step">
-                            <div className="how-process__icon how-process__icon--primary">
-                                <Home />
-                            </div>
-
-                            <span className="how-process__number">
-                                04
-                            </span>
-
-                            <h3>
-                                Nowy dom
-                            </h3>
-
-                            <p>
-                                Szukamy odpowiedniego opiekuna.
-                                Proces adopcji nie jest przypadkowy.
-                            </p>
-                        </div>
-
-                    </div>
-
-                    <div className="how-process__media">
-                        <img
-                            src="/proces1.jpg"
-                            alt="Leczenie kota u weterynarza"
-                        />
-
-                        <img
-                            src="/proces2.jpg"
-                            alt="Opieka nad kotem"
-                        />
-
-                        <img
-                            src="/proces3.jpg"
-                            alt="Kot w trakcie regeneracji"
-                        />
-                    </div>
-                </Container>
-            </section>
-
-            {/* =====================================================
-                KOTY WOLNO ŻYJĄCE
-            ===================================================== */}
-
-            <section className="section section--alt how-free-cats">
-                <Container>
-                    <div className="section__header">
-                        <Heading level="md">
-                            Opieka nad kotami wolno żyjącymi
-                        </Heading>
-
-                        <p className="text">
-                            Opiekujemy się także stadami kotów wolno
-                            żyjących. To ważne:{" "}
-                            <span className="text-highlight">
-                                tych kotów nie zabieramy i nie szukamy
-                                im domów
-                            </span>
-                            . Ich miejscem jest środowisko, w którym żyją
-                            — <strong>to tam czują się bezpiecznie</strong>.
-                        </p>
-                    </div>
-
-                    <div className="how-free-cats__items section__content">
-
-                        <div className="how-free-cats__item">
-                            <div className="how-free-cats__icon how-free-cats__icon--primary">
-                                <PawPrint />
-                            </div>
-
-                            <h3>
-                                Codzienna opieka
-                            </h3>
-
-                            <p>
-                                Zapewniamy karmę i świeżą wodę
-                                każdego dnia.
-                            </p>
-                        </div>
-
-                        <div className="how-free-cats__item">
-                            <div className="how-free-cats__icon how-free-cats__icon--secondary">
-                                <Home />
-                            </div>
-
-                            <h3>
-                                Schronienie
-                            </h3>
-
-                            <p>
-                                Budujemy ocieplane domki i regularnie
-                                wymieniamy w nich słomę.
-                            </p>
-                        </div>
-
-                        <div className="how-free-cats__item">
-                            <div className="how-free-cats__icon how-free-cats__icon--tertiary">
-                                <Scissors />
-                            </div>
-
-                            <h3>
-                                Kontrola populacji
-                            </h3>
-
-                            <p>
-                                Prowadzimy kastracje, aby zapobiegać
-                                bezdomności.
-                            </p>
-                        </div>
-
-                    </div>
-
-                    <div className="how-free-cats__media">
-                        <img
-                            src="/jak-pomagamy1.jpg"
-                            alt="Kot wolno żyjący"
-                        />
-
-                        <img
-                            src="/jak-pomagamy2.jpg"
-                            alt="Koty wolno żyjące zimą"
-                        />
-
-                        <img
-                            src="/jak-pomagamy3.jpg"
-                            alt="Dokarmianie kotów"
-                        />
-                    </div>
-
-                    <div className="how-free-cats__note">
-                        <p className="text">
-                            Jeśli któryś z tych kotów zachoruje, ulegnie
-                            wypadkowi lub wymaga pomocy — wtedy trafia
-                            pod naszą opiekę i przechodzi leczenie.
-                        </p>
-                    </div>
-                </Container>
-            </section>
-
-            {/* =====================================================
-                EFEKTY
-            ===================================================== */}
-
-            <section className="section how-results">
-                <Container>
-                    <div className="section__header">
-                        <Heading level="md">
-                            Efekty naszej pracy
-                        </Heading>
-                    </div>
-
-                    <div className="how-results__grid section__content">
-
-                        <div className="how-result how-result--primary">
-                            <Heart />
-
-                            <strong>
-                                120+
-                            </strong>
-
-                            <p>
-                                uratowanych kotów
-                            </p>
-                        </div>
-
-                        <div className="how-result how-result--secondary">
-                            <Scissors />
-
-                            <strong>
-                                300+
-                            </strong>
-
-                            <p>
-                                kastracji
-                            </p>
-                        </div>
-
-                        <div className="how-result how-result--tertiary">
-                            <Home />
-
-                            <strong>
-                                40+
-                            </strong>
-
-                            <p>
-                                adopcji
-                            </p>
-                        </div>
-
-                    </div>
-                </Container>
-            </section>
-
-            {/* =====================================================
-                TRUDNA STRONA POMOCY
-            ===================================================== */}
-
-            <section className="section section--alt how-difficult">
-                <Container>
-                    <div className="how-difficult__inner">
-                        <Heading level="md">
-                            To nie zawsze jest łatwe
-                        </Heading>
-
-                        <p className="text">
-                            Leczenie bywa długie, a nie każdy kot od razu
-                            ufa człowiekowi. Niektóre historie są trudne —
-                            <strong>
-                                {" "}ale każdy kot zasługuje na szansę.
-                            </strong>
-                        </p>
-                    </div>
-                </Container>
-            </section>
-
-            {/* =====================================================
-                JAK MOŻESZ POMÓC
-            ===================================================== */}
-
-            <section className="section how-you-can-help">
-                <Container>
-                    <div className="section__header">
-                        <Heading level="md">
-                            Jak możesz pomóc Ty
-                        </Heading>
-                    </div>
-
-                    <div className="how-help-options section__content">
-
-                        <div className="how-help-option">
-                            <div className="how-help-option__icon how-help-option__icon--primary">
-                                <Home />
-                            </div>
-
-                            <h3>
-                                Adoptuj
-                            </h3>
-
-                            <p>
-                                <strong>
-                                    Daj kotu bezpieczny, stały dom.
-                                </strong>
-                            </p>
-
-                            <Button
-                                href="/koty"
-                                mode="outline"
-                            >
-                                Zobacz koty
-                            </Button>
-                        </div>
-
-                        <div className="how-help-option">
-                            <div className="how-help-option__icon how-help-option__icon--secondary">
-                                <PawPrint />
-                            </div>
-
-                            <h3>
-                                Dom tymczasowy
-                            </h3>
-
-                            <p>
-                                <strong>
-                                    Pomóż kotu dojść do siebie.
-                                </strong>
-                            </p>
-
-                            <Button
-                                href="/dom-tymczasowy"
-                                mode="outline"
-                            >
-                                Dowiedz się więcej
-                            </Button>
-                        </div>
-
-                        <div className="how-help-option">
-                            <div className="how-help-option__icon how-help-option__icon--tertiary">
-                                <Heart />
-                            </div>
-
-                            <h3>
-                                Wesprzyj
-                            </h3>
-
-                            <p>
-                                <strong>
-                                    Pomóż finansować leczenie.
-                                </strong>
-                            </p>
-
-                            <a
-                                href="https://www.ratujemyzwierzaki.pl/en/kociaoaza"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                            >
-                                <Button mode="outline">
-                                    Wesprzyj nas
-                                </Button>
-                            </a>
-                        </div>
-
-                    </div>
-                </Container>
-            </section>
-
-            {/* =====================================================
-                FINAL CTA
-            ===================================================== */}
-
-            <section className="section section--green how-final">
-                <Container>
-                    <div className="how-final__inner">
-
-                        <Heading level="lg">
-                            Każdy kot zasługuje na szansę
-                        </Heading>
-
-                        <p className="text">
-                            Dzięki ludziom takim jak Ty możemy pomagać
-                            dalej.
-                        </p>
-
-                        <div className="how-final__actions">
-                            <Button href="/koty">
-                                Poznaj koty
-                            </Button>
-
-                            <a
-                                href="https://www.ratujemyzwierzaki.pl/en/kociaoaza"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                            >
-                                <Button mode="outline">
-                                    Wesprzyj nas
-                                    <ArrowRight size={16} />
-                                </Button>
-                            </a>
-                        </div>
-
-                    </div>
-                </Container>
-            </section>
-
+            <PageIntro
+                title="Co robimy każdego dnia"
+                description="Ratujemy, leczymy i pomagamy kotom wrócić do normalnego życia."
+                note={(
+                    <>
+                        Trafiają do nas koty chore, porzucone, często w bardzo złym stanie.
+                        {" "}<strong>Każdy przypadek to czas, koszty i ogromne zaangażowanie</strong>
+                        {" "}— ale przede wszystkim szansa na nowe życie.
+                    </>
+                )}
+                action={{ href: `#${helpOptionsId}`, label: "Zobacz, jak możesz pomóc" }}
+            />
+
+            <Section className="guide-section">
+                <Section.Header>
+                    <h2 className="type-section">Jak pomagamy kotom pod naszą opieką</h2>
+                    <p className="type-body">
+                        Od momentu przyjęcia kota aż do znalezienia domu — <strong>każdy etap ma znaczenie.</strong>
+                    </p>
+                </Section.Header>
+
+                <Section.Content>
+                    <ProcessSteps steps={careSteps} />
+                    <PhotoGrid photos={processPhotos} />
+                </Section.Content>
+            </Section>
+
+            <Section variant="alt" className="guide-section">
+                <Section.Header>
+                    <h2 className="type-section">Opieka nad kotami wolno żyjącymi</h2>
+                    <p className="type-body">
+                        Opiekujemy się także stadami kotów wolno żyjących. To ważne:
+                        {" "}<strong>tych kotów nie zabieramy i nie szukamy im domów</strong>.
+                        Ich miejscem jest środowisko, w którym żyją — <strong>to tam czują się bezpiecznie</strong>.
+                    </p>
+                </Section.Header>
+
+                <Section.Content>
+                    <InfoCards items={outdoorCare} />
+                    <PhotoGrid photos={outdoorPhotos} />
+                    <p className="how-help-page__note type-body">
+                        Jeśli któryś z tych kotów zachoruje, ulegnie wypadkowi lub wymaga pomocy
+                        — wtedy trafia pod naszą opiekę i przechodzi leczenie.
+                    </p>
+                </Section.Content>
+            </Section>
+
+            <Section className="guide-section">
+                <Section.Header>
+                    <h2 className="type-section">Efekty naszej pracy</h2>
+                </Section.Header>
+
+                <Section.Content>
+                    <ul className="grid-3 how-results" role="list">
+                        {results.map(({ value, label, icon: Icon, variant }) => (
+                            <li className={`card-base how-result variant--${variant}`} key={label}>
+                                <Icon size={24} aria-hidden="true" />
+                                <strong className="type-title">{value}</strong>
+                                <span className="type-caption">{label}</span>
+                            </li>
+                        ))}
+                    </ul>
+                </Section.Content>
+            </Section>
+
+            <Section variant="alt" className="guide-section">
+                <Section.Header>
+                    <h2 className="type-section">To nie zawsze jest łatwe</h2>
+                    <p className="type-body">
+                        Leczenie bywa długie, a nie każdy kot od razu ufa człowiekowi.
+                        Niektóre historie są trudne — <strong>ale każdy kot zasługuje na szansę.</strong>
+                    </p>
+                </Section.Header>
+            </Section>
+
+            <Section id={helpOptionsId} className="guide-section">
+                <Section.Header>
+                    <h2 className="type-section">Jak możesz pomóc</h2>
+                </Section.Header>
+
+                <Section.Content>
+                    <InfoCards items={helpOptions} />
+                </Section.Content>
+            </Section>
+
+            <Section variant="green" className="guide-section">
+                <Section.Header>
+                    <h2 className="type-section">Każdy kot zasługuje na szansę</h2>
+                    <p className="type-body">Dzięki ludziom takim jak Ty możemy pomagać dalej.</p>
+                </Section.Header>
+
+                <Section.Footer>
+                    <Button size="large" href="/koty">Poznaj koty</Button>
+                    <Button size="large" mode="outline" href={supportUrl} target="_blank" rel="noopener noreferrer">
+                        Wesprzyj nas
+                        <ArrowRight size={16} aria-hidden="true" />
+                    </Button>
+                </Section.Footer>
+            </Section>
         </main>
     );
 }

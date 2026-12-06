@@ -4,6 +4,8 @@ import { createClient } from "@/lib/supabase/server";
 
 import CatsDataGrid from "@/app/components/cats-admin/CatsDataGrid";
 
+import DashboardPageHeader from "../DashboardPageHeader";
+
 import "../../cats.css";
 
 export default async function CatsAdminPage() {
@@ -44,35 +46,11 @@ export default async function CatsAdminPage() {
     return (
         <main className="cats-admin-page">
             <div className="cats-admin-shell">
-                <div className="cats-admin-header">
-                    <div>
-                        <div className="cats-admin-eyebrow">
-                            CMS / Baza kotów
-                        </div>
-
-                        <h1>Koty</h1>
-
-                        <p>
-                            Edytuj dane bezpośrednio w tabeli.
-                        </p>
-                    </div>
-
-                    <div className="cats-admin-header__actions">
-                        <Link
-                            href="/panel"
-                            className="button button--outline-primary"
-                        >
-                            Panel
-                        </Link>
-
-                        <Link
-                            href="/panel/koty/nowy"
-                            className="button button--primary"
-                        >
-                            + Dodaj kota
-                        </Link>
-                    </div>
-                </div>
+                <DashboardPageHeader title="Koty" description="Edytuj dane bezpośrednio w tabeli.">
+                    <Link href="/panel/koty/nowy" className="button button--primary button--large">
+                        Dodaj kota
+                    </Link>
+                </DashboardPageHeader>
 
                 <div className="cats-admin-grid-area">
                     <CatsDataGrid

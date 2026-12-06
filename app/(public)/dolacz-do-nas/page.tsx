@@ -1,28 +1,28 @@
 import type { Metadata } from "next";
-
-import Container from "@/app/components/ui/Container";
-import Heading from "@/app/components/ui/Heading";
-import Button from "@/app/components/ui/Button";
-
-import "./dolacz-do-nas.css";
-
 import {
+    ArrowRight,
+    BrushCleaning,
+    Car,
+    Eye,
+    HandHeart,
     Heart,
     Home,
-    Car,
-    Megaphone,
-    HandHeart,
-    Users,
-    ArrowRight,
     Mail,
     MapPin,
+    Megaphone,
     PawPrint,
-    Eye,
     ShieldCheck,
     Soup,
-    BrushCleaning,
-    Check,
+    Users,
 } from "lucide-react";
+
+import Button from "@/app/components/ui/Button";
+import Heading from "@/app/components/ui/Heading";
+import InfoCards from "@/app/components/ui/InfoCards";
+import PageIntro from "@/app/components/ui/PageIntro";
+import Section from "@/app/components/ui/Section";
+
+import "./dolacz-do-nas.css";
 
 export const metadata: Metadata = {
     title: "Dołącz do nas | Wolontariat w Kociej Oazie",
@@ -46,332 +46,164 @@ const helpOptions = [
     {
         icon: Home,
         title: "Dom tymczasowy",
-        text: "Zapewnij kotu bezpieczne miejsce do czasu adopcji.",
+        description: "Zapewnij kotu bezpieczne miejsce do czasu adopcji.",
+        variant: "primary",
+        action: { href: "/dom-tymczasowy", label: "Jak działa dom tymczasowy" },
     },
     {
         icon: Car,
         title: "Transport",
-        text: "Pomóż w przewozie kotów do weterynarza lub domu.",
+        description: "Pomóż w przewozie kotów do weterynarza lub do nowego domu.",
+        variant: "secondary",
     },
     {
         icon: Megaphone,
         title: "Social media",
-        text: "Pomagaj nam docierać do nowych domów i darczyńców.",
+        description: "Pomagaj nam docierać do nowych domów i darczyńców.",
+        variant: "tertiary",
     },
     {
         icon: Heart,
         title: "Pomoc przy adopcjach",
-        text: "Wspieraj kontakt z osobami zainteresowanymi adopcją.",
+        description: "Wspieraj kontakt z osobami zainteresowanymi adopcją.",
+        variant: "secondary",
     },
     {
         icon: HandHeart,
         title: "Zbiórki i akcje",
-        text: "Pomóż organizować wydarzenia i zbiórki dla kotów.",
+        description: "Pomóż organizować wydarzenia i zbiórki dla kotów.",
+        variant: "tertiary",
     },
     {
         icon: Users,
         title: "Wsparcie organizacyjne",
-        text: "Pomagaj nam rozwijać działania Kociej Oazy.",
+        description: "Pomagaj nam rozwijać działania Kociej Oazy.",
+        variant: "primary",
     },
+] as const;
+
+const duties = [
+    { icon: Soup, label: "Podawanie jedzenia i świeżej wody" },
+    { icon: BrushCleaning, label: "Sprzątanie kuwet i porządki" },
+    { icon: PawPrint, label: "Zabawa i socjalizacja kotów" },
+    { icon: Heart, label: "Głaskanie kotów, które szukają kontaktu" },
+    { icon: Eye, label: "Obserwacja samopoczucia kotów" },
 ];
 
-const dutyItems = [
+const locations = [
     {
-        icon: Soup,
-        text: "Dawanie jedzenia i świeżej wody",
+        icon: MapPin,
+        title: "Warszawa i okolice",
+        description: "Tu prowadzimy większość działań i opiekujemy się kotami na miejscu.",
+        variant: "primary",
     },
     {
-        icon: BrushCleaning,
-        text: "Sprzątanie kuwet i porządki",
+        icon: Users,
+        title: "Pomoc zdalna",
+        description: "Możesz wspierać nas w social mediach i promować adopcje z dowolnego miejsca.",
+        variant: "secondary",
     },
-    {
-        icon: PawPrint,
-        text: "Zabawa i socjalizacja kotów",
-    },
-    {
-        icon: Heart,
-        text: "Mizianie i głaskanie",
-    },
-    {
-        icon: Eye,
-        text: "Obserwacja samopoczucia kotów",
-    },
-];
+] as const;
+
+const contactId = "kontakt-wolontariat";
 
 export default function JoinUsPage() {
     return (
         <main className="join-page">
+            <PageIntro
+                title="Dołącz do nas"
+                description="Pomagaj razem z nami ratować koty i znajdować im bezpieczne domy."
+                note="Możesz zacząć bez doświadczenia i pomagać w takim wymiarze, na jaki masz czas."
+                action={{ href: `#${contactId}`, label: "Zgłoś się do wolontariatu" }}
+            />
 
-            {/* HEADER */}
-            <section className="page-header-neutral">
-                <Container>
-                    <div className="page-header__inner">
-                        <Heading level="lg">
-                            Dołącz do nas
-                        </Heading>
+            <Section className="guide-section" variant="alt">
+                <Section.Header>
+                    <Heading level="md">Jak możesz pomóc?</Heading>
+                </Section.Header>
 
-                        <p className="text">
-                            Pomagaj razem z nami ratować koty i tworzyć dla nich
-                            bezpieczne miejsce.
-                        </p>
-                    </div>
-                </Container>
-            </section>
+                <Section.Content>
+                    <InfoCards items={helpOptions} />
+                </Section.Content>
+            </Section>
 
-            {/* INTRO */}
-            <section className="section join-intro">
-                <Container>
-                    <div className="join-intro__inner">
-                        <span className="join-eyebrow">
-                            Wolontariat
-                        </span>
+            <Section className="guide-section">
+                <Section.Header>
+                    <Heading level="md">Jak wyglądają dyżury?</Heading>
+                    <p className="type-body">
+                        Podczas dyżuru opiekujesz się kotami i dbasz o ich otoczenie.
+                    </p>
+                </Section.Header>
 
-                        <Heading level="md">
-                            Każda pomoc ma znaczenie
-                        </Heading>
-
-                        <div className="join-intro__content">
-                            <p className="text">
-                                Kocia Oaza działa dzięki ludziom, którzy
-                                poświęcają swój czas, energię i serce,
-                                aby pomagać bezdomnym kotom.
-                            </p>
-
-                            <p className="text">
-                                Nie musisz mieć doświadczenia ani ogromnej
-                                ilości czasu. Nawet niewielkie wsparcie może
-                                realnie pomóc zwierzętom.
-                            </p>
-                        </div>
-                    </div>
-                </Container>
-            </section>
-
-            {/* HOW TO HELP */}
-            <section className="section section--alt join-help">
-                <Container>
-                    <div className="join-section-header">
-                        <span className="join-eyebrow">
-                            01 — Możliwości
-                        </span>
-
-                        <Heading level="md">
-                            Jak możesz pomóc?
-                        </Heading>
-                    </div>
-
-                    <div className="join-help__grid">
-                        {helpOptions.map((option, index) => {
-                            const Icon = option.icon;
-
-                            return (
-                                <article
-                                    className="join-help__item"
-                                    key={option.title}
-                                >
-                                    <div className="join-help__number">
-                                        {String(index + 1).padStart(2, "0")}
-                                    </div>
-
-                                    <div className="join-help__icon">
-                                        <Icon size={21} strokeWidth={1.8} />
-                                    </div>
-
-                                    <div>
-                                        <h3>{option.title}</h3>
-                                        <p>{option.text}</p>
-                                    </div>
-                                </article>
-                            );
-                        })}
-                    </div>
-                </Container>
-            </section>
-
-            {/* DUTIES */}
-            <section className="section join-duty">
-                <Container>
-                    <div className="join-section-header">
-                        <span className="join-eyebrow">
-                            02 — Codzienna pomoc
-                        </span>
-
-                        <Heading level="md">
-                            Jak wyglądają dyżury?
-                        </Heading>
-
-                        <p className="text">
-                            To codzienna opieka nad kotami i ogromna część
-                            naszej pomocy.
-                        </p>
-                    </div>
-
-                    <div className="join-duty__layout">
-
-                        <div className="join-duty__tasks">
-                            <div className="join-duty__heading">
-                                <h3>Co robi się na dyżurze?</h3>
-                            </div>
-
-                            <div className="join-duty__list">
-                                {dutyItems.map((item) => {
-                                    const Icon = item.icon;
-
-                                    return (
-                                        <div
-                                            className="join-duty__item"
-                                            key={item.text}
-                                        >
-                                            <span className="join-duty__icon">
-                                                <Icon
-                                                    size={18}
-                                                    strokeWidth={1.8}
-                                                />
-                                            </span>
-
-                                            <span>{item.text}</span>
-                                        </div>
-                                    );
-                                })}
-                            </div>
+                <Section.Content>
+                    <div className="grid-2 grid-2--responsive join-duty">
+                        <div className="card-base join-duty__panel">
+                            <h3 className="type-card">Zadania na dyżurze</h3>
+                            <ul className="join-duty__list">
+                                {duties.map(({ icon: Icon, label }) => (
+                                    <li key={label} className="type-body">
+                                        <span className="join-duty__icon">
+                                            <Icon size={18} aria-hidden="true" />
+                                        </span>
+                                        <span>{label}</span>
+                                    </li>
+                                ))}
+                            </ul>
                         </div>
 
-                        <div className="join-duty__info">
-                            <span className="join-duty__eyebrow">
-                                Czas
-                            </span>
-
-                            <div className="join-duty__time">
-                                1,5–2 godziny
-                            </div>
-
-                            <p>
-                                Nie musisz być codziennie — pomagamy
-                                dopasować grafik do możliwości wolontariuszy.
+                        <div className="card-base join-duty__panel variant--alt">
+                            <h3 className="type-section">Dyżur trwa 1,5–2 godziny</h3>
+                            <p className="type-body">
+                                Grafik dopasujemy do twojej dostępności. Możesz pomagać regularnie
+                                albo od czasu do czasu.
                             </p>
-
-                            <div className="join-duty__note">
-                                <ShieldCheck size={18} />
-
+                            <p className="type-body join-duty__note">
+                                <ShieldCheck size={18} aria-hidden="true" />
                                 <span>
-                                    Nie musisz mieć doświadczenia medycznego —
-                                    podawaniem leków zajmują się osoby, które
-                                    mają odpowiednie doświadczenie i zalecenia.
+                                    Podawaniem leków zajmują się osoby z odpowiednim doświadczeniem
+                                    i zaleceniami.
                                 </span>
-                            </div>
-                        </div>
-
-                    </div>
-                </Container>
-            </section>
-
-            {/* FLEXIBILITY */}
-            <section className="section section--alt join-flexibility">
-                <Container>
-                    <div className="join-flexibility__inner">
-                        <span className="join-eyebrow">
-                            03 — Na miarę możliwości
-                        </span>
-
-                        <Heading level="md">
-                            Nie musisz robić wszystkiego
-                        </Heading>
-
-                        <p className="text">
-                            Szukamy osób, które chcą pomagać na miarę swoich
-                            możliwości. Jedni pomagają codziennie, inni raz
-                            na jakiś czas. Każda forma wsparcia ma ogromne
-                            znaczenie.
-                        </p>
-                    </div>
-                </Container>
-            </section>
-
-            {/* LOCATION */}
-            <section className="section join-location">
-                <Container>
-                    <div className="join-section-header">
-                        <span className="join-eyebrow">
-                            04 — Gdzie działamy?
-                        </span>
-
-                        <Heading level="md">
-                            Pomoc na miejscu i zdalnie
-                        </Heading>
-                    </div>
-
-                    <div className="join-location__grid">
-
-                        <div className="join-location__item">
-                            <div className="join-location__icon">
-                                <MapPin size={21} strokeWidth={1.8} />
-                            </div>
-
-                            <div>
-                                <h3>Działamy głównie w Warszawie</h3>
-
-                                <p>
-                                    Najwięcej działań prowadzimy na terenie
-                                    Warszawy i okolic.
-                                </p>
-                            </div>
-                        </div>
-
-                        <div className="join-location__item">
-                            <div className="join-location__icon">
-                                <Users size={21} strokeWidth={1.8} />
-                            </div>
-
-                            <div>
-                                <h3>Możliwa pomoc zdalna</h3>
-
-                                <p>
-                                    Część działań, np. social media lub
-                                    promocja adopcji, może odbywać się zdalnie.
-                                </p>
-                            </div>
-                        </div>
-
-                    </div>
-                </Container>
-            </section>
-
-            {/* CTA */}
-            <section className="section section--green join-final">
-                <Container>
-                    <div className="join-final__inner">
-                        <span className="join-eyebrow">
-                            05 — Dołącz
-                        </span>
-
-                        <Heading level="md">
-                            Chcesz pomóc?
-                        </Heading>
-
-                        <p className="text">
-                            Napisz do nas i opowiedz, w jaki sposób chciałbyś
-                            się zaangażować.
-                        </p>
-
-                        <div className="join-final__actions">
-                            <Button href="mailto:kocia.oaza@gmail.com">
-                                <Mail size={16} />
-                                Napisz maila
-                            </Button>
-
-                            <Button
-                                href="https://www.instagram.com/kociaoaza/"
-                                mode="outline"
-                                target="_blank"
-                            >
-                                Instagram
-                                <ArrowRight size={16} />
-                            </Button>
+                            </p>
                         </div>
                     </div>
-                </Container>
-            </section>
+                </Section.Content>
+            </Section>
 
+            <Section className="guide-section" variant="alt">
+                <Section.Header>
+                    <Heading level="md">Gdzie możesz pomagać?</Heading>
+                </Section.Header>
+
+                <Section.Content>
+                    <InfoCards items={locations} columns={2} />
+                </Section.Content>
+            </Section>
+
+            <Section className="guide-section join-contact" variant="green" id={contactId}>
+                <Section.Header>
+                    <Heading level="md">Zgłoś się do wolontariatu</Heading>
+                    <p className="type-body">
+                        Napisz, jak chcesz pomagać i kiedy masz czas.
+                    </p>
+                </Section.Header>
+
+                <Section.Footer>
+                    <Button href="mailto:kocia.oaza@gmail.com" size="large">
+                        <Mail size={16} aria-hidden="true" />
+                        Napisz maila
+                    </Button>
+                    <Button
+                        href="https://www.instagram.com/kociaoaza/"
+                        size="large"
+                        mode="outline"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        Napisz na Instagramie
+                        <ArrowRight size={16} aria-hidden="true" />
+                    </Button>
+                </Section.Footer>
+            </Section>
         </main>
     );
 }

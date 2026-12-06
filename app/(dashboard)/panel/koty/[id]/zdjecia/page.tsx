@@ -5,6 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 
 import CatMediaManager from "@/app/components/cats-admin/CatMediaManager";
 
+import DashboardPageHeader from "../../../DashboardPageHeader";
+
 import "@/app/(dashboard)/cats.css";
 
 type Props = {
@@ -47,43 +49,17 @@ export default async function CatMediaPage({
     });
 
   return (
-    <main className="cats-edit-page">
-      <div className="container">
-        <div className="cats-edit-header">
-          <div>
-            <Link
-              href="/panel/koty"
-              className="cats-back-link"
-            >
-              ← Wróć do tabeli
-            </Link>
+    <main className="container dashboard-page">
+      <DashboardPageHeader
+        title={`Zdjęcia: ${cat.name}`}
+        back={{ href: "/panel/koty", label: "Wróć do listy kotów" }}
+      >
+        <Link href={`/panel/koty/${cat.id}`} className="button button--outline-primary button--large">
+          Edytuj kota
+        </Link>
+      </DashboardPageHeader>
 
-            <h1>
-              Zdjęcia:{" "}
-              {cat.name}
-            </h1>
-
-            <p>
-              Zarządzaj zdjęciami
-              i materiałami kota.
-            </p>
-          </div>
-
-          <Link
-            href={`/panel/koty/${cat.id}`}
-            className="button button--outline-primary"
-          >
-            Edytuj kota
-          </Link>
-        </div>
-
-        <CatMediaManager
-          catId={cat.id}
-          initialMedia={
-            media ?? []
-          }
-        />
-      </div>
+      <CatMediaManager catId={cat.id} catName={cat.name} initialMedia={media ?? []} />
     </main>
   );
 }

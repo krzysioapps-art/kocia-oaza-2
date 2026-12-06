@@ -5,7 +5,9 @@ import { createClient } from "@/lib/supabase/server";
 
 import CatEditForm from "@/app/components/cats-admin/CatEditForm";
 
-import "@/app/(dashboard)/dashboard.css";
+import DashboardPageHeader from "../../DashboardPageHeader";
+
+import "@/app/(dashboard)/cats.css";
 
 type Props = {
   params: Promise<{
@@ -42,41 +44,17 @@ export default async function EditCatPage({
   }
 
   return (
-    <main className="cats-edit-page">
-      <div className="container">
-        <div className="cats-edit-header">
-          <div>
-            <Link
-              href="/panel/koty"
-              className="cats-back-link"
-            >
-              ← Wróć do tabeli
-            </Link>
+    <main className="container dashboard-page">
+      <DashboardPageHeader
+        title={`Edytuj: ${cat.name ?? "Kot"}`}
+        back={{ href: "/panel/koty", label: "Wróć do listy kotów" }}
+      >
+        <Link href={`/panel/koty/${cat.id}/zdjecia`} className="button button--primary button--large">
+          Zarządzaj zdjęciami
+        </Link>
+      </DashboardPageHeader>
 
-            <h1>
-              Edytuj:{" "}
-              {cat.name ??
-                "Kot"}
-            </h1>
-
-            <p>
-              Pełny widok danych
-              kota.
-            </p>
-          </div>
-
-          <Link
-            href={`/panel/koty/${cat.id}/zdjecia`}
-            className="button button--primary"
-          >
-            Zarządzaj zdjęciami
-          </Link>
-        </div>
-
-        <CatEditForm
-          cat={cat}
-        />
-      </div>
+      <CatEditForm cat={cat} />
     </main>
   );
 }

@@ -47,6 +47,45 @@ endpoint. Configure the Cloudinary credentials if needed, then test uploading
 and deleting a test asset. Disable `kocia_oaza_unsigned` once the authenticated
 flow works and any other consumers of that preset have been checked.
 
+## Public page layout
+
+The [How we help page](app/(public)/jak-pomagamy/page.tsx) and
+[About page](app/(public)/o-nas/page.tsx) show how to compose a public page.
+
+```tsx
+<PageIntro
+  title="Page title"
+  description="Introduce the page in one sentence."
+  action={{ href: "/koty", label: "Zobacz koty" }}
+/>
+
+<Section className="guide-section" variant="alt">
+  <Section.Header>
+    <h2 className="type-section">Section title</h2>
+    <p className="type-body">Section description.</p>
+  </Section.Header>
+  <Section.Content>
+    <InfoCards items={items} />
+  </Section.Content>
+</Section>
+```
+
+- Use `PageIntro` for the single page title and primary action. `Section`
+  supplies the standard `Container`. Use `Container width="narrow"` for
+  focused layouts such as forms.
+- Use `type-title`, `type-section`, `type-card`, `type-body`, and
+  `type-caption` for text roles. Caveat is used for introductory headings,
+  and Quicksand is used for functional headings and body text.
+- Reuse `ProcessSteps` for ordered steps, `InfoCards` for information or
+  action cards, and `Button size="large"` for primary actions.
+- Use the color, spacing, radius, and control-size variables in
+  [root.css](app/root.css). Import shared styles with their components from
+  `app/style/ui`. Use page CSS for layouts specific to that route, such as a
+  photo grid or a contact list. Scope route selectors with a page-specific
+  class so they do not spill into other routes.
+- Check the page and its main action at narrow phone, tablet, and desktop
+  widths before reusing a new layout.
+
 ## Getting Started
 
 First, run the development server:

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 
-import Container from "@/app/components/ui/Container";
+import InfoCards from "@/app/components/ui/InfoCards";
+import PageIntro from "@/app/components/ui/PageIntro";
+import Section from "@/app/components/ui/Section";
 import Heading from "@/app/components/ui/Heading";
 import Button from "@/app/components/ui/Button";
 
@@ -12,8 +14,6 @@ import {
     Hand,
     Eye,
     Repeat,
-    X,
-    Star,
     ArrowRight,
 } from "lucide-react";
 
@@ -38,30 +38,35 @@ export const metadata: Metadata = {
 const adviceItems = [
     {
         icon: Clock,
+        variant: "primary",
         title: "Zaufanie ≠ natychmiastowa miłość",
-        text: "Dla kota jesteś obcą osobą. Zaufanie buduje się dniami, a czasem tygodniami.",
+        description: "Dla kota jesteś obcą osobą. Zaufanie buduje się dniami, a czasem tygodniami.",
     },
     {
         icon: Home,
+        variant: "secondary",
         title: "Daj kotu przestrzeń",
-        text: "Nie wyciągaj go z kryjówki. Pozwól mu obserwować i samemu zdecydować, kiedy jesteś bezpieczny.",
+        description: "Nie wyciągaj go z kryjówki. Pozwól mu obserwować i samemu zdecydować, kiedy jesteś bezpieczny.",
     },
     {
         icon: Hand,
+        variant: "tertiary",
         title: "Pozwól kotu zrobić pierwszy krok",
-        text: "Usiądź spokojnie, nie patrz intensywnie i daj mu czas. Inicjatywa powinna należeć do kota.",
+        description: "Usiądź spokojnie, nie patrz intensywnie i daj mu czas. Inicjatywa powinna należeć do kota.",
     },
     {
         icon: Eye,
+        variant: "primary",
         title: "Mów „kocim językiem”",
-        text: "Powolne mruganie to znak zaufania. To lepsze niż próba głaskania na siłę.",
+        description: "Powolne mruganie to znak zaufania. To lepsze niż próba głaskania na siłę.",
     },
     {
         icon: Repeat,
+        variant: "secondary",
         title: "Rutyna daje bezpieczeństwo",
-        text: "Stałe pory karmienia i spokojne rytuały pomagają kotu poczuć kontrolę nad otoczeniem.",
+        description: "Stałe pory karmienia i spokojne rytuały pomagają kotu poczuć kontrolę nad otoczeniem.",
     },
-];
+] as const;
 
 const thingsToAvoid = [
     "Branie na ręce bez zgody",
@@ -76,190 +81,64 @@ const successSignals = [
     "Mruczenie",
 ];
 
+const practicalTipsId = "porady-praktyczne";
+
 export default function AdvicePage() {
     return (
-        <main className="advice-page">
+        <main>
+            <PageIntro
+                title="Jak zdobyć zaufanie kota?"
+                description="Nowy dom to dla kota duża zmiana. Najważniejsze jest spokojne tempo i pozwolenie mu na samodzielne poznawanie nowego otoczenia."
+                action={{ href: `#${practicalTipsId}`, label: "Zobacz praktyczne porady" }}
+            />
 
-            {/* HEADER */}
-            <section className="page-header-neutral">
-                <Container>
-                    <div className="page-header__inner">
-                        <Heading level="lg">
-                            Jak zdobyć zaufanie kota
-                        </Heading>
+            <Section className="guide-section" variant="alt" id={practicalTipsId}>
+                <Section.Header>
+                    <Heading as="h2" level="md">Co pomaga zdobyć zaufanie?</Heading>
+                    <p className="type-body">Daj mu czas. Zaufanie przychodzi małymi krokami.</p>
+                </Section.Header>
 
-                        <p className="text">
-                            Lista rzeczy, o których warto pamiętać
+                <Section.Content>
+                    <InfoCards items={adviceItems} />
+                </Section.Content>
+            </Section>
+
+            <Section className="guide-section">
+                <div className="advice-checklists">
+                    <div className="card-base advice-checklist">
+                        <Heading as="h2" level="md">Czego unikać?</Heading>
+                        <p className="type-body">
+                            Niektóre zachowania mogą sprawić, że kot zacznie się wycofywać.
                         </p>
+                        <ul className="type-body">
+                            {thingsToAvoid.map((item) => <li key={item}>{item}</li>)}
+                        </ul>
                     </div>
-                </Container>
-            </section>
 
-            {/* INTRO */}
-            <section className="section advice-intro">
-                <Container>
-                    <div className="advice-intro__inner">
-                        <span className="advice-intro__eyebrow">
-                            Pierwsze dni
-                        </span>
-
-                        <Heading level="md">
-                            Daj mu czas. Zaufanie przychodzi małymi krokami.
-                        </Heading>
-
-                        <p className="text">
-                            Nowy dom to dla kota duża zmiana. Najważniejsze jest
-                            spokojne tempo i pozwolenie mu na samodzielne
-                            poznawanie nowego otoczenia.
+                    <div className="card-base advice-checklist">
+                        <Heading as="h2" level="md">Po czym poznać, że kot ci ufa?</Heading>
+                        <p className="type-body">
+                            Czasem wystarczy drobna zmiana zachowania.
                         </p>
+                        <ul className="type-body">
+                            {successSignals.map((item) => <li key={item}>{item}</li>)}
+                        </ul>
                     </div>
-                </Container>
-            </section>
+                </div>
+            </Section>
 
-            {/* ADVICE */}
-            <section className="section section--alt advice-main">
-                <Container>
-                    <div className="advice-main__header">
-                        <span className="advice-section__eyebrow">
-                            01 — Budowanie relacji
-                        </span>
-
-                        <Heading level="md">
-                            Co pomaga zdobyć zaufanie?
-                        </Heading>
-                    </div>
-
-                    <div className="advice-items">
-                        {adviceItems.map((item, index) => {
-                            const Icon = item.icon;
-
-                            return (
-                                <article
-                                    className="advice-item"
-                                    key={item.title}
-                                >
-                                    <div className="advice-item__number">
-                                        {String(index + 1).padStart(2, "0")}
-                                    </div>
-
-                                    <div className="advice-item__icon">
-                                        <Icon size={21} strokeWidth={1.8} />
-                                    </div>
-
-                                    <div className="advice-item__content">
-                                        <h3>{item.title}</h3>
-                                        <p>{item.text}</p>
-                                    </div>
-                                </article>
-                            );
-                        })}
-                    </div>
-                </Container>
-            </section>
-
-            {/* DON'T */}
-            <section className="section advice-negative">
-                <Container>
-                    <div className="advice-split">
-                        <div className="advice-split__intro">
-                            <span className="advice-section__eyebrow">
-                                02 — Czego unikać
-                            </span>
-
-                            <Heading level="md">
-                                Nie przyspieszaj na siłę.
-                            </Heading>
-
-                            <p className="text">
-                                Niektóre zachowania mogą sprawić, że kot
-                                zacznie wycofywać się zamiast budować relację.
-                            </p>
-                        </div>
-
-                        <div className="advice-points advice-points--negative">
-                            {thingsToAvoid.map((item) => (
-                                <div
-                                    className="advice-point"
-                                    key={item}
-                                >
-                                    <span className="advice-point__icon">
-                                        <X size={17} />
-                                    </span>
-
-                                    <span>{item}</span>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                </Container>
-            </section>
-
-            {/* SUCCESS */}
-            <section className="section section--alt advice-success">
-                <Container>
-                    <div className="advice-split advice-split--success">
-                        <div className="advice-split__intro">
-                            <span className="advice-section__eyebrow">
-                                03 — Małe sygnały
-                            </span>
-
-                            <Heading level="md">
-                                Małe sygnały = wielki sukces
-                            </Heading>
-
-                            <p className="text">
-                                Zaufanie nie zawsze wygląda spektakularnie.
-                                Czasem wystarczy drobna zmiana zachowania.
-                            </p>
-                        </div>
-
-                        <div className="advice-points advice-points--success">
-                            {successSignals.map((item) => (
-                                <div
-                                    className="advice-point"
-                                    key={item}
-                                >
-                                    <span className="advice-point__icon">
-                                        <Star size={17} />
-                                    </span>
-
-                                    <span>{item}</span>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-
-                    <p className="advice-quote">
-                        Nie rób wszystkiego „więcej” — rób to{" "}
-                        <strong>mądrzej</strong>.
-                    </p>
-                </Container>
-            </section>
-
-            {/* CTA */}
-            <section className="section section--green advice-cta">
-                <Container>
-                    <div className="advice-cta__inner">
-                        <span className="advice-section__eyebrow">
-                            04 — Następny krok
-                        </span>
-
-                        <Heading level="md">
-                            Gotowy na adopcję?
-                        </Heading>
-
-                        <p className="text">
-                            Poznaj koty, które czekają na swój dom.
-                        </p>
-
-                        <Button href="/koty">
-                            Zobacz koty
-                            <ArrowRight size={16} />
-                        </Button>
-                    </div>
-                </Container>
-            </section>
-
+            <Section className="guide-section" variant="green">
+                <Section.Header>
+                    <Heading as="h2" level="md">Gotowy na adopcję?</Heading>
+                    <p className="type-body">Poznaj koty, które czekają na swój dom.</p>
+                </Section.Header>
+                <Section.Footer>
+                    <Button href="/koty" size="large">
+                        Zobacz koty
+                        <ArrowRight size={16} aria-hidden="true" />
+                    </Button>
+                </Section.Footer>
+            </Section>
         </main>
     );
 }

@@ -1,4 +1,5 @@
 .guide-intro {
+    padding-top: calc(var(--header-height, calc(var(--navbar-height) + 40px)) + var(--space-3));
     padding-bottom: var(--space-4);
 }
 
@@ -9,6 +10,7 @@
 }
 
 .guide-intro__description,
+.guide-intro .type-caption,
 .guide-section .section__header > .type-body {
     max-width: 56ch;
     margin-inline: auto;
@@ -25,6 +27,10 @@ section.guide-section {
     padding-block: var(--space-6);
 }
 
+.guide-section[id] {
+    scroll-margin-top: var(--header-height, calc(var(--navbar-height) + 40px));
+}
+
 .guide-intro + section.guide-section {
     padding-block-start: var(--space-3);
 }
@@ -35,6 +41,8 @@ section.guide-section {
 
 .guide-section .section__footer {
     margin-top: var(--space-4);
+    flex-wrap: wrap;
+    text-align: center;
 }
 
 @media (max-width: 768px) {

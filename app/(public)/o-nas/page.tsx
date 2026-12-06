@@ -1,25 +1,27 @@
 import type { Metadata } from "next";
 
-import Container from "@/app/components/ui/Container";
-import Heading from "@/app/components/ui/Heading";
+import {
+    AlertTriangle,
+    ArrowRight,
+    Heart,
+    Leaf,
+    Mail,
+    MapPin,
+    Phone,
+    ShieldCheck,
+    Stethoscope,
+    Target,
+    TrendingUp,
+    Users,
+} from "lucide-react";
+
 import Button from "@/app/components/ui/Button";
+import Card from "@/app/components/ui/Card";
+import InfoCards from "@/app/components/ui/InfoCards";
+import PageIntro from "@/app/components/ui/PageIntro";
+import Section from "@/app/components/ui/Section";
 
 import "./o-nas.css";
-
-import {
-    Heart,
-    TrendingUp,
-    ShieldCheck,
-    Target,
-    Stethoscope,
-    AlertTriangle,
-    Leaf,
-    Users,
-    Mail,
-    Phone,
-    MapPin,
-    ArrowRight,
-} from "lucide-react";
 
 export const metadata: Metadata = {
     title: "O nas | Kocia Oaza",
@@ -39,338 +41,141 @@ export const metadata: Metadata = {
     },
 };
 
+const helpAction = { href: "/jak-pomagamy", label: "Jak pomagamy" };
+
+const mission = [
+    { icon: Target, text: "Ograniczanie bezdomności kotów i poprawa ich dobrobytu", variant: "primary" },
+    { icon: Stethoscope, text: "Kastracja jako najskuteczniejsza forma pomocy", variant: "secondary" },
+    { icon: AlertTriangle, text: "Ratowanie kotów chorych i porzuconych", variant: "tertiary" },
+    { icon: Leaf, text: "Opieka nad kotami wolno żyjącymi", variant: "primary" },
+    { icon: Users, text: "Niewielkie stowarzyszenie z rosnącym zasięgiem", variant: "secondary" },
+    { icon: Heart, text: "Budowanie relacji między ludźmi a zwierzętami", variant: "tertiary" },
+];
+
+const values = [
+    {
+        title: "Odpowiedzialna pomoc",
+        description: "Każdemu kotu poświęcamy tyle czasu, ile potrzebuje.",
+        icon: Heart,
+        variant: "primary",
+    },
+    {
+        title: "Realna zmiana",
+        description: "Skupiamy się na działaniach, które naprawdę działają.",
+        icon: TrendingUp,
+        variant: "secondary",
+    },
+    {
+        title: "Dopasowane adopcje",
+        description: "Każdy kot trafia do odpowiedniego domu.",
+        icon: ShieldCheck,
+        variant: "tertiary",
+    },
+] as const;
+
+const contacts = [
+    { icon: Mail, text: "kocia.oaza@gmail.com", href: "mailto:kocia.oaza@gmail.com" },
+    { icon: Phone, text: "515 621 000", href: "tel:+48515621000" },
+    { icon: MapPin, text: "Warszawa" },
+];
+
 export default function AboutPage() {
     return (
         <main className="about-page">
+            <PageIntro title="O nas" description="Poznaj naszą misję i wartości." action={helpAction} />
 
-            {/* =====================================================
-                HEADER
-            ===================================================== */}
+            <Section className="guide-section">
+                <Section.Header>
+                    <h2 className="type-section">Kim jesteśmy?</h2>
+                </Section.Header>
 
-            <section className="page-header-neutral">
-                <Container>
-                    <div className="page-header__inner">
-                        <Heading level="lg">
-                            O nas
-                        </Heading>
-
-                        <p className="text">
-                            Poznaj naszą misję i wartości
-                        </p>
-                    </div>
-                </Container>
-            </section>
-
-            {/* =====================================================
-                KIM JESTEŚMY
-            ===================================================== */}
-
-            <section className="section about-intro-section">
-                <Container>
-                    <div className="about-intro">
-                        <div className="section__header">
-                            <Heading level="md">
-                                Kim jesteśmy?
-                            </Heading>
-                        </div>
-
-                        <div className="about-intro__content text">
-                            <p>
-                                Kocia Oaza to inicjatywa tworzona z miłości
-                                do zwierząt. Ratujemy koty przed bezdomnością
-                                i pomagamy im znaleźć
-                                <strong> bezpieczne, kochające domy</strong>.
-                            </p>
-
-                            <p>
-                                Łączymy koty potrzebujące pomocy z ludźmi,
-                                którzy są gotowi dać im opiekę i stabilność.
-                                Każde zwierzę zasługuje na szansę na spokojne
-                                życie.
-                            </p>
-                        </div>
-                    </div>
-                </Container>
-            </section>
-
-            {/* =====================================================
-    MISJA
-===================================================== */}
-
-<section className="section section--alt about-mission-section">
-    <Container>
-        <div className="about-mission">
-
-            <div className="about-mission__intro">
-                <Heading level="md">
-                    Nasza misja
-                </Heading>
-
-                <p className="text">
-                    Działamy tam, gdzie koty najbardziej
-                    potrzebują pomocy.
-                </p>
-            </div>
-
-            <div className="about-mission__list">
-
-                <div className="mission-item">
-                    <div className="mission-icon mission-icon--primary">
-                        <Target />
-                    </div>
-
-                    <div className="mission-item__content">
-                        <span>01</span>
+                <Section.Content>
+                    <div className="about-intro__content type-body">
                         <p>
-                            Ograniczanie bezdomności kotów
-                            i poprawa ich dobrobytu
+                            Kocia Oaza to inicjatywa tworzona z miłości do zwierząt. Ratujemy koty
+                            przed bezdomnością i pomagamy im znaleźć <strong>bezpieczne, kochające domy</strong>.
                         </p>
-                    </div>
-                </div>
-
-                <div className="mission-item">
-                    <div className="mission-icon mission-icon--secondary">
-                        <Stethoscope />
-                    </div>
-
-                    <div className="mission-item__content">
-                        <span>02</span>
                         <p>
-                            Kastracja jako najskuteczniejsza
-                            forma pomocy
+                            Łączymy koty potrzebujące pomocy z ludźmi, którzy są gotowi dać im opiekę
+                            i stabilność. Każde zwierzę zasługuje na szansę na spokojne życie.
                         </p>
                     </div>
-                </div>
+                </Section.Content>
+            </Section>
 
-                <div className="mission-item">
-                    <div className="mission-icon mission-icon--tertiary">
-                        <AlertTriangle />
-                    </div>
+            <Section variant="alt" className="guide-section">
+                <Section.Header>
+                    <h2 className="type-section">Nasza misja</h2>
+                    <p className="type-body">Działamy tam, gdzie koty najbardziej potrzebują pomocy.</p>
+                </Section.Header>
 
-                    <div className="mission-item__content">
-                        <span>03</span>
-                        <p>
-                            Ratowanie kotów chorych
-                            i porzuconych
-                        </p>
-                    </div>
-                </div>
+                <Section.Content>
+                    <ul className="about-mission" role="list">
+                        {mission.map(({ icon: Icon, text, variant }) => (
+                            <li className="about-mission__item" key={text}>
+                                <span className={`about-page__icon variant--${variant}`}>
+                                    <Icon size={20} aria-hidden="true" />
+                                </span>
+                                <span className="type-body">{text}</span>
+                            </li>
+                        ))}
+                    </ul>
+                </Section.Content>
+            </Section>
 
-                <div className="mission-item">
-                    <div className="mission-icon mission-icon--primary">
-                        <Leaf />
-                    </div>
-
-                    <div className="mission-item__content">
-                        <span>04</span>
-                        <p>
-                            Opieka nad kotami
-                            wolno żyjącymi
-                        </p>
-                    </div>
-                </div>
-
-                <div className="mission-item">
-                    <div className="mission-icon mission-icon--secondary">
-                        <Users />
-                    </div>
-
-                    <div className="mission-item__content">
-                        <span>05</span>
-                        <p>
-                            Niewielkie stowarzyszenie
-                            z rosnącym zasięgiem
-                        </p>
-                    </div>
-                </div>
-
-                <div className="mission-item">
-                    <div className="mission-icon mission-icon--tertiary">
-                        <Heart />
-                    </div>
-
-                    <div className="mission-item__content">
-                        <span>06</span>
-                        <p>
-                            Budowanie relacji między ludźmi
-                            a zwierzętami
-                        </p>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-    </Container>
-</section>
-
-            {/* =====================================================
-                WARTOŚCI
-            ===================================================== */}
-
-            <section className="section about-values-section">
-                <Container>
-                    <div className="section__header">
-                        <Heading level="md">
-                            Co jest dla nas najważniejsze
-                        </Heading>
-
-                        <p className="text">
-                            Pomagamy odpowiedzialnie, z myślą o długofalowym
-                            dobrostanie każdego kota.
-                        </p>
-                    </div>
-
-                    <div className="about-values section__content">
-
-                        <div className="value-item value-item--primary">
-                            <div className="value-item__icon">
-                                <Heart />
-                            </div>
-
-                            <div>
-                                <h3>
-                                    Odpowiedzialna pomoc
-                                </h3>
-
-                                <p>
-                                    Każdemu kotu poświęcamy tyle czasu,
-                                    ile potrzebuje.
-                                </p>
-                            </div>
-                        </div>
-
-                        <div className="value-item value-item--secondary">
-                            <div className="value-item__icon">
-                                <TrendingUp />
-                            </div>
-
-                            <div>
-                                <h3>
-                                    Realna zmiana
-                                </h3>
-
-                                <p>
-                                    Skupiamy się na działaniach,
-                                    które naprawdę działają.
-                                </p>
-                            </div>
-                        </div>
-
-                        <div className="value-item value-item--tertiary">
-                            <div className="value-item__icon">
-                                <ShieldCheck />
-                            </div>
-
-                            <div>
-                                <h3>
-                                    Dopasowane adopcje
-                                </h3>
-
-                                <p>
-                                    Każdy kot trafia do odpowiedniego domu.
-                                </p>
-                            </div>
-                        </div>
-
-                    </div>
-                </Container>
-            </section>
-
-            {/* =====================================================
-                LINK DO JAK POMAGAMY
-            ===================================================== */}
-
-            <section className="section section--green about-help-link">
-                <Container>
-                    <div className="about-help-link__inner">
-
-                        <div>
-                            <Heading level="md">
-                                Zobacz, jak pomagamy w praktyce
-                            </Heading>
-
-                            <p className="text">
-                                Poznaj dokładnie, jak wygląda nasza
-                                codzienna pomoc kotom.
-                            </p>
-                        </div>
-
-                        <Button href="/jak-pomagamy">
-                            Jak pomagamy
-                            <ArrowRight size={16} />
-                        </Button>
-
-                    </div>
-                </Container>
-            </section>
-
-            {/* =====================================================
-                KONTAKT
-            ===================================================== */}
-
-            <section className="section about-contact-section">
-                <Container>
-                    <div className="section__header">
-                        <Heading level="md">
-                            Skontaktuj się z nami
-                        </Heading>
-                    </div>
-
-                    <div className="about-contact section__content">
-
-                        <a
-                            href="mailto:kocia.oaza@gmail.com"
-                            className="contact-item"
-                        >
-                            <div className="contact-icon">
-                                <Mail />
-                            </div>
-
-                            <span>
-                                kocia.oaza@gmail.com
-                            </span>
-                        </a>
-
-                        <a
-                            href="tel:+48515621000"
-                            className="contact-item"
-                        >
-                            <div className="contact-icon">
-                                <Phone />
-                            </div>
-
-                            <span>
-                                515 621 000
-                            </span>
-                        </a>
-
-                        <div className="contact-item">
-                            <div className="contact-icon">
-                                <MapPin />
-                            </div>
-
-                            <span>
-                                Warszawa
-                            </span>
-                        </div>
-
-                    </div>
-                </Container>
-            </section>
-
-            {/* =====================================================
-                DISCLAIMER
-            ===================================================== */}
-
-            <section className="section section--sm about-disclaimer">
-                <Container>
-                    <p className="text text-sm">
-                        Strona ma charakter informacyjny i wspiera działania
-                        na rzecz zwierząt.
+            <Section className="guide-section">
+                <Section.Header>
+                    <h2 className="type-section">Co jest dla nas najważniejsze</h2>
+                    <p className="type-body">
+                        Pomagamy odpowiedzialnie, z myślą o długofalowym dobrostanie każdego kota.
                     </p>
-                </Container>
-            </section>
+                </Section.Header>
 
+                <Section.Content>
+                    <InfoCards items={values} />
+                </Section.Content>
+            </Section>
+
+            <Section variant="green" className="guide-section">
+                <Section.Header>
+                    <h2 className="type-section">Zobacz, jak pomagamy w praktyce</h2>
+                    <p className="type-body">Poznaj dokładnie, jak wygląda nasza codzienna pomoc kotom.</p>
+                </Section.Header>
+
+                <Section.Footer>
+                    <Button size="large" href={helpAction.href}>
+                        {helpAction.label}
+                        <ArrowRight size={16} aria-hidden="true" />
+                    </Button>
+                </Section.Footer>
+            </Section>
+
+            <Section className="guide-section">
+                <Section.Header>
+                    <h2 className="type-section">Skontaktuj się z nami</h2>
+                </Section.Header>
+
+                <Section.Content>
+                    <address className="grid-3 about-contact">
+                        {contacts.map(({ icon: Icon, text, href }) => (
+                            <Card
+                                key={text}
+                                href={href}
+                                className={`card-base about-contact__item${href ? " control-focus" : ""}`}
+                            >
+                                <span className="about-page__icon variant--primary">
+                                    <Icon size={20} aria-hidden="true" />
+                                </span>
+                                <span className="type-body">{text}</span>
+                            </Card>
+                        ))}
+                    </address>
+
+                    <p className="type-caption about-disclaimer">
+                        Strona ma charakter informacyjny i wspiera działania na rzecz zwierząt.
+                    </p>
+                </Section.Content>
+            </Section>
         </main>
     );
 }

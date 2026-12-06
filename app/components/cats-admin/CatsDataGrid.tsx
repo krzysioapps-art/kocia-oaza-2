@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 
 import { useMemo, useState } from "react";
@@ -30,6 +31,8 @@ import {
 
 import CatsExport from "@/app/components/cats-admin/CatsExport";
 
+import compactStyles from "./CatsCompactTable.module.css";
+
 type Props = {
   initialCats: Cat[];
 };
@@ -42,6 +45,19 @@ type FilterState = {
 
 type SaveState = "idle" | "saving" | "saved" | "error";
 
+const VIEWS = {
+  basic: { label: "Podstawowe", tableLabel: "Podstawowe dane kotów" },
+  health: { label: "Zdrowie", tableLabel: "Zdrowie kotów" },
+  tests: { label: "Testy", tableLabel: "Wyniki testów kotów" },
+  adoption: { label: "Adopcja", tableLabel: "Dane adopcyjne kotów" },
+  profile: { label: "Profil", tableLabel: "Profile kotów" },
+  technical: { label: "Techniczne", tableLabel: "Dane techniczne kotów" },
+  all: { label: "Pełna tabela", tableLabel: "Wszystkie dane kotów" },
+} as const;
+
+type GridView = keyof typeof VIEWS;
+const viewOptions = Object.keys(VIEWS) as GridView[];
+
 type Column = {
   key: EditableCatField | "media" | "actions";
 
@@ -49,14 +65,17 @@ type Column = {
 
   defaultVisible: boolean;
 
+  group: Exclude<GridView, "all">;
+
   width: number;
 };
 
 const COLUMNS: Column[] = [
   {
     key: "media",
-    label: "Zdjęcie",
+    label: "Zdjęcia",
     defaultVisible: true,
+    group: "technical",
     width: 84,
   },
 
@@ -64,13 +83,15 @@ const COLUMNS: Column[] = [
     key: "name",
     label: "Imię",
     defaultVisible: true,
+    group: "profile",
     width: 180,
   },
 
   {
     key: "slug",
     label: "Slug",
-    defaultVisible: true,
+    defaultVisible: false,
+    group: "technical",
     width: 180,
   },
 
@@ -78,6 +99,7 @@ const COLUMNS: Column[] = [
     key: "status",
     label: "Status",
     defaultVisible: true,
+    group: "basic",
     width: 170,
   },
 
@@ -85,6 +107,7 @@ const COLUMNS: Column[] = [
     key: "gender",
     label: "Płeć",
     defaultVisible: true,
+    group: "basic",
     width: 130,
   },
 
@@ -92,6 +115,7 @@ const COLUMNS: Column[] = [
     key: "coat_type",
     label: "Sierść",
     defaultVisible: true,
+    group: "basic",
     width: 170,
   },
 
@@ -99,6 +123,7 @@ const COLUMNS: Column[] = [
     key: "birth_date",
     label: "Data urodzenia",
     defaultVisible: true,
+    group: "basic",
     width: 150,
   },
 
@@ -106,6 +131,7 @@ const COLUMNS: Column[] = [
     key: "arrival_date",
     label: "Data przyjęcia",
     defaultVisible: true,
+    group: "basic",
     width: 150,
   },
 
@@ -113,6 +139,7 @@ const COLUMNS: Column[] = [
     key: "location",
     label: "Lokalizacja",
     defaultVisible: true,
+    group: "basic",
     width: 160,
   },
 
@@ -120,6 +147,7 @@ const COLUMNS: Column[] = [
     key: "weight",
     label: "Waga",
     defaultVisible: true,
+    group: "health",
     width: 120,
   },
 
@@ -127,6 +155,7 @@ const COLUMNS: Column[] = [
     key: "sterilized",
     label: "Sterylizacja",
     defaultVisible: true,
+    group: "health",
     width: 130,
   },
 
@@ -134,6 +163,7 @@ const COLUMNS: Column[] = [
     key: "vaccinated",
     label: "Szczepienie",
     defaultVisible: true,
+    group: "health",
     width: 130,
   },
 
@@ -141,6 +171,7 @@ const COLUMNS: Column[] = [
     key: "dewormed",
     label: "Odrobaczanie",
     defaultVisible: true,
+    group: "health",
     width: 140,
   },
 
@@ -148,6 +179,7 @@ const COLUMNS: Column[] = [
     key: "microchipped",
     label: "Chip",
     defaultVisible: true,
+    group: "health",
     width: 110,
   },
 
@@ -155,6 +187,7 @@ const COLUMNS: Column[] = [
     key: "good_with_children",
     label: "Dzieci",
     defaultVisible: true,
+    group: "adoption",
     width: 110,
   },
 
@@ -162,6 +195,7 @@ const COLUMNS: Column[] = [
     key: "good_with_cats",
     label: "Koty",
     defaultVisible: true,
+    group: "adoption",
     width: 110,
   },
 
@@ -169,6 +203,7 @@ const COLUMNS: Column[] = [
     key: "fiv_status",
     label: "FIV",
     defaultVisible: true,
+    group: "tests",
     width: 140,
   },
 
@@ -176,6 +211,7 @@ const COLUMNS: Column[] = [
     key: "felv_status",
     label: "FeLV",
     defaultVisible: true,
+    group: "tests",
     width: 140,
   },
 
@@ -183,6 +219,7 @@ const COLUMNS: Column[] = [
     key: "fip_status",
     label: "FIP",
     defaultVisible: true,
+    group: "tests",
     width: 140,
   },
 
@@ -190,6 +227,7 @@ const COLUMNS: Column[] = [
     key: "adoption_priority",
     label: "Priorytet",
     defaultVisible: false,
+    group: "adoption",
     width: 110,
   },
 
@@ -197,6 +235,7 @@ const COLUMNS: Column[] = [
     key: "is_featured",
     label: "Wyróżniony",
     defaultVisible: false,
+    group: "adoption",
     width: 120,
   },
 
@@ -204,20 +243,15 @@ const COLUMNS: Column[] = [
     key: "virtual_adoption_url",
     label: "Wirtualna adopcja",
     defaultVisible: false,
+    group: "adoption",
     width: 220,
-  },
-
-  {
-    key: "image_url",
-    label: "Image URL",
-    defaultVisible: false,
-    width: 300,
   },
 
   {
     key: "tags",
     label: "Tagi",
     defaultVisible: true,
+    group: "profile",
     width: 260,
   },
 
@@ -225,6 +259,7 @@ const COLUMNS: Column[] = [
     key: "description",
     label: "Opis",
     defaultVisible: true,
+    group: "profile",
     width: 340,
   },
 
@@ -232,6 +267,7 @@ const COLUMNS: Column[] = [
     key: "actions",
     label: "Akcje",
     defaultVisible: true,
+    group: "technical",
     width: 120,
   },
 ];
@@ -266,6 +302,8 @@ function getOptionLabel(
 
 export default function CatsDataGrid({ initialCats }: Props) {
   const [cats, setCats] = useState<Cat[]>(initialCats);
+
+  const [view, setView] = useState<GridView>("basic");
 
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
@@ -341,6 +379,8 @@ export default function CatsDataGrid({ initialCats }: Props) {
   }
 
   const visible = COLUMNS.filter((column) => visibleColumns[column.key]);
+  const { tableLabel } = VIEWS[view];
+  const compactColumns = view === "all" ? null : COLUMNS.filter((column) => column.group === view);
 
   async function updateField(
     catId: string,
@@ -431,7 +471,7 @@ export default function CatsDataGrid({ initialCats }: Props) {
       }));
     }
 
-    setEditingCell(null);
+    setEditingCell((current) => current === key ? null : current);
   }
 
   async function archiveCat(catId: string) {
@@ -464,14 +504,27 @@ export default function CatsDataGrid({ initialCats }: Props) {
     }
   }
 
-  function renderCell(cat: Cat, column: Column) {
+  function renderCell(cat: Cat, column: Column, compact = false) {
     if (column.key === "media") {
+      const href = `/panel/koty/${cat.id}/zdjecia`;
+      if (compact) {
+        return (
+          <Link
+            href={href}
+            className="cats-grid-action control-focus"
+            aria-label={`Zarządzaj zdjęciami kota ${cat.name ?? ""}`}
+          >
+            Zarządzaj
+          </Link>
+        );
+      }
+
       return (
         <div className="cats-grid-photo">
           <img src={getPrimaryImage(cat)} alt={cat.name ?? "Kot"} />
 
           <Link
-            href={`/panel/koty/${cat.id}/zdjecia`}
+            href={href}
             className="cats-grid-photo__manage"
             title="Zarządzaj zdjęciami"
             aria-label={`Zarządzaj zdjęciami kota ${cat.name ?? ""}`}
@@ -496,27 +549,28 @@ export default function CatsDataGrid({ initialCats }: Props) {
             type="button"
             className="cats-grid-action cats-grid-action--danger"
             onClick={() => archiveCat(cat.id)}
+            aria-label={`Archiwizuj kota ${cat.name ?? ""}`}
           >
-            <Archive size={16} />
+            <Archive size={16} aria-hidden="true" />
           </button>
         </div>
       );
     }
 
-    const field = column.key;
+    return renderEditableCell(cat, column.key, compact ? column.label : undefined);
+  }
 
+  function renderEditableCell(cat: Cat, field: EditableCatField, label?: string) {
     const value = cat[field];
-
     const cellKey = `${cat.id}:${field}`;
-
     const saveState = saveStates[cellKey] ?? "idle";
-
     const isEditing = editingCell === cellKey;
 
     return (
       <EditableCell
         field={field}
         value={value}
+        label={label}
         isEditing={isEditing}
         saveState={saveState}
         onStartEdit={() => setEditingCell(cellKey)}
@@ -526,9 +580,16 @@ export default function CatsDataGrid({ initialCats }: Props) {
     );
   }
 
+  function changeView(nextView: GridView) {
+    if (view === nextView) return;
+    setEditingCell(null);
+    setShowColumnSettings(false);
+    setView(nextView);
+  }
+
   return (
     <div className="cats-admin">
-      <div className="cats-toolbar">
+      <div className={compactColumns ? `cats-toolbar ${compactStyles.toolbar}` : "cats-toolbar"}>
         <div className="cats-filters">
           <label className="cats-search">
             <Search size={17} />
@@ -582,50 +643,79 @@ export default function CatsDataGrid({ initialCats }: Props) {
           </select>
         </div>
 
-        <div className="cats-columns-menu">
-          <button
-            type="button"
-            className="cats-columns-button"
-            onClick={() => setShowColumnSettings((value) => !value)}
-          >
-            <Settings2 size={17} />
-            Kolumny
-            <ChevronDown size={15} />
-          </button>
+        {view === "all" && (
+          <div className="cats-columns-menu">
+            <button
+              type="button"
+              className="cats-columns-button"
+              onClick={() => setShowColumnSettings((value) => !value)}
+            >
+              <Settings2 size={17} />
+              Kolumny
+              <ChevronDown size={15} />
+            </button>
 
-          {showColumnSettings && (
-            <div className="cats-columns-popover">
-              <div className="cats-columns-popover__header">
-                Widoczne kolumny
+            {showColumnSettings && (
+              <div className="cats-columns-popover">
+                <div className="cats-columns-popover__header">
+                  Widoczne kolumny
+                </div>
+
+                {COLUMNS.map((column) => (
+                  <label key={column.key} className="cats-column-option">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(visibleColumns[column.key])}
+                      disabled={
+                        column.key === "media" ||
+                        column.key === "name" ||
+                        column.key === "actions"
+                      }
+                      onChange={() =>
+                        setVisibleColumns((current) => ({
+                          ...current,
+                          [column.key]: !current[column.key],
+                        }))
+                      }
+                    />
+
+                    <span>{column.label}</span>
+                  </label>
+                ))}
               </div>
-
-              {COLUMNS.map((column) => (
-                <label key={column.key} className="cats-column-option">
-                  <input
-                    type="checkbox"
-                    checked={Boolean(visibleColumns[column.key])}
-                    disabled={
-                      column.key === "media" ||
-                      column.key === "name" ||
-                      column.key === "actions"
-                    }
-                    onChange={() =>
-                      setVisibleColumns((current) => ({
-                        ...current,
-                        [column.key]: !current[column.key],
-                      }))
-                    }
-                  />
-
-                  <span>{column.label}</span>
-                </label>
-              ))}
-            </div>
-          )}
-        </div>
+            )}
+          </div>
+        )}
 
         <CatsExport filteredCatIds={filteredIds} selectedCatIds={selectedIds} />
       </div>
+
+      <div className={compactStyles.views} role="group" aria-label="Widok tabeli kotów">
+        {viewOptions.map((option) => (
+          <button
+            key={option}
+            type="button"
+            className="control-focus"
+            aria-pressed={view === option}
+            onClick={() => changeView(option)}
+          >
+            {VIEWS[option].label}
+          </button>
+        ))}
+      </div>
+
+      <label className={compactStyles.viewSelect}>
+        Widok
+        <select
+          value={view}
+          onChange={(event) => changeView(event.target.value as GridView)}
+          className="control-focus"
+        >
+          {viewOptions.map((option) => (
+            <option key={option} value={option}>{VIEWS[option].label}</option>
+          ))}
+        </select>
+      </label>
 
       <div className="cats-grid-status">
         <div className="cats-grid-status__left">
@@ -662,101 +752,149 @@ export default function CatsDataGrid({ initialCats }: Props) {
         <span>Kliknij komórkę, aby ją edytować.</span>
       </div>
 
-      <div className="cats-grid-wrapper">
-        <table className="cats-grid">
-          <colgroup>
-            <col
-              style={{
-                width: 44,
-              }}
-            />
-
-            {visible.map((column) => (
-              <col
-                key={column.key}
-                style={{
-                  width: column.width,
-                }}
-              />
-            ))}
-          </colgroup>
-
-          <thead>
-            <tr>
-              <th className="cats-grid-select">
-                <input
-                  type="checkbox"
-                  checked={allFilteredSelected}
-                  ref={(element) => {
-                    if (!element) {
-                      return;
-                    }
-
-                    element.indeterminate =
-                      someFilteredSelected && !allFilteredSelected;
-                  }}
-                  onChange={toggleAllFiltered}
-                  aria-label="Zaznacz wszystkie koty"
-                />
-              </th>
-
-              {visible.map((column) => (
-                <th
-                  key={column.key}
-                  className={
-                    column.key === "name" ? "cats-grid-sticky-name" : undefined
-                  }
-                >
-                  {column.label}
-                </th>
-              ))}
-            </tr>
-          </thead>
-
-          <tbody>
-            {filteredCats.map((cat) => (
-              <tr
-                key={cat.id}
-                className={
-                  selectedIds.includes(cat.id)
-                    ? "cats-grid-row-selected"
-                    : undefined
-                }
-              >
-                <td className="cats-grid-select">
-                  <input
-                    type="checkbox"
-                    checked={selectedIds.includes(cat.id)}
-                    onChange={() => toggleCatSelection(cat.id)}
-                    aria-label={`Zaznacz ${cat.name ?? "kota"}`}
-                  />
-                </td>
-
-                {visible.map((column) => (
-                  <td
-                    key={column.key}
-                    className={
-                      column.key === "name"
-                        ? "cats-grid-sticky-name"
-                        : undefined
-                    }
-                  >
-                    {renderCell(cat, column)}
-                  </td>
+      {compactColumns ? (
+        <div className="cats-grid-wrapper" key="compact">
+          <table className={compactStyles.table} role="table" aria-label={tableLabel}>
+            <thead role="rowgroup">
+              <tr role="row">
+                <th scope="col" role="columnheader" className={compactStyles.catColumn}>Kot</th>
+                {compactColumns.map(({ key, label }) => (
+                  <th scope="col" role="columnheader" key={key}>{label}</th>
                 ))}
               </tr>
-            ))}
+            </thead>
+            <tbody role="rowgroup">
+              {filteredCats.map((cat) => (
+                <tr role="row" key={cat.id} data-selected={selectedIds.includes(cat.id) || undefined}>
+                  <td role="cell" className={compactStyles.catCell}>
+                    <div className={compactStyles.identity}>
+                      <input
+                        type="checkbox"
+                        checked={selectedIds.includes(cat.id)}
+                        onChange={() => toggleCatSelection(cat.id)}
+                        aria-label={`Zaznacz ${cat.name ?? "kota"}`}
+                      />
+                      <Image src={getPrimaryImage(cat)} alt="" width={32} height={32} unoptimized />
+                      <Link href={`/panel/koty/${cat.id}`} className="control-focus">
+                        {cat.name || "Kot"}
+                      </Link>
+                    </div>
+                  </td>
+                  {compactColumns.map((column) => (
+                    <td role="cell" key={column.key} className={compactStyles.field} data-field={column.key}>
+                      <span className={compactStyles.fieldLabel} aria-hidden="true">{column.label}</span>
+                      {renderCell(cat, column, true)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+              {filteredCats.length === 0 && (
+                <tr role="row">
+                  <td role="cell" colSpan={compactColumns.length + 1} className={compactStyles.empty}>
+                    Brak kotów pasujących do filtrów.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <div className="cats-grid-wrapper" key="all">
+          <table className="cats-grid" aria-label={tableLabel}>
+            <colgroup>
+              <col
+                style={{
+                  width: 44,
+                }}
+              />
 
-            {filteredCats.length === 0 && (
+              {visible.map((column) => (
+                <col
+                  key={column.key}
+                  style={{
+                    width: column.width,
+                  }}
+                />
+              ))}
+            </colgroup>
+
+            <thead>
               <tr>
-                <td colSpan={visible.length + 1} className="cats-grid-empty">
-                  Brak kotów pasujących do filtrów.
-                </td>
+                <th className="cats-grid-select">
+                  <input
+                    type="checkbox"
+                    checked={allFilteredSelected}
+                    ref={(element) => {
+                      if (!element) {
+                        return;
+                      }
+
+                      element.indeterminate =
+                        someFilteredSelected && !allFilteredSelected;
+                    }}
+                    onChange={toggleAllFiltered}
+                    aria-label="Zaznacz wszystkie koty"
+                  />
+                </th>
+
+                {visible.map((column) => (
+                  <th
+                    key={column.key}
+                    className={
+                      column.key === "name" ? "cats-grid-sticky-name" : undefined
+                    }
+                  >
+                    {column.label}
+                  </th>
+                ))}
               </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+
+            <tbody>
+              {filteredCats.map((cat) => (
+                <tr
+                  key={cat.id}
+                  className={
+                    selectedIds.includes(cat.id)
+                      ? "cats-grid-row-selected"
+                      : undefined
+                  }
+                >
+                  <td className="cats-grid-select">
+                    <input
+                      type="checkbox"
+                      checked={selectedIds.includes(cat.id)}
+                      onChange={() => toggleCatSelection(cat.id)}
+                      aria-label={`Zaznacz ${cat.name ?? "kota"}`}
+                    />
+                  </td>
+
+                  {visible.map((column) => (
+                    <td
+                      key={column.key}
+                      className={
+                        column.key === "name"
+                          ? "cats-grid-sticky-name"
+                          : undefined
+                      }
+                    >
+                      {renderCell(cat, column)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+
+              {filteredCats.length === 0 && (
+                <tr>
+                  <td colSpan={visible.length + 1} className="cats-grid-empty">
+                    Brak kotów pasujących do filtrów.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }
@@ -764,6 +902,7 @@ export default function CatsDataGrid({ initialCats }: Props) {
 type EditableCellProps = {
   field: EditableCatField;
   value: unknown;
+  label?: string;
   isEditing: boolean;
   saveState: SaveState;
   onStartEdit: () => void;
@@ -774,6 +913,7 @@ type EditableCellProps = {
 function EditableCell({
   field,
   value,
+  label,
   isEditing,
   saveState,
   onStartEdit,
@@ -782,7 +922,7 @@ function EditableCell({
 }: EditableCellProps) {
   if (saveState === "saving") {
     return (
-      <div className="cats-cell cats-cell--saving">
+      <div className="cats-cell cats-cell--saving" role="status">
         <span className="cats-cell-spinner" />
         zapisywanie...
       </div>
@@ -794,23 +934,35 @@ function EditableCell({
       <CellEditor
         field={field}
         value={value}
+        label={label}
         onCancel={onCancel}
         onSave={onSave}
       />
     );
   }
 
-  const formattedValue = formatCellValue(field, value);
+  let formattedValue = formatCellValue(field, value);
+  if (label) {
+    if (typeof value === "boolean") {
+      formattedValue = value ? "Tak" : "Nie";
+    } else if (formattedValue === "—") {
+      formattedValue = "Brak danych";
+    } else if (field === "virtual_adoption_url") {
+      formattedValue = "Link ustawiony";
+    }
+  }
 
   const isMissingValue =
     formattedValue === "—" ||
     formattedValue === "-" ||
-    formattedValue === "Nieznany";
+    formattedValue === "Nieznany" ||
+    formattedValue === "Brak danych";
 
   return (
     <button
       type="button"
-      className="cats-cell cats-cell--display"
+      className={label ? "cats-cell cats-cell--display control-focus" : "cats-cell cats-cell--display"}
+      aria-label={label ? `${label}: ${formattedValue}${saveState === "error" ? ", błąd zapisu" : ""}` : undefined}
       onClick={onStartEdit}
     >
       <span
@@ -895,11 +1047,12 @@ function formatCellValue(field: EditableCatField, value: unknown) {
 type CellEditorProps = {
   field: EditableCatField;
   value: unknown;
+  label?: string;
   onCancel: () => void;
   onSave: (value: unknown) => void;
 };
 
-function CellEditor({ field, value, onCancel, onSave }: CellEditorProps) {
+function CellEditor({ field, value, label, onCancel, onSave }: CellEditorProps) {
   const [draft, setDraft] = useState(
     field === "tags" ? (Array.isArray(value) ? value : []) : (value ?? ""),
   );
@@ -980,6 +1133,7 @@ function CellEditor({ field, value, onCancel, onSave }: CellEditorProps) {
       <select
         autoFocus
         className="cats-cell-editor"
+        aria-label={label}
         value={String(draft ?? "")}
         onChange={(event) => onSave(event.target.value || null)}
         onBlur={onCancel}
@@ -1013,6 +1167,7 @@ function CellEditor({ field, value, onCancel, onSave }: CellEditorProps) {
         type="button"
         autoFocus
         className={`cats-toggle ${checked ? "is-active" : ""}`}
+        aria-label={label ? `${label}: ${checked ? "Tak" : "Nie"}` : undefined}
         onClick={() => onSave(!checked)}
         onBlur={onCancel}
       >
@@ -1122,6 +1277,7 @@ function CellEditor({ field, value, onCancel, onSave }: CellEditorProps) {
         <textarea
           autoFocus
           className="cats-cell-editor cats-cell-editor--textarea"
+          aria-label={label}
           value={String(draft)}
           onChange={(event) => setDraft(event.target.value)}
           onKeyDown={(event) => {
@@ -1152,6 +1308,7 @@ function CellEditor({ field, value, onCancel, onSave }: CellEditorProps) {
             : "text"
       }
       className="cats-cell-editor"
+      aria-label={label}
       value={String(draft ?? "")}
       onChange={(event) => setDraft(event.target.value)}
       onKeyDown={(event) => {

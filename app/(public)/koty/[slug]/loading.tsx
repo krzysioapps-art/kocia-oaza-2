@@ -17,6 +17,11 @@ export default function Loading() {
                                 <div className="skeleton skeleton-status" />
                             </div>
 
+                            <div className="cat-actions cat-actions--2 cat-profile-banner__actions">
+                                <div className="skeleton skeleton-button" />
+                                <div className="skeleton skeleton-share" />
+                            </div>
+
                             <div className="cat-profile-banner__facts">
                                 {[0, 1, 2].map((item) => (
                                     <div className="cat-profile-fact" key={item}>
@@ -27,11 +32,6 @@ export default function Loading() {
                                         </div>
                                     </div>
                                 ))}
-                            </div>
-
-                            <div className="cat-actions cat-actions--2 cat-profile-banner__actions">
-                                <div className="skeleton skeleton-button" />
-                                <div className="skeleton skeleton-share" />
                             </div>
                         </div>
                     </div>

@@ -68,7 +68,6 @@ export default function CatEditForm({
         "gender",
         "coat_type",
         "description",
-        "image_url",
         "status",
         "tags",
         "location",
@@ -482,20 +481,6 @@ export default function CatEditForm({
             }
           />
 
-          <Field
-            label="Image URL"
-            value={
-              cat.image_url ??
-              ""
-            }
-            onChange={(value) =>
-              setField(
-                "image_url",
-                value ||
-                  null
-              )
-            }
-          />
         </div>
       </section>
 

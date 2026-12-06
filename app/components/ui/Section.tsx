@@ -4,13 +4,14 @@ type Props = {
     children: React.ReactNode;
     variant?: "default" | "alt" | "yell" | "green";
     className?: string;
+    id?: string;
 };
 
-export default function Section({ children, variant = "default", className }: Props) {
+export default function Section({ children, variant = "default", className, id }: Props) {
     const variantClass = variant === "default" ? "" : `section--${variant}`;
 
     return (
-        <section className={["section", variantClass, className].filter(Boolean).join(" ")}>
+        <section id={id} className={["section", variantClass, className].filter(Boolean).join(" ")}>
             <Container>{children}</Container>
         </section>
     );
@@ -18,14 +19,14 @@ export default function Section({ children, variant = "default", className }: Pr
 
 /* SUBCOMPONENTS */
 
-Section.Header = function ({ children }: { children: React.ReactNode }) {
+Section.Header = function SectionHeader({ children }: { children: React.ReactNode }) {
     return <div className="section__header">{children}</div>;
 };
 
-Section.Content = function ({ children }: { children: React.ReactNode }) {
+Section.Content = function SectionContent({ children }: { children: React.ReactNode }) {
     return <div className="section__content">{children}</div>;
 };
 
-Section.Footer = function ({ children }: { children: React.ReactNode }) {
+Section.Footer = function SectionFooter({ children }: { children: React.ReactNode }) {
     return <div className="section__footer">{children}</div>;
 };

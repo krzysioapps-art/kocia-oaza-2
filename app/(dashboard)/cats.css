@@ -36,41 +36,10 @@
    HEADER
    ========================================================= */
 
-.cats-admin-header {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 14px;
-    margin-bottom: 10px;
+.cats-admin-shell > .dashboard-header {
+    margin-bottom: var(--space-2);
 }
 
-.cats-admin-eyebrow {
-    margin-bottom: 4px;
-    color: var(--color-primary, #3db7ad);
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-}
-
-.cats-admin-header h1 {
-    margin: 0;
-    font-size: clamp(26px, 3vw, 34px);
-    line-height: 1;
-}
-
-.cats-admin-header p {
-    margin: 4px 0 0;
-    opacity: 0.65;
-}
-
-.cats-admin-header__actions {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-}
-
-.cats-admin-header__actions .button,
 .cats-toolbar .button {
     min-height: 34px;
     padding: 7px 11px;
@@ -870,57 +839,6 @@
     color: #a33;
 }
 
-/* =========================================================
-   EDIT PAGE
-   ========================================================= */
-
-.cats-edit-page {
-    width: 100%;
-    min-height: 100vh;
-
-    padding: 32px 24px 80px;
-}
-
-.cats-edit-header {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-
-    gap: 24px;
-
-    margin-bottom: 28px;
-}
-
-.cats-edit-header h1 {
-    margin: 0;
-
-    font-size: clamp(26px, 3vw, 34px);
-    line-height: 1;
-}
-
-.cats-edit-header p {
-    margin: 4px 0 0;
-
-    opacity: 0.65;
-}
-
-.cats-back-link {
-    display: inline-block;
-
-    margin-bottom: 12px;
-
-    color: inherit;
-
-    font-size: 14px;
-
-    opacity: 0.65;
-
-    text-decoration: none;
-}
-
-.cats-back-link:hover {
-    opacity: 1;
-}
 
 /* =========================================================
    FULL CAT FORM
@@ -1178,27 +1096,6 @@
     padding: 14px;
 }
 
-.media-card__body label {
-    display: flex;
-    flex-direction: column;
-
-    gap: 5px;
-}
-
-.media-card__body label span {
-    font-size: 12px;
-    font-weight: 700;
-}
-
-.media-card__body input {
-    height: 38px;
-
-    padding: 0 10px;
-
-    border: 1px solid #ddd;
-    border-radius: 8px;
-}
-
 .media-card__actions {
     display: flex;
 
@@ -1278,13 +1175,6 @@
         padding: 0 14px;
     }
 
-    .cats-admin-header,
-    .cats-edit-header {
-        align-items: flex-start;
-
-        flex-direction: column;
-    }
-
     .cats-toolbar {
         align-items: stretch;
 
@@ -1324,11 +1214,6 @@
 
     .cats-admin-shell {
         padding: 0 10px;
-    }
-
-    .cats-edit-page {
-        padding:
-            20px 10px 60px;
     }
 
     .cat-full-form__section {

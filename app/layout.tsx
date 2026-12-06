@@ -3,7 +3,6 @@ import "@/app/root.css";
 /* UI (globalne komponenty) */
 import "@/app/style/ui/card.css";
 import "@/app/style/ui/modal.css";
-import "@/app/style/ui/post.css";
 import "@/app/style/ui/button-share.css";
 import "@/app/style/ui/slider.css";
 

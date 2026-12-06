@@ -3,27 +3,25 @@
 
 import { useState } from "react";
 import { uploadToCloudinary } from "@/lib/cloudinary";
+import { labelCatMedia, sortCatMedia } from "@/lib/utils/catMedia";
 import type { CatMedia } from "@/types/cat";
 
 type Props = {
     catId: string;
+    catName: string | null;
     initialMedia: CatMedia[];
 };
 
 export default function CatMediaManager({
     catId,
+    catName,
     initialMedia,
 }: Props) {
-    const [media, setMedia] = useState<CatMedia[]>(
-        [...initialMedia].sort(
-            (a, b) =>
-                (a.display_order ?? 0) -
-                (b.display_order ?? 0)
-        )
-    );
-
+    const [media, setMedia] = useState(() => sortCatMedia(initialMedia));
     const [uploading, setUploading] = useState(false);
+    const [moving, setMoving] = useState(false);
     const [error, setError] = useState("");
+    const labeledMedia = labelCatMedia(catName, media);
 
     async function uploadFiles(files: FileList | null) {
         if (!files?.length) {
@@ -66,8 +64,6 @@ export default function CatMediaManager({
                             cloudinary_public_id:
                                 uploadResult.public_id,
                             is_primary: shouldBePrimary,
-                            display_order:
-                                media.length + index,
                         }),
                     });
 
@@ -80,10 +76,7 @@ export default function CatMediaManager({
                         );
                     }
 
-                    setMedia((current) => [
-                        ...current,
-                        result.media,
-                    ]);
+                    setMedia((current) => sortCatMedia([...current, result.media]));
                 } catch (fileError) {
                     console.error(
                         `Błąd uploadu pliku ${file.name}:`,
@@ -202,60 +195,43 @@ export default function CatMediaManager({
         }
     }
 
-    async function move(
-        index: number,
-        direction: -1 | 1
-    ) {
+    async function move(index: number, direction: -1 | 1) {
         const target = index + direction;
-
-        if (
-            target < 0 ||
-            target >= media.length
-        ) {
-            return;
-        }
+        if (moving || uploading || target < 0 || target >= media.length) return;
 
         const next = [...media];
+        [next[index], next[target]] = [next[target], next[index]];
 
-        [next[index], next[target]] = [
-            next[target],
-            next[index],
-        ];
-
-        const normalized = next.map(
-            (item, itemIndex) => ({
-                ...item,
-                display_order: itemIndex,
-            })
-        );
-
+        const normalized = next.map((item, display_order) => ({ ...item, display_order }));
         setMedia(normalized);
+        setError("");
+        setMoving(true);
 
         try {
-            await Promise.all(
-                normalized.map((item) =>
-                    fetch(
-                        `/api/cat-media/${item.id}`,
-                        {
-                            method: "PATCH",
-                            headers: {
-                                "Content-Type":
-                                    "application/json",
-                            },
-                            body: JSON.stringify({
-                                display_order:
-                                    item.display_order,
-                            }),
-                        }
-                    )
-                )
+            const results = await Promise.allSettled(
+                normalized.map((item) => fetch(`/api/cat-media/${item.id}`, {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ display_order: item.display_order }),
+                })),
             );
+
+            if (results.some((result) => result.status === "rejected" || !result.value.ok)) {
+                const response = await fetch(`/api/cat-media?cat_id=${encodeURIComponent(catId)}`, {
+                    cache: "no-store",
+                });
+                if (!response.ok) throw new Error("Nie udało się odczytać kolejności.");
+
+                const { media: savedMedia }: { media: CatMedia[] } = await response.json();
+                setMedia(sortCatMedia(savedMedia));
+                setError("Nie udało się zapisać całej kolejności. Wyświetlam kolejność zapisaną w panelu.");
+            }
         } catch (error) {
             console.error(error);
-
-            setError(
-                "Nie udało się zapisać kolejności."
-            );
+            setMedia(media);
+            setError("Nie udało się potwierdzić kolejności. Odśwież stronę przed kolejną zmianą.");
+        } finally {
+            setMoving(false);
         }
     }
 
@@ -271,7 +247,7 @@ export default function CatMediaManager({
                         type="file"
                         accept="image/*,video/*"
                         multiple
-                        disabled={uploading}
+                        disabled={uploading || moving}
                         onChange={(event) =>
                             uploadFiles(
                                 event.target.files
@@ -281,8 +257,7 @@ export default function CatMediaManager({
                 </label>
 
                 <span>
-                    Możesz wybrać kilka plików
-                    jednocześnie.
+                    Możesz wybrać kilka plików. Teksty alternatywne zdjęć są nadawane automatycznie.
                 </span>
             </div>
 
@@ -293,7 +268,7 @@ export default function CatMediaManager({
             )}
 
             <div className="media-manager__grid">
-                {media.map((item, index) => (
+                {labeledMedia.map((item, index) => (
                     <article
                         key={item.id}
                         className="media-card"
@@ -303,13 +278,12 @@ export default function CatMediaManager({
                                 <video
                                     src={item.url}
                                     controls
+                                    aria-label={item.label}
                                 />
                             ) : (
                                 <img
                                     src={item.url}
-                                    alt={
-                                        item.alt_text ?? ""
-                                    }
+                                    alt={item.label}
                                 />
                             )}
 
@@ -321,52 +295,14 @@ export default function CatMediaManager({
                         </div>
 
                         <div className="media-card__body">
-                            <label>
-                                <span>
-                                    Alt text
-                                </span>
-
-                                <input
-                                    value={
-                                        item.alt_text ?? ""
-                                    }
-                                    onChange={(event) => {
-                                        setMedia(
-                                            (current) =>
-                                                current.map(
-                                                    (
-                                                        mediaItem
-                                                    ) =>
-                                                        mediaItem.id ===
-                                                        item.id
-                                                            ? {
-                                                                  ...mediaItem,
-                                                                  alt_text:
-                                                                      event
-                                                                          .target
-                                                                          .value,
-                                                              }
-                                                            : mediaItem
-                                                )
-                                        );
-                                    }}
-                                    onBlur={() =>
-                                        updateMedia(
-                                            item.id,
-                                            {
-                                                alt_text:
-                                                    item.alt_text,
-                                            }
-                                        )
-                                    }
-                                />
-                            </label>
+                            <p className="type-caption">{item.label}</p>
 
                             <div className="media-card__actions">
                                 {!item.is_primary && (
                                     <button
                                         type="button"
                                         className="button button--outline-primary"
+                                        disabled={moving || uploading}
                                         onClick={() =>
                                             updateMedia(
                                                 item.id,
@@ -390,9 +326,8 @@ export default function CatMediaManager({
                                                 -1
                                             )
                                         }
-                                        disabled={
-                                            index === 0
-                                        }
+                                        disabled={moving || uploading || index === 0}
+                                        aria-label={`Przesuń wcześniej: ${item.label}`}
                                     >
                                         ←
                                     </button>
@@ -409,10 +344,8 @@ export default function CatMediaManager({
                                                 1
                                             )
                                         }
-                                        disabled={
-                                            index ===
-                                            media.length - 1
-                                        }
+                                        disabled={moving || uploading || index === media.length - 1}
+                                        aria-label={`Przesuń później: ${item.label}`}
                                     >
                                         →
                                     </button>
@@ -421,6 +354,7 @@ export default function CatMediaManager({
                                 <button
                                     type="button"
                                     className="media-delete"
+                                    disabled={moving || uploading}
                                     onClick={() =>
                                         removeMedia(
                                             item

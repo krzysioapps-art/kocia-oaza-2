@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isAdminAuthenticated } from "@/lib/auth/admin";
 
 import {
+  CAT_COAT_TYPE_OPTIONS,
   EDITABLE_CAT_FIELDS,
   type EditableCatField,
 } from "@/types/cat";
@@ -51,6 +52,9 @@ function validateValue(
         value === null ||
         typeof value === "string"
       );
+
+    case "coat_type":
+      return value === null || CAT_COAT_TYPE_OPTIONS.some((option) => option.value === value);
 
     case "birth_date":
     case "arrival_date":

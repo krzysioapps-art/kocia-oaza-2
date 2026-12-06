@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import Container from "@/app/components/ui/Container";
 import Button from "@/app/components/ui/Button";
@@ -72,11 +72,19 @@ type ValidatedField = "name" | "email" | "phone" | "reason";
 
 export default function FormClient({ cat, initialType }: Props) {
     const [step, setStep] = useState(initialType ? 1 : 0);
+    const previousStep = useRef(step);
+    const stepHeading = useRef<HTMLHeadingElement>(null);
     const [form, setForm] = useState(() => ({ ...initialForm, type: initialType ?? "" }));
     const [submitError, setSubmitError] = useState("");
     const [submitting, setSubmitting] = useState(false);
     const [touched, setTouched] = useState<Partial<Record<ValidatedField, boolean>>>({});
     const [attemptedStep, setAttemptedStep] = useState<number | null>(null);
+
+    useEffect(() => {
+        if (previousStep.current === step) return;
+        previousStep.current = step;
+        stepHeading.current?.focus();
+    }, [step]);
 
     const catName = cat?.name || "kota 🐾";
     const formTitle = form.type === "temporary"
@@ -240,7 +248,11 @@ export default function FormClient({ cat, initialType }: Props) {
                         </>
                     )}
 
-                    <h1 className="type-title">
+                    <h1
+                        className="type-title"
+                        ref={step === 0 ? stepHeading : undefined}
+                        tabIndex={step === 0 ? -1 : undefined}
+                    >
                         {step === 0 ? "Formularz zgłoszeniowy" : formTitle}
                     </h1>
 
@@ -301,7 +313,7 @@ export default function FormClient({ cat, initialType }: Props) {
                     {/* STEP 1 */}
                     {step === 1 && (
                         <>
-                            <h2 className="type-section">Dane kontaktowe</h2>
+                            <h2 className="type-section" ref={stepHeading} tabIndex={-1}>Dane kontaktowe</h2>
 
                             <div className="floating-field">
                                 <input
@@ -355,7 +367,7 @@ export default function FormClient({ cat, initialType }: Props) {
                     {/* STEP 2 */}
                     {step === 2 && (
                         <>
-                            <h2 className="type-section">Twoje mieszkanie</h2>
+                            <h2 className="type-section" ref={stepHeading} tabIndex={-1}>Twoje mieszkanie</h2>
 
                             <div className="form-section">
                                 <p>Typ mieszkania</p>
@@ -400,7 +412,7 @@ export default function FormClient({ cat, initialType }: Props) {
                     {/* STEP 3 */}
                     {step === 3 && (
                         <>
-                            <h2 className="type-section">Domownicy</h2>
+                            <h2 className="type-section" ref={stepHeading} tabIndex={-1}>Domownicy</h2>
 
                             <div className="form-section floating-field">
                                 <input
@@ -449,7 +461,7 @@ export default function FormClient({ cat, initialType }: Props) {
                     {/* STEP 4 */}
                     {step === 4 && (
                         <>
-                            <h2 className="type-section">Opieka</h2>
+                            <h2 className="type-section" ref={stepHeading} tabIndex={-1}>Opieka</h2>
 
                             <p id="adoption-alone-time">
                                 Ile godzin w ciągu typowego dnia kot spędzałby sam w domu?
@@ -508,7 +520,7 @@ export default function FormClient({ cat, initialType }: Props) {
                     {/* STEP 5 */}
                     {step === 5 && (
                         <>
-                            <h2 className="type-section" id="adoption-reason-question">
+                            <h2 className="type-section" id="adoption-reason-question" ref={stepHeading} tabIndex={-1}>
                                 {form.type === "temporary"
                                     ? "Dlaczego chcesz zostać domem tymczasowym dla kota?"
                                     : "Dlaczego chcesz adoptować kota?"}

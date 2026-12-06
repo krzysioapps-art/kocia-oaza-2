@@ -8,8 +8,8 @@ import "@/app/style/ui/guide.css";
 type PageIntroProps = {
     title: string;
     description: string;
-    note?: string;
-    action: { href: string; label: string };
+    note?: React.ReactNode;
+    action?: { href: string; label: string };
 };
 
 export default function PageIntro({ title, description, note, action }: PageIntroProps) {
@@ -20,10 +20,12 @@ export default function PageIntro({ title, description, note, action }: PageIntr
                     <Heading as="h1" level="xl">{title}</Heading>
                     <p className="type-body guide-intro__description">{description}</p>
                     {note && <p className="type-caption">{note}</p>}
-                    <Button size="large" className="guide-intro__action" href={action.href}>
-                        {action.label}
-                        <ArrowRight size={16} aria-hidden="true" />
-                    </Button>
+                    {action && (
+                        <Button size="large" className="guide-intro__action" href={action.href}>
+                            {action.label}
+                            <ArrowRight size={16} aria-hidden="true" />
+                        </Button>
+                    )}
                 </div>
             </Container>
         </section>

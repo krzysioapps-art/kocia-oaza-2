@@ -2,115 +2,58 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-    Cat,
-    ClipboardList,
-    LayoutDashboard,
-    LogOut,
-} from "lucide-react";
+import { ArrowUpRight, Cat, ClipboardList, LayoutDashboard, LogOut } from "lucide-react";
 
-import ".././dashboard.css";
-
-type NavItem = {
-    href: string;
-    label: string;
-    icon: typeof LayoutDashboard;
-};
-
-const navItems: NavItem[] = [
-    {
-        href: "/panel",
-        label: "Panel",
-        icon: LayoutDashboard,
-    },
-    {
-        href: "/panel/koty",
-        label: "Koty",
-        icon: Cat,
-    },
-    {
-        href: "/panel/zgloszenia",
-        label: "Zgłoszenia",
-        icon: ClipboardList,
-    },
-    {
-        href: "/",
-        label: "Zamknij panel",
-        icon: LogOut,
-    },
+const navItems = [
+    { href: "/panel", label: "Panel", icon: LayoutDashboard },
+    { href: "/panel/koty", label: "Koty", icon: Cat },
+    { href: "/panel/zgloszenia", label: "Zgłoszenia", icon: ClipboardList },
 ];
 
-export default function DashboardLayout({
-    children,
-}: {
-    children: React.ReactNode;
-}) {
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
 
     return (
         <div className="dashboard-root">
             <header className="dashboard-topbar">
-                <div className="dashboard-topbar__inner">
-                    <Link
-                        href="/"
-                        className="dashboard-brand"
-                    >
-                        Kocia Oaza
-                    </Link>
+                <div className="container dashboard-topbar__inner">
+                    <Link href="/panel" className="dashboard-brand control-focus">Kocia Oaza</Link>
 
-                    <nav
-                        className="dashboard-nav"
-                        aria-label="Nawigacja panelu administracyjnego"
-                    >
-                        {navItems.map((item) => {
-                            const Icon = item.icon;
-
-                            const isActive =
-    item.href === "/panel"
-        ? pathname === "/panel"
-        : item.href === "/"
-          ? false
-          : pathname === item.href ||
-            pathname.startsWith(`${item.href}/`);
+                    <nav className="dashboard-nav" aria-label="Nawigacja panelu administracyjnego">
+                        {navItems.map(({ href, label, icon: Icon }) => {
+                            const currentPage = pathname === href;
+                            const currentSection = href !== "/panel" && pathname.startsWith(`${href}/`);
 
                             return (
                                 <Link
-                                    key={item.href}
-                                    href={item.href}
-                                    className={`dashboard-nav__item${
-                                        isActive
-                                            ? " dashboard-nav__item--active"
-                                            : ""
-                                    }`}
-                                    aria-current={
-                                        isActive
-                                            ? "page"
-                                            : undefined
-                                    }
+                                    key={href}
+                                    href={href}
+                                    className="dashboard-nav__item control-focus"
+                                    aria-current={currentPage ? "page" : currentSection ? "location" : undefined}
                                 >
-                                    <Icon
-                                        size={17}
-                                        strokeWidth={2}
-                                    />
-
-                                    <span>
-                                        {item.label}
-                                    </span>
+                                    <Icon size={17} aria-hidden="true" />
+                                    {label}
                                 </Link>
                             );
                         })}
+                    </nav>
+
+                    <div className="dashboard-topbar__actions">
+                        <Link href="/" className="dashboard-nav__item control-focus">
+                            <ArrowUpRight size={17} aria-hidden="true" />
+                            Wróć do serwisu
+                        </Link>
                         <form action="/api/panel-logout" method="POST">
-                            <button type="submit" className="dashboard-nav__item">
+                            <button type="submit" className="dashboard-nav__item dashboard-nav__logout control-focus">
+                                <LogOut size={17} aria-hidden="true" />
                                 Wyloguj
                             </button>
                         </form>
-                    </nav>
+                    </div>
                 </div>
             </header>
 
-            <div className="dashboard-content dashboard-content--panel">
-                {children}
-            </div>
+            <div className="dashboard-content">{children}</div>
         </div>
     );
 }

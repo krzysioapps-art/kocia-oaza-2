@@ -1,55 +1,19 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import { X } from "lucide-react";
+
+import Container from "@/app/components/ui/Container";
+
+import "./topbar.css";
 
 export default function TopBar() {
-    const [hidden, setHidden] = useState(true);
-
-    useEffect(() => {
-        const dismissed = localStorage.getItem("topbar-dismissed");
-
-        if (!dismissed) {
-            setHidden(false);
-        }
-    }, []);
-
-    const handleClose = () => {
-        localStorage.setItem("topbar-dismissed", "true");
-        setHidden(true);
-    };
-
-    if (hidden) return null;
-
     return (
         <div className="topbar">
-            <div className="container topbar__inner">
-
-                <Link
-                    href="/dolacz-do-nas"
-                    className="topbar__content"
-                >
-                    <span>🐾</span>
-
-                    <p>
-                        Szukamy wolontariuszy i domów tymczasowych w Warszawie
-                    </p>
-
-                    <span className="topbar__cta">
-                        Dowiedz się →
-                    </span>
+            <Container>
+                <Link href="/dolacz-do-nas" className="topbar__content control-focus">
+                    <span className="topbar__icon" aria-hidden="true">🐾</span>
+                    <span>Szukamy wolontariuszy i domów tymczasowych</span>
+                    <span className="topbar__cta">Dowiedz się <span aria-hidden="true">→</span></span>
                 </Link>
-
-                <button
-                    className="topbar__close"
-                    onClick={handleClose}
-                    aria-label="Zamknij"
-                >
-                    <X size={16} />
-                </button>
-
-            </div>
+            </Container>
         </div>
     );
 }
