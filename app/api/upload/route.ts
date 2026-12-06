@@ -1,33 +1,24 @@
 import { NextResponse } from "next/server";
+import { isAdminAuthenticated } from "@/lib/auth/admin";
 
-import { v2 as cloudinary }
-    from "cloudinary";
-
-cloudinary.config({
-    cloud_name:
-        process.env
-            .NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME,
-
-    api_key:
-        process.env
-            .CLOUDINARY_API_KEY,
-
-    api_secret:
-        process.env
-            .CLOUDINARY_API_SECRET,
-});
+import { cloudinary } from "@/lib/cloudinary-server";
+import type { UploadApiResponse } from "cloudinary";
 
 export async function POST(
     request: Request
 ) {
+    if (!(await isAdminAuthenticated())) {
+      return NextResponse.json({ error: "Brak autoryzacji" }, { status: 401 });
+    }
+
     try {
         const formData =
             await request.formData();
 
         const file =
-            formData.get("file") as File;
+            formData.get("file");
 
-        if (!file) {
+        if (!(file instanceof File)) {
             return NextResponse.json(
                 {
                     error:
@@ -46,7 +37,7 @@ export async function POST(
             Buffer.from(bytes);
 
         const result =
-            await new Promise<any>(
+            await new Promise<UploadApiResponse>(
                 (
                     resolve,
                     reject
@@ -64,10 +55,10 @@ export async function POST(
                                 result
                             ) => {
                                 if (
-                                    error
+                                    error || !result
                                 ) {
                                     reject(
-                                        error
+                                        error ?? new Error("Cloudinary did not return an upload result")
                                     );
                                 } else {
                                     resolve(

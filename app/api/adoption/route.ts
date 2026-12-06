@@ -33,10 +33,7 @@ export async function POST(req: Request) {
     // 1. ZAPIS ZGŁOSZENIA
     // =========================
 
-    const {
-      data: savedForm,
-      error,
-    } = await supabase
+    const { error } = await supabase
       .from("adoption_forms")
       .insert([
         {
@@ -45,9 +42,7 @@ export async function POST(req: Request) {
           form_type,
           status: "new",
         },
-      ])
-      .select("id")
-      .single();
+      ]);
 
     if (error) {
       throw error;
@@ -267,11 +262,6 @@ export async function POST(req: Request) {
                   ${escapeHtml(formTypeLabel)}
                 </p>
 
-                <p style="margin:4px 0;">
-                  <strong>ID zgłoszenia:</strong>
-                  ${escapeHtml(savedForm?.id)}
-                </p>
-
               </div>
 
               <h2>
@@ -325,7 +315,6 @@ export async function POST(req: Request) {
 
     return Response.json({
       success: true,
-      id: savedForm?.id,
     });
 
   } catch (error) {

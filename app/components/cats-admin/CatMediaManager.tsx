@@ -40,8 +40,6 @@ export default function CatMediaManager({
                 const file = filesArray[index];
 
                 try {
-                    // Upload do Cloudinary przez istniejący,
-                    // działający mechanizm z lib/cloudinary.ts
                     const uploadResult = await uploadToCloudinary(
                         file,
                         catId
@@ -64,7 +62,7 @@ export default function CatMediaManager({
                         body: JSON.stringify({
                             cat_id: catId,
                             media_type: mediaType,
-                            url: uploadResult.secure_url,
+                            url: uploadResult.url,
                             cloudinary_public_id:
                                 uploadResult.public_id,
                             is_primary: shouldBePrimary,

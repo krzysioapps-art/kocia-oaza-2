@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
-import { createClient } from "@/lib/supabase/client";
+import { isAdminAuthenticated } from "@/lib/auth/admin";
+import { createClient } from "@/lib/supabase/server";
 
 
 import "../zgloszenia.css";
@@ -67,9 +68,13 @@ const values: Record<string, Record<string, string>> = {
 export default async function AdoptionFormDetailsPage({
     params,
 }: Props) {
+    if (!(await isAdminAuthenticated())) {
+        redirect("/panel-login");
+    }
+
     const { id } = await params;
 
-    const supabase = createClient();
+    const supabase = await createClient();
 
     const { data: form } = await supabase
         .from("adoption_forms")

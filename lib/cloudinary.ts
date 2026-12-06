@@ -1,46 +1,21 @@
 // lib/cloudinary.ts
 
-/**
- * Uploads an image or video directly to Cloudinary
- * using an unsigned upload preset.
- *
- * Files are stored in:
- * cats/{catId}/
- */
-export async function uploadToCloudinary(
-    file: File,
-    catId: string
-) {
+export async function uploadToCloudinary(file: File, catId: string) {
     const formData = new FormData();
-
     formData.append("file", file);
-    formData.append(
-        "upload_preset",
-        "kocia_oaza_unsigned"
-    );
-    formData.append(
-        "folder",
-        `cats/${catId}`
-    );
+    formData.append("cat_id", catId);
 
-    const response = await fetch(
-        "https://api.cloudinary.com/v1_1/dskmhj26c/auto/upload",
-        {
-            method: "POST",
-            body: formData,
-        }
-    );
-
+    const response = await fetch("/api/upload/cats", {
+        method: "POST",
+        body: formData,
+    });
     const data = await response.json();
 
     if (!response.ok) {
-        throw new Error(
-            data.error?.message ||
-                "Upload do Cloudinary nie powiódł się"
-        );
+        throw new Error(data.error ?? "Upload do Cloudinary nie powiódł się");
     }
 
-    return data;
+    return data as { url: string; public_id: string; resource_type: string };
 }
 
 /**

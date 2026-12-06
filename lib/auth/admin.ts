@@ -1,10 +1,10 @@
-import { cookies } from "next/headers";
+import { cache } from "react";
 
-export async function isAdminAuthenticated() {
-  const cookieStore = await cookies();
+import { createClient } from "@/lib/supabase/server";
+import { hasAdminRole } from "./admin-role";
 
-  const cookie =
-    cookieStore.get("kocia-admin");
-
-  return cookie?.value === "authorized";
-}
+export const isAdminAuthenticated = cache(async () => {
+    const supabase = await createClient();
+    const { data, error } = await supabase.auth.getClaims();
+    return !error && hasAdminRole(data?.claims.app_metadata);
+});

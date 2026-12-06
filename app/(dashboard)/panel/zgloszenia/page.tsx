@@ -1,12 +1,19 @@
 export const dynamic = "force-dynamic";
 
 import Link from "next/link";
+import { redirect } from "next/navigation";
+
+import { isAdminAuthenticated } from "@/lib/auth/admin";
 
 import { createClient } from "@/lib/supabase/server";
 
 import "./zgloszenia.css";
 
 export default async function AdoptionFormsPage() {
+    if (!(await isAdminAuthenticated())) {
+        redirect("/panel-login");
+    }
+
     const supabase = await createClient();
 
     const { data: forms } = await supabase

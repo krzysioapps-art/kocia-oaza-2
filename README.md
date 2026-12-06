@@ -1,4 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+This is a [Next.js](https://nextjs.org) project.
+
+## Local setup
+
+Install dependencies:
+
+```bash
+npm ci
+```
+
+Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in
+`.env.local` using the project URL and publishable (or legacy anon) key from
+**Supabase Dashboard → Project Settings → API**. Do not use a `service_role` key in this app. Keep `.env.local` local
+and untracked. Restart the dev server after changing environment variables.
+
+## Administrator setup
+
+Create an email/password user in Supabase Authentication and verify the user's
+email. In the Supabase SQL Editor, replace `USER_UID` with that user's ID and run:
+
+```sql
+update auth.users
+set raw_app_meta_data =
+    coalesce(raw_app_meta_data, '{}'::jsonb) || '{"kocia_oaza_admin": true}'::jsonb
+where id = 'USER_UID'::uuid
+returning id, raw_app_meta_data -> 'kocia_oaza_admin' as panel_admin;
+```
+
+Sign in at `/panel-login` with that account. The old panel password and
+session-secret environment variables are no longer used.
+
+Deploy the updated application and verify the new sign-in before applying
+[the RLS migration](supabase/migrations/20261206000100_restrict_public_data_access.sql)
+to the same database. The migration replaces policies on `adoption_forms`,
+`cats`, `cat_media`, `fundraisers`, and `posts`. The updated public form
+inserts a submission without requesting it back. After applying the migration,
+verify a public form submission, the administrator's ability to view it, and
+that an anonymous client cannot read it.
+
+Set `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and
+`CLOUDINARY_API_SECRET` to enable media uploads and deletion from the panel.
 
 ## Getting Started
 

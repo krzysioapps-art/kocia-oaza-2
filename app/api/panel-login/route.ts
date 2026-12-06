@@ -1,35 +1,32 @@
 import { NextRequest, NextResponse } from "next/server";
 
+import { hasAdminRole } from "@/lib/auth/admin-role";
+import { createClient } from "@/lib/supabase/server";
+
 export async function POST(req: NextRequest) {
     const formData = await req.formData();
+    const email = formData.get("email");
+    const password = formData.get("password");
+    const failed = NextResponse.redirect(new URL("/panel-login?error=login", req.url), 303);
+    failed.headers.set("Cache-Control", "private, no-store");
 
-    const password =
-        formData.get("password");
-
-    if (
-        password !== process.env.ADMIN_PASSWORD
-    ) {
-        return NextResponse.redirect(
-            new URL("/panel-login", req.url),
-            303
-        );
+    if (typeof email !== "string" || !email.trim() || typeof password !== "string" || !password) {
+        return failed;
     }
 
-    const response = NextResponse.redirect(
-        new URL("/panel", req.url),
-        303
-    );
+    const supabase = await createClient();
+    const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
 
-    response.cookies.set(
-        "kocia-admin",
-        "authorized",
-        {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
-            sameSite: "lax",
-            path: "/",
-        }
-    );
+    if (error || !data.user) {
+        return failed;
+    }
 
+    if (!hasAdminRole(data.user.app_metadata)) {
+        await supabase.auth.signOut({ scope: "local" });
+        return failed;
+    }
+
+    const response = NextResponse.redirect(new URL("/panel", req.url), 303);
+    response.headers.set("Cache-Control", "private, no-store");
     return response;
 }

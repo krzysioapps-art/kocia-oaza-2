@@ -1,4 +1,10 @@
-export default function PanelLoginPage() {
+export default async function PanelLoginPage({
+    searchParams,
+}: {
+    searchParams: Promise<{ error?: string | string[] }>;
+}) {
+    const { error } = await searchParams;
+
     return (
         <main className="form-layout">
             <form
@@ -27,11 +33,33 @@ export default function PanelLoginPage() {
                             opacity: 0.7,
                         }}
                     >
-                        Wprowadź hasło administratora.
+                        Zaloguj się na konto administratora.
                     </p>
                 </div>
 
+                {error === "login" && (
+                    <p role="alert">Sprawdź dane logowania i uprawnienia konta.</p>
+                )}
+
+                <label htmlFor="panel-email">E-mail</label>
                 <input
+                    id="panel-email"
+                    type="email"
+                    name="email"
+                    autoComplete="username"
+                    required
+                    style={{
+                        padding: "0 16px",
+                        minHeight: 48,
+                        borderRadius: 9999,
+                        border: "1px solid #e5e5e5",
+                    }}
+                />
+
+                <label htmlFor="panel-password">Hasło</label>
+                <input
+                    id="panel-password"
+                    autoComplete="current-password"
                     type="password"
                     name="password"
                     placeholder="Hasło"

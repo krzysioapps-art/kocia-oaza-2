@@ -8,7 +8,6 @@ import {
     HeartHandshake,
     LayoutDashboard,
     LogOut,
-    ShoppingBag,
 } from "lucide-react";
 
 import ".././dashboard.css";
@@ -106,6 +105,11 @@ export default function DashboardLayout({
                                 </Link>
                             );
                         })}
+                        <form action="/api/panel-logout" method="POST">
+                            <button type="submit" className="dashboard-nav__item">
+                                Wyloguj
+                            </button>
+                        </form>
                     </nav>
                 </div>
             </header>

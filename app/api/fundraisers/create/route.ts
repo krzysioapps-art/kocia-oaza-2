@@ -1,10 +1,15 @@
 // app/api/fundraisers/create/route.ts
 
 import { NextResponse } from "next/server";
+import { isAdminAuthenticated } from "@/lib/auth/admin";
 
 import { createClient } from "@/lib/supabase/server";
 
 export async function POST(req: Request) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: "Brak autoryzacji" }, { status: 401 });
+  }
+
   const formData = await req.formData();
 
   const title = formData.get("title");

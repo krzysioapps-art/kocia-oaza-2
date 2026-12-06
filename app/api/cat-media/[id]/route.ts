@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { createClient } from "@/lib/supabase/server";
 import { isAdminAuthenticated } from "@/lib/auth/admin";
+import { deleteCloudinaryAsset } from "@/lib/cloudinary-server";
 
 type Props = {
   params: Promise<{
@@ -147,7 +148,7 @@ export async function PATCH(
 }
 
 export async function DELETE(
-  request: Request,
+  _request: Request,
   { params }: Props
 ) {
   const authenticated =
@@ -171,22 +172,12 @@ export async function DELETE(
     const supabase =
       await createClient();
 
-    const {
-      data: media,
-    } = await supabase
-      .from("cat_media")
-      .select(
-        "cloudinary_public_id"
-      )
-      .eq("id", id)
-      .single();
-
-    const {
-      error,
-    } = await supabase
+    const { data: media, error } = await supabase
       .from("cat_media")
       .delete()
-      .eq("id", id);
+      .eq("id", id)
+      .select("cloudinary_public_id, media_type")
+      .maybeSingle();
 
     if (error) {
       return NextResponse.json(
@@ -199,39 +190,15 @@ export async function DELETE(
       );
     }
 
-    /*
-     * Usuwamy również asset z Cloudinary.
-     *
-     * Wykorzystujemy istniejący endpoint
-     * /api/upload/delete.
-     */
-    if (
-      media?.cloudinary_public_id
-    ) {
+    if (media?.cloudinary_public_id) {
       try {
-        await fetch(
-          new URL(
-            "/api/upload/delete",
-            request.url
-          ),
-          {
-            method: "POST",
-            headers: {
-              "content-type":
-                "application/json",
-            },
-            body: JSON.stringify({
-              public_id:
-                media.cloudinary_public_id,
-            }),
-          }
+        await deleteCloudinaryAsset(
+          media.cloudinary_public_id,
+          media.media_type,
         );
-      } catch {
-        /*
-         * Usunięcie rekordu z DB
-         * pozostaje sukcesem nawet jeśli
-         * Cloudinary chwilowo nie odpowie.
-         */
+      } catch (error) {
+        // Rekord jest już usunięty. Błąd Cloudinary trafia do logów.
+        console.error("CLOUDINARY DELETE ERROR:", error);
       }
     }
 

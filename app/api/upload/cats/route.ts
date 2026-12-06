@@ -1,21 +1,16 @@
 import { NextResponse } from "next/server";
+import { isAdminAuthenticated } from "@/lib/auth/admin";
 
-import { v2 as cloudinary } from "cloudinary";
-
-cloudinary.config({
-  cloud_name:
-    process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME,
-
-  api_key:
-    process.env.CLOUDINARY_API_KEY,
-
-  api_secret:
-    process.env.CLOUDINARY_API_SECRET,
-});
+import { cloudinary } from "@/lib/cloudinary-server";
+import type { UploadApiResponse } from "cloudinary";
 
 export async function POST(
   request: Request,
 ) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: "Brak autoryzacji" }, { status: 401 });
+  }
+
   try {
     const formData =
       await request.formData();
@@ -45,6 +40,11 @@ export async function POST(
       );
     }
 
+    const catId = formData.get("cat_id");
+    if (catId !== null && (typeof catId !== "string" || !/^[a-z0-9_-]+$/i.test(catId))) {
+      return NextResponse.json({ error: "Nieprawidłowy identyfikator kota" }, { status: 400 });
+    }
+
     const bytes =
       await file.arrayBuffer();
 
@@ -52,22 +52,22 @@ export async function POST(
       Buffer.from(bytes);
 
     const result =
-      await new Promise<any>(
+      await new Promise<UploadApiResponse>(
         (
           resolve,
           reject,
         ) => {
           cloudinary.uploader.upload_stream(
             {
-              folder: "cats",
+              folder: catId ? `cats/${catId}` : "cats",
               resource_type: "auto",
             },
             (
               error,
               uploadResult,
             ) => {
-              if (error) {
-                reject(error);
+              if (error || !uploadResult) {
+                reject(error ?? new Error("Cloudinary did not return an upload result"));
               } else {
                 resolve(uploadResult);
               }

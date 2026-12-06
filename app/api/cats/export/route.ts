@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isAdminAuthenticated } from "@/lib/auth/admin";
 import { createClient } from "@/lib/supabase/server";
 
 type ExportScope = "all" | "selected";
@@ -245,6 +246,10 @@ function buildText(
 }
 
 export async function POST(request: Request) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: "Brak autoryzacji" }, { status: 401 });
+  }
+
   try {
     const body =
       (await request.json()) as ExportRequest;
