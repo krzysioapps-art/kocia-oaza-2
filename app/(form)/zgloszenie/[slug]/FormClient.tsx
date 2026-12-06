@@ -7,6 +7,7 @@ import Button from "@/app/components/ui/Button";
 import ChoiceButton from "@/app/components/ui/ChoiceButton";
 import {
     adoptionFormLimits,
+    type AdoptionFormType,
     adoptionReasonMinLength,
     aloneTimes,
     homeTypes,
@@ -33,6 +34,7 @@ type Cat = {
 
 type Props = {
     cat: Cat;
+    initialType?: AdoptionFormType;
 };
 
 /* =========================
@@ -68,15 +70,18 @@ const initialForm = {
 
 type ValidatedField = "name" | "email" | "phone" | "reason";
 
-export default function FormClient({ cat }: Props) {
-    const [step, setStep] = useState(0);
-    const [form, setForm] = useState(initialForm);
+export default function FormClient({ cat, initialType }: Props) {
+    const [step, setStep] = useState(initialType ? 1 : 0);
+    const [form, setForm] = useState(() => ({ ...initialForm, type: initialType ?? "" }));
     const [submitError, setSubmitError] = useState("");
     const [submitting, setSubmitting] = useState(false);
     const [touched, setTouched] = useState<Partial<Record<ValidatedField, boolean>>>({});
     const [attemptedStep, setAttemptedStep] = useState<number | null>(null);
 
     const catName = cat?.name || "kota 🐾";
+    const formTitle = form.type === "temporary"
+        ? "Zgłoszenie do domu tymczasowego"
+        : "Zgłoszenie adopcyjne";
 
     const update = (field: keyof typeof initialForm, value: string) => {
         setForm((prev) => ({ ...prev, [field]: value }));
@@ -236,11 +241,7 @@ export default function FormClient({ cat }: Props) {
                     )}
 
                     <h1 className="type-title">
-                        {step === 0
-                            ? "Formularz zgłoszeniowy"
-                            : form.type === "temporary"
-                                ? `Daj dom tymczasowy dla ${catName}`
-                                : `Adoptuj ${catName}`}
+                        {step === 0 ? "Formularz zgłoszeniowy" : formTitle}
                     </h1>
 
                     {cat?.id ? (

@@ -1,21 +1,13 @@
 import type { Metadata } from "next";
 
-import Container from "@/app/components/ui/Container";
-import Heading from "@/app/components/ui/Heading";
 import Button from "@/app/components/ui/Button";
+import PageIntro from "@/app/components/ui/PageIntro";
+import ProcessSteps from "@/app/components/ui/ProcessSteps";
+import Section from "@/app/components/ui/Section";
+
+import { ArrowRight, FileText, Home, LayoutGrid, Phone, ShieldCheck, User } from "lucide-react";
 
 import "./jak-adoptowac.css";
-
-import {
-    Phone,
-    CheckCircle,
-    Home,
-    ShieldCheck,
-    LayoutGrid,
-    ArrowRight,
-    User,
-    FileText,
-} from "lucide-react";
 
 export const metadata: Metadata = {
     title: "Jak adoptować kota? | Kocia Oaza",
@@ -35,244 +27,126 @@ export const metadata: Metadata = {
     },
 };
 
+const adoptionAction = { href: "/koty", label: "Zobacz koty do adopcji" };
+
+const steps = [
+    {
+        title: "Zgłoszenie",
+        description: "Wyślij formularz, klikając „Adoptuj” przy wybranym kocie, lub zadzwoń.",
+        icon: Phone,
+        variant: "primary",
+    },
+    {
+        title: "Poznanie kota",
+        description: "Spotykasz kota w kociarni lub domu tymczasowym.",
+        icon: User,
+        variant: "secondary",
+    },
+    {
+        title: "Decyzja i umowa",
+        description: "Podpisujemy umowę i przygotowujemy Cię na przyjęcie kota.",
+        icon: FileText,
+        variant: "tertiary",
+    },
+    {
+        title: "Po adopcji",
+        description: "Rejestracja chipa i spokojna adaptacja kota.",
+        icon: Home,
+        variant: "primary",
+    },
+] as const;
+
+const requirements = [
+    { icon: Home, label: "Dom niewychodzący", variant: "primary" },
+    { icon: ShieldCheck, label: "Zabezpieczone okna", variant: "secondary" },
+    { icon: LayoutGrid, label: "Osiatkowany balkon", variant: "tertiary" },
+];
+
+const questions = [
+    {
+        question: "Ile kosztuje adopcja?",
+        answer: "Adopcja jest bezpłatna. Kot jest zdrowy, wykastrowany/wysterylizowany, odrobaczony i zaszczepiony.",
+    },
+    {
+        question: "Czy mogę adoptować kota, jeśli mam małe dziecko?",
+        answer: "Tak! Mamy koty przyjazne dzieciom — są oznaczone jako „Idealne dla rodzin”.",
+    },
+    {
+        question: "Czy mogę mieć więcej niż jednego kota?",
+        answer: "Oczywiście! Wiele kotów dobrze czuje się w towarzystwie innych kotów.",
+    },
+];
+
 export default function AdoptionPage() {
     return (
-        <main className="adoption-page">
+        <main className="adoption-guide">
+            <PageIntro
+                title="Jak wygląda adopcja?"
+                description="Prosty proces, który zakończy się nową przyjaźnią."
+                action={adoptionAction}
+            />
 
-            {/* =====================================================
-                HEADER
-            ===================================================== */}
+            <Section className="guide-section">
+                <Section.Header>
+                    <h2 className="type-section">Krok po kroku</h2>
+                    <p className="type-body">Od pierwszego kontaktu do bezpiecznego domu.</p>
+                </Section.Header>
 
-            <section className="page-header-neutral">
-                <Container>
-                    <div className="page-header__inner">
-                        <Heading level="lg">
-                            Jak wygląda adopcja?
-                        </Heading>
+                <Section.Content>
+                    <ProcessSteps steps={steps} />
+                </Section.Content>
+            </Section>
 
-                        <p className="text">
-                            Prosty proces, który zakończy się nową
-                            przyjaźnią
-                        </p>
-                    </div>
-                </Container>
-            </section>
+            <Section variant="alt" className="guide-section">
+                <Section.Header>
+                    <h2 className="type-section">Warunki adopcji</h2>
+                    <p className="type-body">Chcemy, aby każdy kot trafił do bezpiecznego domu.</p>
+                </Section.Header>
 
-            {/* =====================================================
-                PROCESS
-            ===================================================== */}
+                <Section.Content>
+                    <ul className="adoption-req" role="list">
+                        {requirements.map(({ icon: Icon, label, variant }) => (
+                            <li className="adoption-req__item" key={label}>
+                                <span className={`adoption-req__icon variant--${variant}`}>
+                                    <Icon size={24} aria-hidden="true" />
+                                </span>
+                                <span className="type-card">{label}</span>
+                            </li>
+                        ))}
+                    </ul>
+                </Section.Content>
+            </Section>
 
-            <section className="section adoption-process">
-                <Container>
-                    <div className="section__header">
-                        <Heading level="md">
-                            Krok po kroku
-                        </Heading>
+            <Section className="guide-section">
+                <Section.Header>
+                    <h2 className="type-section">Często zadawane pytania</h2>
+                </Section.Header>
 
-                        <p className="text">
-                            Od pierwszego kontaktu do bezpiecznego domu.
-                        </p>
-                    </div>
-
-                    <div className="adoption-steps section__content">
-
-                        <div className="adoption-step">
-                            <div className="step-icon">
-                                <Phone size={26} />
+                <Section.Content>
+                    <div className="adoption-faq">
+                        {questions.map(({ question, answer }) => (
+                            <div className="adoption-faq__item" key={question}>
+                                <h3 className="type-card">{question}</h3>
+                                <p className="type-body">{answer}</p>
                             </div>
-
-                            <span className="adoption-step__number">
-                                01
-                            </span>
-
-                            <h3>Zgłoszenie</h3>
-
-                            <p>
-                                Wyślij formularz klikając „Adoptuj”
-                                przy wybranym kocie lub zadzwoń.
-                            </p>
-                        </div>
-
-                        <div className="adoption-step">
-                            <div className="step-icon">
-                                <User size={26} />
-                            </div>
-
-                            <span className="adoption-step__number">
-                                02
-                            </span>
-
-                            <h3>Poznanie kota</h3>
-
-                            <p>
-                                Spotykasz kota w kociarni lub domu
-                                tymczasowym.
-                            </p>
-                        </div>
-
-                        <div className="adoption-step">
-                            <div className="step-icon">
-                                <FileText size={26} />
-                            </div>
-
-                            <span className="adoption-step__number">
-                                03
-                            </span>
-
-                            <h3>Decyzja i umowa</h3>
-
-                            <p>
-                                Podpisujemy umowę i przygotowujemy Cię
-                                na przyjęcie kota.
-                            </p>
-                        </div>
-
-                        <div className="adoption-step">
-                            <div className="step-icon">
-                                <Home size={26} />
-                            </div>
-
-                            <span className="adoption-step__number">
-                                04
-                            </span>
-
-                            <h3>Po adopcji</h3>
-
-                            <p>
-                                Rejestracja chipa i spokojna adaptacja
-                                kota.
-                            </p>
-                        </div>
-
+                        ))}
                     </div>
-                </Container>
-            </section>
+                </Section.Content>
+            </Section>
 
-            {/* =====================================================
-                REQUIREMENTS
-            ===================================================== */}
+            <Section variant="green" className="guide-section">
+                <Section.Header>
+                    <h2 className="type-section">Gotowy na adopcję?</h2>
+                    <p className="type-body">Poznaj koty, które czekają na swój dom.</p>
+                </Section.Header>
 
-            <section className="section section--alt adoption-requirements">
-                <Container>
-                    <div className="section__header">
-                        <Heading level="md">
-                            Warunki adopcji
-                        </Heading>
-
-                        <p className="text">
-                            Chcemy, aby każdy kot trafił do bezpiecznego
-                            domu.
-                        </p>
-                    </div>
-
-                    <div className="adoption-req section__content">
-
-                        <div className="adoption-req__item">
-                            <div className="adoption-req__icon adoption-req__icon--primary">
-                                <Home size={25} />
-                            </div>
-
-                            <p>Dom niewychodzący</p>
-                        </div>
-
-                        <div className="adoption-req__item">
-                            <div className="adoption-req__icon adoption-req__icon--secondary">
-                                <ShieldCheck size={25} />
-                            </div>
-
-                            <p>Zabezpieczone okna</p>
-                        </div>
-
-                        <div className="adoption-req__item">
-                            <div className="adoption-req__icon adoption-req__icon--tertiary">
-                                <LayoutGrid size={25} />
-                            </div>
-
-                            <p>Osiatkowany balkon</p>
-                        </div>
-
-                    </div>
-                </Container>
-            </section>
-
-            {/* =====================================================
-                FAQ
-            ===================================================== */}
-
-            <section className="section adoption-faq">
-                <Container>
-                    <div className="section__header">
-                        <Heading level="md">
-                            Często zadawane pytania
-                        </Heading>
-                    </div>
-
-                    <div className="faq section__content">
-
-                        <div className="faq__item">
-                            <h3>
-                                Ile kosztuje adopcja?
-                            </h3>
-
-                            <p>
-                                Adopcja jest bezpłatna. Kot jest zdrowy,
-                                wykastrowany/wysterylizowany, odrobaczony
-                                i zaszczepiony.
-                            </p>
-                        </div>
-
-                        <div className="faq__item">
-                            <h3>
-                                Czy mogę adoptować kota jeśli mam
-                                małe dziecko?
-                            </h3>
-
-                            <p>
-                                Tak! Mamy koty przyjazne dzieciom —
-                                są oznaczone jako „Idealne dla rodzin”.
-                            </p>
-                        </div>
-
-                        <div className="faq__item">
-                            <h3>
-                                Czy mogę mieć więcej niż jednego kota?
-                            </h3>
-
-                            <p>
-                                Oczywiście! Wiele kotów dobrze czuje
-                                się w towarzystwie innych kotów.
-                            </p>
-                        </div>
-
-                    </div>
-                </Container>
-            </section>
-
-            {/* =====================================================
-                CTA
-            ===================================================== */}
-
-            <section className="section section--green adoption-cta">
-                <Container>
-                    <div className="adoption-cta__inner">
-
-                        <Heading level="md">
-                            Gotowy na adopcję?
-                        </Heading>
-
-                        <p className="text">
-                            Poznaj koty, które czekają na swój dom.
-                        </p>
-
-                        <Button href="/koty">
-                            Zobacz koty
-                            <ArrowRight size={16} />
-                        </Button>
-
-                    </div>
-                </Container>
-            </section>
-
+                <Section.Footer>
+                    <Button size="large" href={adoptionAction.href}>
+                        {adoptionAction.label}
+                        <ArrowRight size={16} aria-hidden="true" />
+                    </Button>
+                </Section.Footer>
+            </Section>
         </main>
     );
 }

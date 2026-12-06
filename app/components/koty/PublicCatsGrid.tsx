@@ -799,7 +799,21 @@ export default function PublicCatsGrid({
             ================================================= */}
 
                 <div className="public-cats__desktop-filters">
-                    <div className="public-cats__filter-group">
+                    <div className="public-cats__filters-heading">
+                        <h2>Filtry</h2>
+
+                        {hasFilters && (
+                            <button
+                                type="button"
+                                className="public-cats__clear"
+                                onClick={clearFilters}
+                            >
+                                Wyczyść
+                            </button>
+                        )}
+                    </div>
+
+                    <div className="public-cats__filter-group public-cats__filter-group--status">
                         <span className="public-cats__filter-group-label">
                             Status
                         </span>
@@ -843,7 +857,7 @@ export default function PublicCatsGrid({
                         </div>
                     </div>
 
-                    <div className="public-cats__filter-group">
+                    <div className="public-cats__filter-group public-cats__filter-group--gender">
                         <span className="public-cats__filter-group-label">
                             Płeć
                         </span>
@@ -896,7 +910,7 @@ export default function PublicCatsGrid({
                         </div>
                     </div>
 
-                    <div className="public-cats__filter-group">
+                    <div className="public-cats__filter-group public-cats__filter-group--age">
                         <span className="public-cats__filter-group-label">
                             Wiek
                         </span>
@@ -940,7 +954,7 @@ export default function PublicCatsGrid({
 
                     {availableTags.length >
                         0 && (
-                            <div className="public-cats__filter-group">
+                            <div className="public-cats__filter-group public-cats__filter-group--traits">
                                 <span className="public-cats__filter-group-label">
                                     Cechy
                                 </span>
@@ -1017,7 +1031,7 @@ export default function PublicCatsGrid({
                 {hasFilters && (
                     <button
                         type="button"
-                        className="public-cats__clear"
+                        className="public-cats__clear public-cats__clear--mobile"
                         onClick={
                             clearFilters
                         }
@@ -1027,6 +1041,7 @@ export default function PublicCatsGrid({
                 )}
             </div>
 
+            <div className="public-cats__results">
             {/* =================================================
           MOBILE FILTER MODAL
           ================================================= */}
@@ -1556,6 +1571,7 @@ export default function PublicCatsGrid({
                     )}
                 </div>
             )}
+            </div>
         </div>
     );
 }

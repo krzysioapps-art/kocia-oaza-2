@@ -1,0 +1,48 @@
+.guide-intro {
+    padding-bottom: var(--space-4);
+}
+
+.guide-intro .heading {
+    font-family: var(--font-caveat), "Caveat", cursive;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+}
+
+.guide-intro__description,
+.guide-section .section__header > .type-body {
+    max-width: 56ch;
+    margin-inline: auto;
+    color: var(--color-text-muted);
+}
+
+.guide-intro__action {
+    align-self: center;
+    margin-top: var(--space-1);
+    text-align: center;
+}
+
+section.guide-section {
+    padding-block: var(--space-6);
+}
+
+.guide-intro + section.guide-section {
+    padding-block-start: var(--space-3);
+}
+
+.guide-section .section__content {
+    margin-block: var(--space-4) 0;
+}
+
+.guide-section .section__footer {
+    margin-top: var(--space-4);
+}
+
+@media (max-width: 768px) {
+    .guide-intro__action {
+        align-self: stretch;
+    }
+
+    section.guide-section {
+        padding-block: var(--space-5) var(--space-6);
+    }
+}

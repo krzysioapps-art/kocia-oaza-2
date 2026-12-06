@@ -10,6 +10,7 @@ export const adoptionFormLimits = {
 
 export const adoptionReasonMinLength = 20;
 export const adoptionFormTypes = ["adoption", "temporary"] as const;
+export type AdoptionFormType = (typeof adoptionFormTypes)[number];
 export const homeTypes = ["flat", "house"] as const;
 export const aloneTimes = ["0-2", "2-4", "4-6", "6-8", "8+"] as const;
 

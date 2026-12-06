@@ -151,6 +151,12 @@ export default function Navbar() {
         }
     };
 
+    const handleNavigate = (href: string) => {
+        if (href === "/koty") {
+            window.scrollTo(0, 0);
+        }
+    };
+
     return (
         <header
             ref={wrapperRef}
@@ -222,6 +228,8 @@ export default function Navbar() {
                                     <Link
                                         key={item.href}
                                         href={item.href}
+                                        scroll={item.href !== "/koty"}
+                                        onNavigate={() => handleNavigate(item.href)}
                                         className={`navbar__link ${isActive
                                             ? "navbar__link--active"
                                             : ""
@@ -332,6 +340,8 @@ export default function Navbar() {
                                     <Link
                                         key={item.href}
                                         href={item.href}
+                                        scroll={item.href !== "/koty"}
+                                        onNavigate={() => handleNavigate(item.href)}
                                         onClick={handleToggle}
                                         className={`navbar__link ${isActive
                                             ? "navbar__link--active"

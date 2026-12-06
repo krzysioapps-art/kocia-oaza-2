@@ -12,6 +12,7 @@ import Button from "@/app/components/ui/Button";
 import Slider from "@/app/components/ui/Slider";
 import Card from "@/app/components/ui/Card";
 import PostCard from "@/app/components/ui/PostCard";
+import ProcessSteps from "@/app/components/ui/ProcessSteps";
 import Section from "@/app/components/ui/Section";
 import Reveal from "@/app/components/ui/Reveal";
 
@@ -799,7 +800,7 @@ const adoptionSteps = [
     variant: "primary",
     icon: CheckCircle,
   },
-];
+] as const;
 
 function AdoptionFlow() {
   return (
@@ -811,24 +812,7 @@ function AdoptionFlow() {
       </Section.Header>
 
       <Section.Content>
-        <ol className="flow" role="list">
-          {adoptionSteps.map(({ title, description, hint, variant, icon: Icon }, index) => (
-            <li key={title}>
-              <Reveal className={`flow__step flow__step--${variant}`} delay={index * 70}>
-                <span className="flow__step-number" aria-hidden="true">{index + 1}</span>
-
-                <div className="flow__step-body">
-                  <div className="flow__step-title">
-                    <Icon size={20} aria-hidden="true" />
-                    <h3 className="type-card">{title}</h3>
-                  </div>
-                  <p className="type-body">{description}</p>
-                  <p className="type-caption">{hint}</p>
-                </div>
-              </Reveal>
-            </li>
-          ))}
-        </ol>
+        <ProcessSteps steps={adoptionSteps} animated />
       </Section.Content>
 
       <Reveal className="section__footer home-section__actions" delay={210}>

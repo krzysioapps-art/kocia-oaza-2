@@ -37,7 +37,6 @@ export default function CatTabs() {
         { id: "health", label: "Zdrowie" },
         { id: "story", label: "Opis" },
         { id: "media", label: "Zdjęcia" },
-        { id: "posts", label: "Aktualności" },
     ];
 
     useEffect(() => {
@@ -61,13 +60,6 @@ export default function CatTabs() {
 
             if (!isMobile && window.scrollY < 200) {
                 current = "info";
-            }
-
-            if (
-                window.innerHeight + window.scrollY >=
-                document.body.offsetHeight - 50
-            ) {
-                current = "posts";
             }
 
             setActive(current);
