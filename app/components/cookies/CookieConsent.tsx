@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 import "@/app/style/ui/cookie-consent.css";
 
 const GA_ID = "G-CE0WXQ1L85";
 const CONSENT_COOKIE = "kocia-oaza-cookie-consent";
+const CONSENT_CHANGE_EVENT = "kocia-oaza-cookie-consent-changed";
 const CONSENT_MAX_AGE = 60 * 60 * 24 * 180; // 180 dni
 
 type Consent = "granted" | "denied";
@@ -43,6 +44,16 @@ function saveConsent(consent: Consent) {
         "Path=/",
         "SameSite=Lax",
     ].join("; ");
+    window.dispatchEvent(new Event(CONSENT_CHANGE_EVENT));
+}
+
+function subscribeToConsent(onChange: () => void) {
+    window.addEventListener(CONSENT_CHANGE_EVENT, onChange);
+    return () => window.removeEventListener(CONSENT_CHANGE_EVENT, onChange);
+}
+
+function getServerConsent() {
+    return undefined;
 }
 
 function deleteGoogleAnalyticsCookies() {
@@ -127,10 +138,7 @@ function disableGoogleAnalytics() {
 }
 
 export default function CookieConsent() {
-    const [consent, setConsent] =
-        useState<Consent | null>(null);
-
-    const [ready, setReady] = useState(false);
+    const consent = useSyncExternalStore(subscribeToConsent, getConsent, getServerConsent);
 
     const [settingsOpen, setSettingsOpen] =
         useState(false);
@@ -139,22 +147,13 @@ export default function CookieConsent() {
         useState(false);
 
     useEffect(() => {
-        const savedConsent = getConsent();
-
-        if (savedConsent) {
-            setConsent(savedConsent);
-
-            if (savedConsent === "granted") {
-                window[`ga-disable-${GA_ID}`] = false;
-                loadGoogleAnalytics();
-                setAnalyticsEnabled(true);
-            } else {
-                disableGoogleAnalytics();
-            }
+        if (consent === "granted") {
+            window[`ga-disable-${GA_ID}`] = false;
+            loadGoogleAnalytics();
+        } else if (consent === "denied") {
+            disableGoogleAnalytics();
         }
-
-        setReady(true);
-    }, []);
+    }, [consent]);
 
     useEffect(() => {
         const openSettings = () => {
@@ -183,22 +182,14 @@ export default function CookieConsent() {
     const acceptAll = () => {
         saveConsent("granted");
 
-        window[`ga-disable-${GA_ID}`] = false;
-
-        loadGoogleAnalytics();
-
         setAnalyticsEnabled(true);
-        setConsent("granted");
         setSettingsOpen(false);
     };
 
     const rejectAll = () => {
         saveConsent("denied");
 
-        disableGoogleAnalytics();
-
         setAnalyticsEnabled(false);
-        setConsent("denied");
         setSettingsOpen(false);
     };
 
@@ -210,7 +201,7 @@ export default function CookieConsent() {
         }
     };
 
-    if (!ready) {
+    if (consent === undefined) {
         return null;
     }
 

@@ -6,7 +6,7 @@ export function formatAge(date?: string | null) {
 
   const now = new Date();
 
-  let months =
+  const months =
     (now.getFullYear() - birth.getFullYear()) * 12 +
     (now.getMonth() - birth.getMonth());
 
