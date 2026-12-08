@@ -192,6 +192,7 @@ export default function CatsExport({
       <button
         type="button"
         className="button button--primary"
+        aria-expanded={open}
         onClick={() =>
           setOpen(
             (value) => !value,
@@ -210,7 +211,7 @@ export default function CatsExport({
       </button>
 
       {open && (
-        <div className="cats-export__panel">
+        <div className="cats-export__panel popover-surface">
           {/* =====================================================
               ZAKRES
               ===================================================== */}
@@ -223,6 +224,7 @@ export default function CatsExport({
             <label>
               <input
                 type="radio"
+                name="cats-export-scope"
                 checked={
                   scope === "all"
                 }
@@ -237,6 +239,7 @@ export default function CatsExport({
             <label>
               <input
                 type="radio"
+                name="cats-export-scope"
                 checked={
                   scope ===
                   "selected"
@@ -272,6 +275,7 @@ export default function CatsExport({
             <label>
               <input
                 type="radio"
+                name="cats-export-mode"
                 checked={
                   mode === "full"
                 }
@@ -286,6 +290,7 @@ export default function CatsExport({
             <label>
               <input
                 type="radio"
+                name="cats-export-mode"
                 checked={
                   mode === "admin"
                 }
@@ -300,6 +305,7 @@ export default function CatsExport({
             <label>
               <input
                 type="radio"
+                name="cats-export-mode"
                 checked={
                   mode === "names"
                 }
@@ -325,6 +331,7 @@ export default function CatsExport({
             <label>
               <input
                 type="radio"
+                name="cats-export-group"
                 checked={
                   groupBy ===
                   "none"
@@ -340,6 +347,7 @@ export default function CatsExport({
             <label>
               <input
                 type="radio"
+                name="cats-export-group"
                 checked={
                   groupBy ===
                   "location"

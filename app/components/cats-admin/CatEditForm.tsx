@@ -1,5 +1,7 @@
 "use client";
 
+import { CheckboxField, SelectField, TextField as Field } from "@/app/components/ui/FormControls";
+
 import {
   useState,
 } from "react";
@@ -558,115 +560,15 @@ export default function CatEditForm({
   );
 }
 
-function Field({
-  label,
-  value,
-  onChange,
-  type = "text",
-}: {
-  label: string;
-  value: string;
-  onChange: (
-    value: string
-  ) => void;
-  type?: string;
-}) {
-  return (
-    <label className="cat-full-form__field">
-      <span>{label}</span>
-
-      <input
-        type={type}
-        value={value}
-        onChange={(event) =>
-          onChange(
-            event.target.value
-          )
-        }
-      />
-    </label>
-  );
-}
-
-function SelectField({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string;
-  value: string;
-  options: readonly {
-    value: string;
-    label: string;
-  }[];
-  onChange: (
-    value: string
-  ) => void;
-}) {
-  return (
-    <label className="cat-full-form__field">
-      <span>{label}</span>
-
-      <select
-        value={value}
-        onChange={(event) =>
-          onChange(
-            event.target.value
-          )
-        }
-      >
-        <option value="">
-          —
-        </option>
-
-        {options.map(
-          (option) => (
-            <option
-              key={
-                option.value
-              }
-              value={
-                option.value
-              }
-            >
-              {
-                option.label
-              }
-            </option>
-          )
-        )}
-      </select>
-    </label>
-  );
-}
-
-function BooleanField({
-  label,
-  value,
-  onChange,
-}: {
+function BooleanField({ label, value, onChange }: {
   label: string;
   value: boolean | null;
-  onChange: (
-    value: boolean
-  ) => void;
+  onChange: (value: boolean) => void;
 }) {
   return (
-    <label className="cat-full-form__boolean">
-      <input
-        type="checkbox"
-        checked={
-          Boolean(value)
-        }
-        onChange={(event) =>
-          onChange(
-            event.target.checked
-          )
-        }
-      />
-
-      <span>{label}</span>
-    </label>
+    <CheckboxField checked={Boolean(value)}
+      onChange={(event) => onChange(event.target.checked)}>
+      {label}
+    </CheckboxField>
   );
 }

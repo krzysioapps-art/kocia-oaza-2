@@ -1,5 +1,6 @@
 import { ArrowRight, type LucideIcon } from "lucide-react";
 
+import AccentIcon, { type AccentVariant } from "./AccentIcon";
 import Card from "./Card";
 import "@/app/style/ui/info-cards.css";
 
@@ -7,9 +8,32 @@ type InfoCard = {
     icon: LucideIcon;
     title: string;
     description: React.ReactNode;
-    variant: "primary" | "secondary" | "tertiary";
+    variant: AccentVariant;
     action?: { href: string; label: string; newTab?: boolean };
 };
+
+export function InfoCard({ icon: Icon, title, description, variant, action, centered = false }: InfoCard & {
+    centered?: boolean;
+}) {
+    return (
+        <Card
+            href={action?.href}
+            target={action?.newTab ? "_blank" : undefined}
+            rel={action?.newTab ? "noopener noreferrer" : undefined}
+            className={`card-base info-card variant--${variant}${centered ? " info-card--center" : ""}${action ? " control-focus" : ""}`}
+        >
+            <AccentIcon><Icon size={24} /></AccentIcon>
+            <h3 className="type-card">{title}</h3>
+            <p className="type-body">{description}</p>
+            {action && (
+                <span className="info-card__action">
+                    {action.label}
+                    <ArrowRight size={16} aria-hidden="true" />
+                </span>
+            )}
+        </Card>
+    );
+}
 
 export default function InfoCards({
     items,
@@ -22,27 +46,7 @@ export default function InfoCards({
 
     return (
         <div className={`${gridClass} info-card-grid`}>
-            {items.map(({ icon: Icon, title, description, variant, action }) => (
-                <Card
-                    key={title}
-                    href={action?.href}
-                    target={action?.newTab ? "_blank" : undefined}
-                    rel={action?.newTab ? "noopener noreferrer" : undefined}
-                    className={`card-base info-card variant--${variant}${action ? " control-focus" : ""}`}
-                >
-                    <span className="info-card__icon variant__icon">
-                        <Icon size={24} aria-hidden="true" />
-                    </span>
-                    <h3 className="type-card">{title}</h3>
-                    <p className="type-body">{description}</p>
-                    {action && (
-                        <span className="info-card__action">
-                            {action.label}
-                            <ArrowRight size={16} aria-hidden="true" />
-                        </span>
-                    )}
-                </Card>
-            ))}
+            {items.map((item) => <InfoCard key={item.title} {...item} />)}
         </div>
     );
 }

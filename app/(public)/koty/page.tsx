@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
 import { createClient } from "@/lib/supabase/server";
 import { getCatPhoto } from "@/lib/utils/catMedia";
 
+import Button from "@/app/components/ui/Button";
+import StatusPanel from "@/app/components/ui/StatusPanel";
 import Container from "@/app/components/ui/Container";
 import Heading from "@/app/components/ui/Heading";
 
 import PublicCatsGrid from "@/app/components/koty/PublicCatsGrid";
+import CatsListSkeleton from "./CatsListSkeleton";
 
 import "./cats-page.css";
 
@@ -96,7 +100,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function CatsPage() {
+async function CatsResults() {
   const supabase =
     await createClient();
 
@@ -123,22 +127,9 @@ export default async function CatsPage() {
 
   if (error) {
     return (
-      <main>
-        <section className="page-header">
-          <Container>
-            <div className="page-header__inner">
-              <Heading as="h1" level="lg">
-                Nasze koty
-              </Heading>
-
-              <p className="text">
-                Nie udało się załadować
-                listy kotów.
-              </p>
-            </div>
-          </Container>
-        </section>
-      </main>
+      <StatusPanel title="Nie udało się wczytać listy kotów" error>
+        <Button href="/koty" size="large">Spróbuj ponownie</Button>
+      </StatusPanel>
     );
   }
 
@@ -149,22 +140,19 @@ export default async function CatsPage() {
         return image ? [mapCat(cat, image)] : [];
       });
 
+  return <PublicCatsGrid cats={cats} />;
+}
+
+export default function CatsPage() {
   return (
     <main className="cats-page">
       <section className="cats-page__hero">
         <Container>
           <div className="cats-page__hero-inner">
             <div>
-
-              <Heading as="h1" level="lg">
-                Poznaj nasze koty
-              </Heading>
-
+              <Heading as="h1" level="lg">Poznaj nasze koty</Heading>
               <p className="cats-page__intro type-body">
-                Każdy z nich ma swoją
-                historię. Być może właśnie
-                tutaj czeka Twój przyszły
-                przyjaciel.
+                Każdy z nich ma swoją historię. Być może właśnie tutaj czeka Twój przyszły przyjaciel.
               </p>
             </div>
           </div>
@@ -173,9 +161,9 @@ export default async function CatsPage() {
 
       <section className="cats-page__content">
         <Container>
-          <PublicCatsGrid
-            cats={cats}
-          />
+          <Suspense fallback={<CatsListSkeleton />}>
+            <CatsResults />
+          </Suspense>
         </Container>
       </section>
     </main>

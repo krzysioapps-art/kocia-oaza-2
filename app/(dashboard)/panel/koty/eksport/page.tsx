@@ -583,7 +583,7 @@ export default function CatsExportPage() {
   return (
     <main className="cats-print-preview">
       <div className="cats-print-toolbar">
-        <Link className="button button--outline" href="/panel/koty">
+        <Link className="button button--text-primary" href="/panel/koty">
           <ArrowLeft size={17} aria-hidden="true" /> Wróć do listy kotów
         </Link>
         {data && (

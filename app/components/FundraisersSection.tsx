@@ -7,24 +7,12 @@ import Container from "@/app/components/ui/Container";
 import Button from "@/app/components/ui/Button";
 import Slider from "@/app/components/ui/Slider";
 
-type Fundraiser = {
-  slug: string;
-  title: string;
-  imageUrl: string | null;
-  daysLeft: number | null;
-  stats: {
-    paymentsCount: number;
-    amount: number;
-    percentage: number;
-    amountLeft: number;
-    target: number;
-  } | null;
-};
+import FundraiserCard, { type FundraiserCardData } from "@/app/components/FundraiserCard";
 
 export default function FundraisersSlider({
   fundraisers,
 }: {
-  fundraisers: Fundraiser[];
+  fundraisers: FundraiserCardData[];
 }) {
   const trackRef = useRef<HTMLDivElement>(null);
 
@@ -40,7 +28,7 @@ export default function FundraisersSlider({
 
     if (!firstCard) return;
 
-    const gap = 16;
+    const gap = parseFloat(getComputedStyle(el).columnGap) || 0;
     const cardWidth = firstCard.offsetWidth;
 
     el.scrollBy({
@@ -95,131 +83,9 @@ export default function FundraisersSlider({
   return (
     <div className="fundraisers-section">
       <Slider ref={trackRef}>
-        {fundraisers.map((item) => {
-          const stats = item.stats;
-
-          return (
-            <article
-              className="fundraisers-section__card"
-              key={item.slug}
-            >
-              <a
-                href={`https://www.ratujemyzwierzaki.pl/en/${item.slug}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="fundraisers-section__link"
-              >
-                {item.imageUrl && (
-                  <img
-                    className="fundraisers-section__image"
-                    src={item.imageUrl}
-                    alt=""
-                  />
-                )}
-
-               <div className="fundraisers-section__body">
-  <h3>
-    {item.title}
-  </h3>
-
-  {item.daysLeft !== null && (
-    <div className="fundraisers-section__days">
-      {item.daysLeft === 1
-        ? "Został 1 dzień"
-        : `Zostało ${item.daysLeft} dni`}
-    </div>
-  )}
-
-  {stats ? (
-                    <>
-                      <div className="fundraisers-section__progress">
-                        <div
-                          className="fundraisers-section__progress-bar"
-                          style={{
-                            width: `${Math.min(
-                              stats.percentage,
-                              100
-                            )}%`,
-                          }}
-                        />
-                      </div>
-
-                      <div className="fundraisers-section__percentage">
-                        {stats.percentage.toLocaleString(
-                          "pl-PL",
-                          {
-                            maximumFractionDigits: 2,
-                          }
-                        )}
-                        %
-                      </div>
-
-                      <div className="fundraisers-section__amounts">
-                        <div>
-                          <strong>
-                            {stats.amount.toLocaleString(
-                              "pl-PL",
-                              {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2,
-                              }
-                            )}{" "}
-                            zł
-                          </strong>
-
-                          <span>
-                            z{" "}
-                            {stats.target.toLocaleString(
-                              "pl-PL",
-                              {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2,
-                              }
-                            )}{" "}
-                            zł
-                          </span>
-                        </div>
-
-                        <div>
-                          <strong>
-                            {stats.paymentsCount}
-                          </strong>
-
-                          <span>
-                            wpłat
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="fundraisers-section__remaining">
-                        Pozostało{" "}
-                        <strong>
-                          {stats.amountLeft.toLocaleString(
-                            "pl-PL",
-                            {
-                              minimumFractionDigits: 2,
-                              maximumFractionDigits: 2,
-                            }
-                          )}{" "}
-                          zł
-                        </strong>
-                      </div>
-                    </>
-                  ) : (
-                    <p>
-                      Nie udało się pobrać aktualnych danych
-                      zbiórki.
-                    </p>
-                  )}
-
-                  <span className="fundraisers-section__cta">
-                    Wesprzyj zbiórkę →
-                  </span>
-                </div>
-              </a>
-            </article>
-          );
-        })}
+        {fundraisers.map((item) => (
+          <FundraiserCard key={item.slug} fundraiser={item} className="home-slider-card" detailed />
+        ))}
       </Slider>
 
       <Container>

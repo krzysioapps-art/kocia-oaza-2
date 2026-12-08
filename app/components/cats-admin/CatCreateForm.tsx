@@ -1,5 +1,7 @@
 "use client";
 
+import { SelectField, TextField as Field } from "@/app/components/ui/FormControls";
+
 import {
   useState,
 } from "react";
@@ -575,98 +577,5 @@ export default function CatCreateForm() {
         </button>
       </div>
     </form>
-  );
-}
-
-function Field({
-  label,
-  value,
-  onChange,
-  onBlur,
-  type = "text",
-  required = false,
-}: {
-  label: string;
-  value: string;
-  onChange: (
-    value: string
-  ) => void;
-  onBlur?: () => void;
-  type?: string;
-  required?: boolean;
-}) {
-  return (
-    <label className="cat-full-form__field">
-      <span>
-        {label}
-        {required &&
-          " *"}
-      </span>
-
-      <input
-        type={type}
-        required={required}
-        value={value}
-        onChange={(event) =>
-          onChange(
-            event.target.value
-          )
-        }
-        onBlur={onBlur}
-      />
-    </label>
-  );
-}
-
-function SelectField({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string;
-  value: string;
-  options: readonly {
-    value: string;
-    label: string;
-  }[];
-  onChange: (
-    value: string
-  ) => void;
-}) {
-  return (
-    <label className="cat-full-form__field">
-      <span>{label}</span>
-
-      <select
-        value={value}
-        onChange={(event) =>
-          onChange(
-            event.target.value
-          )
-        }
-      >
-        <option value="">
-          —
-        </option>
-
-        {options.map(
-          (option) => (
-            <option
-              key={
-                option.value
-              }
-              value={
-                option.value
-              }
-            >
-              {
-                option.label
-              }
-            </option>
-          )
-        )}
-      </select>
-    </label>
   );
 }

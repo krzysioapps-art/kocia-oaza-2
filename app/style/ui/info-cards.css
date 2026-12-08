@@ -1,17 +1,13 @@
-.info-card-grid > .info-card {
+.info-card {
     min-width: 0;
     align-items: flex-start;
     gap: var(--space-2);
     text-align: start;
 }
 
-.info-card__icon {
-    display: grid;
-    place-items: center;
-    width: var(--control-height-compact);
-    height: var(--control-height-compact);
-    border-radius: var(--radius-pill);
-    background: var(--color-bg);
+.info-card.info-card--center {
+    align-items: center;
+    text-align: center;
 }
 
 .info-card__action {
@@ -21,7 +17,7 @@
     margin-top: auto;
     font-size: var(--font-size-caption);
     line-height: var(--line-height-caption);
-    font-weight: 700;
+    font-weight: 600;
 }
 
 .info-card__action svg {

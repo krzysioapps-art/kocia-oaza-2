@@ -2,216 +2,101 @@
 
 import {
   useEffect,
-  useRef,
   useState,
 } from "react";
+import { getImageProps } from "next/image";
 
 import Container from "@/app/components/ui/Container";
 import Heading from "@/app/components/ui/Heading";
 import Button from "@/app/components/ui/Button";
-import Card from "@/app/components/ui/Card";
+import { InfoCard } from "@/app/components/ui/InfoCards";
 import ProcessSteps from "@/app/components/ui/ProcessSteps";
+import { adoptionSteps } from "@/app/data/adoptionSteps";
 import Section from "@/app/components/ui/Section";
 import Reveal from "@/app/components/ui/Reveal";
 import HomeSliderSection from "./HomeSliderSection";
+import CatCard, { CatCardSkeleton } from "@/app/components/koty/CatCard";
+import FundraiserCard, { type FundraiserCardData } from "@/app/components/FundraiserCard";
+import type { Cat } from "@/types/cat";
 
 import { createClient } from "@/lib/supabase/client";
 import { getCatPhoto } from "@/lib/utils/catMedia";
-import type { Cat } from "@/types/cat";
 
-import { formatAge } from "@/lib/utils/formatAge";
-import { getWaitingLabel } from "@/lib/utils/getWaitingLabel";
 
 import {
   ArrowRight,
   Clock3,
-  Mars,
-  Venus,
-  FileText,
-  Handshake,
-  CheckCircle,
   PawPrint,
   HeartHandshake,
   Pill,
   Home,
 } from "lucide-react";
 
-type CatStatus =
-  | "available"
-  | "reserved"
-  | "adopted"
-  | "deceased";
-
-function useCountUp(
-  target: number,
-  duration = 1400,
-  start = false,
-) {
-  const [value, setValue] = useState(0);
-
-  useEffect(() => {
-    if (!start) return;
-
-    let animationFrame: number;
-    const startTime = performance.now();
-
-    const animate = (currentTime: number) => {
-      const progress = Math.min(
-        (currentTime - startTime) / duration,
-        1,
-      );
-
-      const easedProgress =
-        1 - Math.pow(1 - progress, 3);
-
-      setValue(
-        Math.round(target * easedProgress)
-      );
-
-      if (progress < 1) {
-        animationFrame =
-          requestAnimationFrame(animate);
-      }
-    };
-
-    animationFrame =
-      requestAnimationFrame(animate);
-
-    return () => {
-      cancelAnimationFrame(animationFrame);
-    };
-  }, [target, duration, start]);
-
-  return value;
-}
-
 /* =========================================================
    HERO
 ========================================================= */
 
+const heroStats = [
+  { value: "120+", label: "uratowanych kotów" },
+  { value: "300+", label: "kastracji" },
+  { value: "40+", label: "adopcji w ostatnim czasie" },
+];
+
+const { props: heroBackground } = getImageProps({
+  src: "/hero-bg12.webp",
+  alt: "",
+  width: 1536,
+  height: 1024,
+  sizes: "100vw",
+  loading: "eager",
+  fetchPriority: "high",
+});
+
+const { props: mobileHeroBackground } = getImageProps({
+  src: "/hero-bg-mobile.webp",
+  alt: "",
+  width: 1024,
+  height: 1536,
+  sizes: "100vw",
+});
+
 function Hero() {
-
-  const statsRef = useRef<HTMLDivElement>(null);
-  const [statsVisible, setStatsVisible] = useState(false);
-
-  useEffect(() => {
-    const element = statsRef.current;
-
-    if (!element) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setStatsVisible(true);
-          observer.unobserve(entry.target);
-        }
-      },
-      {
-        threshold: 0.3,
-      },
-    );
-
-    observer.observe(element);
-
-    return () => observer.disconnect();
-  }, []);
-
-  const catsCount = useCountUp(
-    120,
-    1400,
-    statsVisible
-  );
-
-  const sterilizationsCount = useCountUp(
-    300,
-    1400,
-    statsVisible
-  );
-
-  const adoptionsCount = useCountUp(
-    40,
-    1400,
-    statsVisible
-  );
-
   return (
-    <section className="hero hero--bg hero--overlay hero--with-stats">
+    <section className="hero" aria-labelledby="home-hero-title">
+      <picture className="hero__background">
+        <source media="(max-width: 760px)" srcSet={mobileHeroBackground.srcSet} sizes={mobileHeroBackground.sizes} />
+        <img {...heroBackground} alt="" />
+      </picture>
       <Container>
-        <div className="hero__inner">
-          <Reveal className="hero__headline">
-            <Heading as="h1" level="xl">
-              <span>Ratujemy koty.</span>{" "}
-              <span>Pomóż im znaleźć dom.</span>
-            </Heading>
-          </Reveal>
-
-          <Reveal delay={120}>
-            <p className="hero__lead type-body">
-              Każdy z nich ma swoją historię. Teraz szuka bezpiecznego domu.
-            </p>
-          </Reveal>
-
-          <Reveal className="hero__action-wrap" delay={180}>
-            <div className="hero__actions">
-              <Button
-                variant="primary"
-                size="large"
-                href="/koty"
-              >
-                Zobacz koty do adopcji
-              </Button>
-
-              <Button
-                variant="primary"
-                mode="outline"
-                size="large"
-                href="/jak-pomagamy"
-              >
-                Jak pomagamy
-              </Button>
-            </div>
-          </Reveal>
+        <div className="hero__content">
+          <h1 className="hero__title type-title" id="home-hero-title">
+            Ratujemy koty.{" "}
+            <span>Pomóż im znaleźć dom.</span>
+          </h1>
+          <p className="hero__lead type-body">
+            Leczymy bezdomne koty i opiekujemy się nimi, zanim znajdą swój dom.
+          </p>
+          <div className="hero__actions">
+            <Button size="large" href="/koty">
+              Zobacz koty do adopcji
+              <ArrowRight size={18} aria-hidden="true" />
+            </Button>
+            <Button mode="outline" size="large" href="/jak-pomagamy">
+              Jak pomagamy
+            </Button>
+          </div>
         </div>
 
-        <Reveal
-          className="hero__stats"
-          delay={240}
-        >
-          <div
-            ref={statsRef}
-            className="grid-3--responsive stats--light"
-          >
-            <div className="stats__item stats__item--primary">
-              <div className="stats__value">
-                {catsCount}+
-              </div>
-
-              <p className="type-caption">
-                uratowanych kotów
-              </p>
-            </div>
-
-            <div className="stats__item stats__item--secondary">
-              <div className="stats__value">
-                {sterilizationsCount}+
-              </div>
-
-              <p className="type-caption">
-                kastracji
-              </p>
-            </div>
-
-            <div className="stats__item stats__item--tertiary">
-              <div className="stats__value">
-                {adoptionsCount}+
-              </div>
-
-              <p className="type-caption">
-                adopcji w ostatnim czasie
-              </p>
-            </div>
-          </div>
-        </Reveal>
+        <div className="hero__stats-wrap">
+          <ul className="hero__stats" role="list" aria-label="Kocia Oaza w liczbach">
+            {heroStats.map(({ value, label }) => (
+              <li className="hero__stat" key={label}>
+                <strong className="hero__stat-value">{value}</strong>
+                <span className="hero__stat-label type-caption">{label}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </Container>
     </section>
   );
@@ -240,7 +125,7 @@ const careActivities = [
     variant: "tertiary",
     icon: Home,
   },
-];
+] as const;
 
 function HowWeHelp() {
   return (
@@ -259,15 +144,9 @@ function HowWeHelp() {
 
       <Section.Content>
         <div className="grid-3 home-card-grid">
-          {careActivities.map(({ title, description, variant, icon: Icon }, index) => (
-            <Reveal key={title} delay={index * 70}>
-              <Card className={`card-base variant--${variant}`}>
-                <div className="home-card__icon variant__icon">
-                  <Icon size={24} aria-hidden="true" />
-                </div>
-                <h3 className="type-card">{title}</h3>
-                <p className="type-body">{description}</p>
-              </Card>
+          {careActivities.map((item, index) => (
+            <Reveal key={item.title} delay={index * 70}>
+              <InfoCard {...item} centered />
             </Reveal>
           ))}
         </div>
@@ -297,6 +176,7 @@ const helpOptions = [
     title: "Adoptuj",
     description: "Daj kotu dom na stałe",
     action: "Zobacz koty",
+    external: false,
   },
   {
     href: "/dom-tymczasowy",
@@ -305,6 +185,7 @@ const helpOptions = [
     title: "Dom tymczasowy",
     description: "Pomóż kotu dojść do siebie, zanim znajdzie dom",
     action: "Dowiedz się więcej",
+    external: false,
   },
   {
     href: "https://www.ratujemyzwierzaki.pl/en/kociaoaza",
@@ -315,7 +196,7 @@ const helpOptions = [
     action: "Wesprzyj nas",
     external: true,
   },
-];
+] as const;
 
 function HelpSection() {
   return (
@@ -336,23 +217,9 @@ function HelpSection() {
 
       <Section.Content>
         <div className="grid-3 home-card-grid">
-          {helpOptions.map(({ href, variant, icon: Icon, title, description, action, external }, index) => (
+          {helpOptions.map(({ href, action, external, ...item }, index) => (
             <Reveal key={href} delay={index * 70}>
-              <Card
-                href={href}
-                target={external ? "_blank" : undefined}
-                rel={external ? "noopener noreferrer" : undefined}
-                className={`card-base help__card control-focus variant--${variant}`}
-              >
-                <div className="home-card__icon">
-                  <Icon size={24} aria-hidden="true" />
-                </div>
-                <h3 className="type-card">{title}</h3>
-                <p className="type-body">{description}</p>
-                <span className="help__link">
-                  {action} <ArrowRight size={16} aria-hidden="true" />
-                </span>
-              </Card>
+              <InfoCard {...item} action={{ href, label: action, newTab: external }} centered />
             </Reveal>
           ))}
         </div>
@@ -364,34 +231,6 @@ function HelpSection() {
 /* =========================================================
    CATS SECTION
 ========================================================= */
-
-function getStatusLabel(
-  status?: CatStatus | null,
-  gender?: Cat["gender"]
-) {
-  switch (status) {
-    case "reserved":
-      return "Zarezerwowany";
-
-    case "adopted":
-      return "Mam już dom";
-
-    case "deceased":
-      if (gender === "female") {
-        return "Odeszła";
-      }
-
-      if (gender === "male") {
-        return "Odszedł";
-      }
-
-      return "Odszedł / odeszła";
-
-    case "available":
-    default:
-      return "Szukam domu";
-  }
-}
 
 function CatsSection() {
   const [latest, setLatest] =
@@ -444,180 +283,17 @@ function CatsSection() {
       action={{ href: "/koty", label: "Zobacz wszystkie koty" }}
     >
       {loading
-        ? Array.from({ length: 4 }).map((_, index) => (
-          <div
-            className="cats-section__card cats-section__card--skeleton"
-            key={`cat-skeleton-${index}`}
-            aria-hidden="true"
-          >
-            <div className="cats-section__skeleton-image" />
-
-            <div className="cats-section__body">
-              <div className="cats-section__skeleton-title" />
-
-              <div className="cats-section__skeleton-meta">
-                <span />
-                <span />
-              </div>
-
-              <div className="cats-section__skeleton-text">
-                <span />
-                <span />
-              </div>
-
-              <div className="cats-section__skeleton-link" />
-            </div>
-          </div>
-        ))
-        : latest.map((cat) => {
-          const status =
-            (cat.status ??
-              "available") as CatStatus;
-
-          const age =
-            formatAge(
-              cat.birth_date
-            );
-
-          const waitingLabel =
-            getWaitingLabel(
-              cat.arrival_date
-            );
-
-          const isDeceased =
-            status === "deceased";
-
-          return (
-            <Card
+        ? Array.from({ length: 4 }, (_, index) => (
+            <CatCardSkeleton key={index} className="home-slider-card home-cat-card" />
+          ))
+        : latest.map((cat) => (
+            <CatCard
               key={cat.id}
-              href={`/koty/${cat.slug}`}
-              className={`card-base cats-section__card control-focus ${isDeceased
-                ? "cats-section__card--deceased"
-                : ""
-                }`}
-            >
-              <div className="cats-section__image-wrap">
-                <img
-                  className="cats-section__image"
-                  src={cat.image}
-                  alt={`Kot ${cat.name}`}
-                />
-
-                {isDeceased && (
-                  <div
-                    className="cats-section__rainbow"
-                    aria-label="Za tęczowym mostem"
-                    title="Za tęczowym mostem"
-                  >
-                    🌈
-                  </div>
-                )}
-
-                <div
-                  className={`cats-section__status cats-section__status--${status}`}
-                >
-                  {isDeceased ? (
-                    <>
-                      <span>
-                        {getStatusLabel(
-                          status,
-                          cat.gender
-                        )}
-                      </span>
-
-                      <small>
-                        za tęczowy most
-                      </small>
-                    </>
-                  ) : (
-                    getStatusLabel(
-                      status,
-                      cat.gender
-                    )
-                  )}
-                </div>
-              </div>
-
-              <div className="cats-section__body">
-                <div className="cats-section__heading">
-                  <h3 className="type-card">
-                    {cat.name}
-                  </h3>
-
-                  <span className="cats-section__arrow" aria-hidden="true">
-                    →
-                  </span>
-                </div>
-
-                <div className="cats-section__meta type-caption">
-                  {cat.gender ===
-                    "female" && (
-                      <span>
-                        <Venus size={15} />
-                        Kotka
-                      </span>
-                    )}
-
-                  {cat.gender ===
-                    "male" && (
-                      <span>
-                        <Mars size={15} />
-                        Kocurek
-                      </span>
-                    )}
-
-                  {age && (
-                    <span>
-                      {age}
-                    </span>
-                  )}
-                </div>
-
-                {status ===
-                  "available" &&
-                  waitingLabel && (
-                    <div className="cats-section__waiting">
-                      <Clock3 size={14} />
-                      {waitingLabel}
-                    </div>
-                  )}
-
-                {cat.tags &&
-                  cat.tags.length >
-                  0 && (
-                    <div className="cats-section__tags">
-                      {cat.tags
-                        .slice(0, 3)
-                        .map(
-                          (
-                            tag: string
-                          ) => (
-                            <span
-                              key={tag}
-                            >
-                              {tag}
-                            </span>
-                          )
-                        )}
-                    </div>
-                  )}
-
-                {cat.description && (
-                  <p className="cats-section__description">
-                    {cat.description}
-                  </p>
-                )}
-
-                <span className="cats-section__link">
-                  Zobacz profil
-                  <span>
-                    →
-                  </span>
-                </span>
-              </div>
-            </Card>
-          );
-        })}
+              as="h3"
+              className="home-slider-card home-cat-card"
+              cat={{ ...cat, name: cat.name ?? "Kot" }}
+            />
+          ))}
     </HomeSliderSection>
   );
 }
@@ -625,30 +301,6 @@ function CatsSection() {
 /* =========================================================
    ADOPTION FLOW
 ========================================================= */
-
-const adoptionSteps = [
-  {
-    title: "Formularz",
-    description: "Wypełniasz zgłoszenie",
-    hint: "Około 3 minut",
-    variant: "tertiary",
-    icon: FileText,
-  },
-  {
-    title: "Poznanie",
-    description: "Spotykasz kota",
-    hint: "Spokojne spotkanie",
-    variant: "secondary",
-    icon: Handshake,
-  },
-  {
-    title: "Adopcja",
-    description: "Podpisujemy umowę",
-    hint: "Odbiór kota",
-    variant: "primary",
-    icon: CheckCircle,
-  },
-] as const;
 
 function AdoptionFlow() {
   return (
@@ -705,6 +357,7 @@ function TipsSection() {
               src="/tips-banner-yell.webp"
               alt=""
               className="tips-banner__image"
+              loading="lazy"
             />
           </picture>
         </div>
@@ -745,30 +398,9 @@ function FinalCTA() {
   );
 }
 
-type Fundraiser = {
-  slug: string;
-  title: string;
-  imageUrl: string | null;
-  daysLeft: number | null;
-  stats: {
-    paymentsCount: number;
-    amount: number;
-    percentage: number;
-    amountLeft: number;
-    target: number;
-  } | null;
-};
-
-const fundraiserCurrency = new Intl.NumberFormat("pl-PL", {
-  style: "currency",
-  currency: "PLN",
-  minimumFractionDigits: 0,
-  maximumFractionDigits: 0,
-});
-
 function FundraisersSection() {
   const [fundraisers, setFundraisers] =
-    useState<Fundraiser[]>([]);
+    useState<FundraiserCardData[]>([]);
 
   useEffect(() => {
     async function loadFundraisers() {
@@ -811,77 +443,9 @@ function FundraisersSection() {
         label: "Zobacz wszystkie zbiórki",
       }}
     >
-      {fundraisers.map((item) => {
-        const stats = item.stats;
-        const progress = stats ? Math.max(0, Math.min(stats.percentage, 100)) : 0;
-
-        return (
-          <article
-            className="fundraisers-section__card"
-            key={item.slug}
-          >
-            <a
-              href={`https://www.ratujemyzwierzaki.pl/en/${item.slug}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="fundraisers-section__link control-focus"
-            >
-              {item.imageUrl && (
-                <img
-                  className="fundraisers-section__image"
-                  src={item.imageUrl}
-                  alt=""
-                />
-              )}
-
-              <div className="fundraisers-section__body">
-                <h3 className="type-card">{item.title}</h3>
-
-                {stats && (
-                  <>
-                    <dl className="fundraisers-section__amounts">
-                      <div>
-                        <dt className="type-caption">Zebrano</dt>
-                        <dd className="type-card">{fundraiserCurrency.format(stats.amount)}</dd>
-                      </div>
-                      <div>
-                        <dt className="type-caption">Cel zbiórki</dt>
-                        <dd>{fundraiserCurrency.format(stats.target)}</dd>
-                      </div>
-                    </dl>
-
-                    <div
-                      className="fundraisers-section__progress"
-                      role="progressbar"
-                      aria-label="Realizacja celu zbiórki"
-                      aria-valuenow={Math.round(progress)}
-                      aria-valuetext={`${Math.round(stats.percentage)}% celu`}
-                    >
-                      <div
-                        className="fundraisers-section__progress-bar"
-                        style={{ width: `${progress}%` }}
-                      />
-                    </div>
-                  </>
-                )}
-
-                {item.daysLeft !== null && (
-                  <div className="fundraisers-section__days type-caption">
-                    {item.daysLeft === 1
-                      ? "Został 1 dzień"
-                      : `Zostało ${item.daysLeft} dni`}
-                  </div>
-                )}
-
-                <span className="fundraisers-section__cta">
-                  Zobacz zbiórkę
-                  <span aria-hidden="true">→</span>
-                </span>
-              </div>
-            </a>
-          </article>
-        );
-      })}
+      {fundraisers.map((item) => (
+        <FundraiserCard key={item.slug} fundraiser={item} className="home-slider-card" />
+      ))}
     </HomeSliderSection>
   );
 }

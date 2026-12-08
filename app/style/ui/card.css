@@ -1,7 +1,7 @@
 .card {
   flex: 0 0 340px;
 
-  border-radius: var(--radius-lg);
+  border-radius: var(--panel-radius);
   overflow: hidden;
 
   background: var(--color-bg);
@@ -24,7 +24,7 @@
   aspect-ratio: 1 / 1;
   object-fit: cover;
 
-  border-radius: var(--radius-md);
+  border-radius: var(--panel-inset-radius);
 }
 
 .card.variant--primary {

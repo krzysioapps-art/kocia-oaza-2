@@ -238,7 +238,7 @@ export default function CatMediaManager({
     return (
         <div className="media-manager">
             <div className="media-manager__upload">
-                <label className="media-upload-button">
+                <label className="button button--primary button--large media-upload-button">
                     {uploading
                         ? "Przesyłanie..."
                         : "+ Dodaj zdjęcia / wideo"}

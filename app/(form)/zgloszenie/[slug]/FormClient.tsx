@@ -535,7 +535,7 @@ export default function FormClient({ cat, initialType }: Props) {
                     {/* NAV */}
                     {step > 0 && (
                         <div className="form-nav">
-                            <Button mode="outline" size="large" onClick={() => goToStep(step - 1)} disabled={submitting}>
+                            <Button mode="text" size="large" onClick={() => goToStep(step - 1)} disabled={submitting}>
                                 Wstecz
                             </Button>
 

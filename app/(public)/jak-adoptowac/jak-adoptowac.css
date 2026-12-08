@@ -13,14 +13,6 @@
     gap: var(--space-2);
 }
 
-.adoption-req__icon {
-    display: grid;
-    place-items: center;
-    width: var(--control-height);
-    height: var(--control-height);
-    border-radius: var(--radius-pill);
-}
-
 .adoption-faq {
     max-width: 46rem;
     margin-inline: auto;

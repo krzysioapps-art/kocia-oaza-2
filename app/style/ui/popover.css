@@ -1,0 +1,67 @@
+:root {
+    --popover-padding: var(--space-1);
+    --popover-radius: var(--panel-radius);
+    --popover-item-radius: max(var(--radius-sm), calc(var(--popover-radius) - var(--popover-padding)));
+    --popover-shadow: 0 var(--space-1) var(--space-4) rgb(0 0 0 / 14%);
+}
+
+.popover-surface {
+    padding: var(--popover-padding);
+    border-radius: var(--popover-radius);
+    background: var(--color-bg);
+    color: var(--color-text);
+    box-shadow: var(--popover-shadow);
+}
+
+.popover-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    width: 100%;
+    min-height: var(--control-height-compact);
+    padding: var(--space-1);
+    border: 0;
+    border-radius: var(--popover-item-radius);
+    background: transparent;
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--font-size-caption);
+    text-align: start;
+    cursor: pointer;
+}
+
+.popover-item:is(:focus-visible, :hover) {
+    background: var(--color-bg-alt);
+}
+
+.popover-item[aria-current] {
+    background: var(--color-accent-1);
+    color: var(--color-text);
+}
+
+@supports (appearance: base-select) {
+    .form-select::picker(select) {
+        padding: var(--popover-padding);
+        border: 0;
+        border-radius: var(--popover-radius);
+        background: var(--color-bg);
+        color: var(--color-text);
+        box-shadow: var(--popover-shadow);
+    }
+
+    .form-select option {
+        border-radius: var(--popover-item-radius);
+    }
+}
+
+@media (forced-colors: active) {
+    .popover-surface {
+        outline: 1px solid CanvasText;
+    }
+
+    @supports (appearance: base-select) {
+        .form-select::picker(select) {
+            outline: 1px solid CanvasText;
+        }
+    }
+}

@@ -207,8 +207,8 @@ export default function Navbar() {
                                     <ChevronDown size={16} aria-hidden="true" />
                                 </button>
 
-                                <div id="navbar-help" className="navbar__dropdown-menu" hidden={!helpOpen}>
-                                    {HELP_ITEMS.map((item) => renderLink(item, "navbar__dropdown-link"))}
+                                <div id="navbar-help" className="navbar__dropdown-menu popover-surface" hidden={!helpOpen}>
+                                    {HELP_ITEMS.map((item) => renderLink(item, "popover-item"))}
                                 </div>
                             </div>
                         </nav>

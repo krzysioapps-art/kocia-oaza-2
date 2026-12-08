@@ -9,7 +9,6 @@
 .contents,
 .policy,
 .contact {
-    border: 1px solid var(--color-border);
     background-color: var(--color-bg);
 }
 
@@ -45,11 +44,6 @@
     gap: var(--space-1);
 }
 
-.topic + .topic {
-    padding-block-start: var(--space-3);
-    border-block-start: 1px solid var(--color-border);
-}
-
 .topic h2 {
     scroll-margin-top: calc(var(--header-height, calc(var(--navbar-height) + 40px)) + var(--space-2));
 }
@@ -61,8 +55,8 @@
 }
 
 .highlight {
-    padding: var(--space-2);
-    border-radius: var(--radius-md);
+    padding: var(--panel-padding);
+    border-radius: var(--panel-inset-radius);
     background-color: var(--color-accent-1);
 }
 

@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
+import ModalDialog from "@/app/components/ui/ModalDialog";
+import Button from "@/app/components/ui/Button";
 
 import "@/app/style/ui/cookie-consent.css";
 
@@ -142,6 +144,7 @@ export default function CookieConsent() {
 
     const [settingsOpen, setSettingsOpen] =
         useState(false);
+    const [settingsTrigger, setSettingsTrigger] = useState<HTMLElement | null>(null);
 
     const [analyticsEnabled, setAnalyticsEnabled] =
         useState(false);
@@ -156,8 +159,10 @@ export default function CookieConsent() {
     }, [consent]);
 
     useEffect(() => {
-        const openSettings = () => {
+        const openSettings = (event: Event) => {
             const currentConsent = getConsent();
+            const trigger = event instanceof CustomEvent ? event.detail : document.activeElement;
+            setSettingsTrigger(trigger instanceof HTMLElement ? trigger : null);
 
             setAnalyticsEnabled(
                 currentConsent === "granted"
@@ -211,9 +216,10 @@ export default function CookieConsent() {
 
     return (
         <>
-            {!consent && !settingsOpen && (
+            {!consent && (
                 <div
                     className="cookie-consent"
+                    hidden={settingsOpen}
                     role="dialog"
                     aria-modal="false"
                     aria-labelledby="cookie-consent-title"
@@ -238,133 +244,128 @@ export default function CookieConsent() {
                         </div>
 
                         <div className="cookie-consent__actions">
-                            <button
-                                type="button"
-                                className="cookie-consent__button cookie-consent__button--secondary"
-                                onClick={() => setSettingsOpen(true)}
+                            <Button
+                                mode="text"
+                                className="cookie-consent__button"
+                                onClick={(event) => {
+                                    setSettingsTrigger(event.currentTarget);
+                                    setSettingsOpen(true);
+                                }}
                             >
                                 Ustawienia
-                            </button>
+                            </Button>
 
-                            <button
-                                type="button"
-                                className="cookie-consent__button cookie-consent__button--secondary"
+                            <Button mode="outline"
+                                className="cookie-consent__button"
                                 onClick={rejectAll}
                             >
                                 Odrzucam
-                            </button>
+                            </Button>
 
-                            <button
-                                type="button"
-                                className="cookie-consent__button cookie-consent__button--primary"
+                            <Button mode="outline"
+                                className="cookie-consent__button"
                                 onClick={acceptAll}
                             >
                                 Akceptuję
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 </div>
             )}
 
             {settingsOpen && (
-                <div
-                    className="cookie-settings"
-                    role="dialog"
-                    aria-modal="true"
+                <ModalDialog
+                    className="cookie-settings cookie-settings__panel"
                     aria-labelledby="cookie-settings-title"
+                    onClose={() => setSettingsOpen(false)}
+                    returnFocusTo={settingsTrigger}
                 >
-                    <div className="cookie-settings__backdrop" />
+                    <div className="cookie-settings__header">
+                        <div>
+                            <h2 id="cookie-settings-title">
+                                Ustawienia cookies
+                            </h2>
 
-                    <div className="cookie-settings__panel">
-                        <div className="cookie-settings__header">
-                            <div>
-                                <h2 id="cookie-settings-title">
-                                    Ustawienia cookies
-                                </h2>
-
-                                <p>
-                                    Wybierz, na jakie dodatkowe
-                                    mechanizmy wyrażasz zgodę.
-                                </p>
-                            </div>
-
-                            <button
-                                type="button"
-                                className="cookie-settings__close"
-                                onClick={() =>
-                                    setSettingsOpen(false)
-                                }
-                                aria-label="Zamknij ustawienia cookies"
-                            >
-                                ×
-                            </button>
+                            <p>
+                                Wybierz, na jakie dodatkowe
+                                mechanizmy wyrażasz zgodę.
+                            </p>
                         </div>
 
-                        <div className="cookie-settings__option">
-                            <div>
-                                <strong>
-                                    Niezbędne
-                                </strong>
-
-                                <p>
-                                    Mechanizmy potrzebne do działania
-                                    strony i zapamiętania Twojego wyboru
-                                    dotyczącego cookies. Są zawsze aktywne.
-                                </p>
-                            </div>
-
-                            <span className="cookie-settings__status">
-                                Zawsze aktywne
-                            </span>
-                        </div>
-
-                        <div className="cookie-settings__option">
-                            <div>
-                                <strong>
-                                    Analityczne
-                                </strong>
-
-                                <p>
-                                    Google Analytics pomaga nam
-                                    analizować korzystanie z serwisu
-                                    i poprawiać jego działanie.
-                                </p>
-                            </div>
-
-                            <label className="cookie-settings__switch">
-                                <input
-                                    type="checkbox"
-                                    checked={analyticsEnabled}
-                                    onChange={(event) =>
-                                        setAnalyticsEnabled(
-                                            event.target.checked
-                                        )
-                                    }
-                                />
-
-                                <span />
-                            </label>
-                        </div>
-
-                        <div className="cookie-settings__actions">
-                            <button
-                                type="button"
-                                className="cookie-consent__button cookie-consent__button--secondary"
-                                onClick={rejectAll}
-                            >
-                                Odrzuć analityczne
-                            </button>
-
-                            <button
-                                type="button"
-                                className="cookie-consent__button cookie-consent__button--primary"
-                                onClick={saveSettings}
-                            >
-                                Zapisz wybór
-                            </button>
-                        </div>
+                        <button
+                            type="button"
+                            className="cookie-settings__close"
+                            onClick={() =>
+                                setSettingsOpen(false)
+                            }
+                            aria-label="Zamknij ustawienia cookies"
+                            data-dialog-focus
+                        >
+                            ×
+                        </button>
                     </div>
-                </div>
+
+                    <div className="cookie-settings__option">
+                        <div>
+                            <strong>
+                                Niezbędne
+                            </strong>
+
+                            <p>
+                                Mechanizmy potrzebne do działania
+                                strony i zapamiętania Twojego wyboru
+                                dotyczącego cookies. Są zawsze aktywne.
+                            </p>
+                        </div>
+
+                        <span className="cookie-settings__status">
+                            Zawsze aktywne
+                        </span>
+                    </div>
+
+                    <div className="cookie-settings__option">
+                        <div>
+                            <strong>
+                                Analityczne
+                            </strong>
+
+                            <p>
+                                Google Analytics pomaga nam
+                                analizować korzystanie z serwisu
+                                i poprawiać jego działanie.
+                            </p>
+                        </div>
+
+                        <label className="cookie-settings__switch">
+                            <input
+                                type="checkbox"
+                                aria-label="Analityczne pliki cookies"
+                                checked={analyticsEnabled}
+                                onChange={(event) =>
+                                    setAnalyticsEnabled(
+                                        event.target.checked
+                                    )
+                                }
+                            />
+
+                            <span />
+                        </label>
+                    </div>
+
+                    <div className="cookie-settings__actions">
+                        <Button mode="outline" className="cookie-consent__button"
+                            onClick={rejectAll}
+                        >
+                            Odrzuć analityczne
+                        </Button>
+
+                        <Button mode="outline" className="cookie-consent__button"
+                            onClick={saveSettings}
+                        >
+                            Zapisz wybór
+                        </Button>
+                    </div>
+                </ModalDialog>
             )}
         </>
     );

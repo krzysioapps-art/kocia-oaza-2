@@ -22,14 +22,6 @@
     align-items: center;
 }
 
-.about-page__icon {
-    display: grid;
-    place-items: center;
-    width: var(--control-height-compact);
-    height: var(--control-height-compact);
-    border-radius: var(--radius-pill);
-}
-
 .about-contact {
     max-width: 56rem;
     margin-inline: auto;
@@ -38,7 +30,7 @@
 
 .about-contact__item {
     min-width: 0;
-    border: 1px solid var(--color-border);
+    background: var(--color-bg-alt);
     overflow-wrap: anywhere;
 }
 

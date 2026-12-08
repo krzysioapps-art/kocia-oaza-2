@@ -43,7 +43,7 @@
 
 .navbar__logo-main {
     font-size: var(--font-size-caption);
-    font-weight: 700;
+    font-weight: 600;
 }
 
 .navbar__logo-sub {
@@ -97,7 +97,7 @@
 .navbar__dropdown-trigger[aria-expanded="true"],
 .navbar__dropdown-trigger[data-current="true"] {
     background: var(--color-accent-1);
-    font-weight: 700;
+    font-weight: 600;
 }
 
 .navbar__dropdown {
@@ -113,11 +113,6 @@
     inset-block-start: calc(100% + var(--space-1));
     inset-inline-end: 0;
     min-width: 13rem;
-    padding: var(--space-1);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    background: var(--color-bg);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
 }
 
 .navbar__toggle,
@@ -185,7 +180,7 @@
 
 .navbar__mobile-group p {
     padding-inline: var(--space-2);
-    font-weight: 700;
+    font-weight: 600;
 }
 
 @media (max-width: 1200px) {

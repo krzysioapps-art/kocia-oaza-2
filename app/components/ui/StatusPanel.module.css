@@ -1,0 +1,34 @@
+.panel {
+    align-items: center;
+    padding: var(--space-4);
+    border-radius: var(--panel-radius);
+    background-color: var(--status-panel-bg, var(--color-bg));
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.copy {
+    display: grid;
+    gap: var(--space-1);
+    max-width: 58ch;
+}
+
+.copy p {
+    color: var(--color-text-muted);
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-1);
+}
+
+.publicPage {
+    --status-panel-bg: var(--color-bg-alt);
+    width: 100%;
+    max-width: 720px;
+    margin-inline: auto;
+    padding-inline: var(--container-padding);
+    padding-block: calc(var(--header-height, calc(var(--navbar-height) + 40px)) + var(--space-4)) var(--space-6);
+}

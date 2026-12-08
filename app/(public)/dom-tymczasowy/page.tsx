@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import AccentIcon from "@/app/components/ui/AccentIcon";
 import PageIntro from "@/app/components/ui/PageIntro";
 import ProcessSteps from "@/app/components/ui/ProcessSteps";
 import Section from "@/app/components/ui/Section";
@@ -63,6 +64,8 @@ const processSteps = [
         description: "Zapewniasz mu spokojną przestrzeń i codzienną opiekę.",
     },
 ] as const;
+
+const accentSequence = ["primary", "secondary", "tertiary"] as const;
 
 const supportItems = [
     {
@@ -190,7 +193,7 @@ export default function TemporaryHomePage() {
                 </div>
 
                 <div className="temporary-support__grid section__content">
-                    {supportItems.map((item) => {
+                    {supportItems.map((item, index) => {
                         const Icon = item.icon;
 
                         return (
@@ -198,9 +201,9 @@ export default function TemporaryHomePage() {
                                 className="temporary-feature"
                                 key={item.title}
                             >
-                                <div className="temporary-feature__icon temporary-feature__icon--primary">
+                                <AccentIcon variant={accentSequence[index % accentSequence.length]} tinted large>
                                     <Icon size={21} strokeWidth={1.8} />
-                                </div>
+                                </AccentIcon>
 
                                 <h3 className="type-card">{item.title}</h3>
                                 <p className="type-body">{item.text}</p>
@@ -231,7 +234,7 @@ export default function TemporaryHomePage() {
                     </div>
 
                     <div className="temporary-list">
-                        {roleItems.map((item) => {
+                        {roleItems.map((item, index) => {
                             const Icon = item.icon;
 
                             return (
@@ -239,9 +242,9 @@ export default function TemporaryHomePage() {
                                     className="temporary-list__item"
                                     key={item.title}
                                 >
-                                    <div className="temporary-list__icon">
+                                    <AccentIcon variant={accentSequence[index % accentSequence.length]} tinted>
                                         <Icon size={19} strokeWidth={1.8} />
-                                    </div>
+                                    </AccentIcon>
 
                                     <div>
                                         <h3 className="type-card">{item.title}</h3>
@@ -269,7 +272,7 @@ export default function TemporaryHomePage() {
                     </div>
 
                     <div className="temporary-checklist">
-                        {requirements.map((item) => {
+                        {requirements.map((item, index) => {
                             const Icon = item.icon;
 
                             return (
@@ -277,12 +280,12 @@ export default function TemporaryHomePage() {
                                     className="temporary-check"
                                     key={item.text}
                                 >
-                                    <div className="temporary-check__icon">
+                                    <AccentIcon variant={accentSequence[index % accentSequence.length]} tinted>
                                         <Icon
                                             size={18}
                                             strokeWidth={1.8}
                                         />
-                                    </div>
+                                    </AccentIcon>
 
                                     <span>{item.text}</span>
                                 </div>
@@ -302,17 +305,17 @@ export default function TemporaryHomePage() {
                     </div>
 
                     <div className="temporary-checklist temporary-checklist--rules">
-                        {rules.map((rule) => (
+                        {rules.map((rule, index) => (
                             <div
                                 className="temporary-check"
                                 key={rule}
                             >
-                                <div className="temporary-check__icon">
+                                <AccentIcon variant={accentSequence[index % accentSequence.length]} tinted>
                                     <Check
                                         size={18}
                                         strokeWidth={2}
                                     />
-                                </div>
+                                </AccentIcon>
 
                                 <span>{rule}</span>
                             </div>
@@ -324,9 +327,9 @@ export default function TemporaryHomePage() {
             {/* REAL TALK */}
             <Section className="guide-section temporary-reality">
                 <div className="temporary-reality__inner">
-                    <div className="temporary-reality__icon">
+                    <AccentIcon variant="secondary" tinted large>
                         <AlertCircle size={24} strokeWidth={1.7} />
-                    </div>
+                    </AccentIcon>
 
                     <h2 className="type-section">
                         Każdy kot potrzebuje czegoś innego.

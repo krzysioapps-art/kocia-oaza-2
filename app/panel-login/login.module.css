@@ -1,0 +1,56 @@
+.layout {
+    display: grid;
+    place-items: center;
+    min-height: 100svh;
+    padding: var(--space-4) var(--container-padding);
+    background-color: var(--color-bg-alt);
+}
+
+.form {
+    width: 100%;
+    max-width: 440px;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border-radius: var(--panel-radius);
+    background-color: var(--color-bg);
+}
+
+.intro,
+.field {
+    display: grid;
+    gap: var(--space-1);
+}
+
+.intro p {
+    color: var(--color-text-muted);
+}
+
+.field label {
+    font-weight: 600;
+}
+
+.field input {
+    width: 100%;
+    min-height: var(--control-height);
+    font-size: max(16px, var(--font-size-body));
+}
+
+.alert {
+    padding: var(--space-2);
+    border-radius: var(--panel-inset-radius);
+    background: #fff1f0;
+    color: #962e2b;
+}
+
+.return {
+    display: inline-flex;
+    width: fit-content;
+    min-height: var(--control-height-compact);
+    align-items: center;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+}
+
+.form > :global(.button) {
+    align-self: stretch;
+}

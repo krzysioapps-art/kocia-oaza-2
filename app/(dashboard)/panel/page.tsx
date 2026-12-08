@@ -1,3 +1,4 @@
+import AccentIcon from "@/app/components/ui/AccentIcon";
 import Link from "next/link";
 import { ArrowRight, Cat, ClipboardList } from "lucide-react";
 
@@ -32,9 +33,9 @@ export default function DashboardHomePage() {
                         href={href}
                         className={`card card-base variant--${variant} dashboard-home-card control-focus`}
                     >
-                        <span className="dashboard-home-card__icon">
+                        <AccentIcon large>
                             <Icon size={22} aria-hidden="true" />
-                        </span>
+                        </AccentIcon>
                         <div className="dashboard-home-card__text">
                             <h2 className="type-card">{title}</h2>
                             <p className="type-body">{description}</p>

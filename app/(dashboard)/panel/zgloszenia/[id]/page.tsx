@@ -78,7 +78,7 @@ export default async function AdoptionFormDetailsPage({
 
     const supabase = await createClient();
 
-    const { data: form } = await supabase
+    const { data: form, error } = await supabase
         .from("adoption_forms")
         .select(`
             *,
@@ -89,11 +89,10 @@ export default async function AdoptionFormDetailsPage({
             )
         `)
         .eq("id", id)
-        .single();
+        .maybeSingle();
 
-    if (!form) {
-        notFound();
-    }
+    if (error && error.code !== "22P02") throw error;
+    if (!form) notFound();
 
     const data = form.data || {};
 

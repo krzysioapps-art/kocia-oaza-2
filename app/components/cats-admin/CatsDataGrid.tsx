@@ -1,5 +1,7 @@
 "use client";
 
+import { CheckboxField, FormSelect } from "@/app/components/ui/FormControls";
+
 import Image from "next/image";
 import Link from "next/link";
 
@@ -16,8 +18,6 @@ import {
   X,
 } from "lucide-react";
 
-import { getCatPhoto } from "@/lib/utils/catMedia";
-
 import type { Cat, EditableCatField } from "@/types/cat";
 
 import {
@@ -31,7 +31,10 @@ import {
   CAT_TAG_OPTIONS,
 } from "@/types/cat";
 
+import Button from "@/app/components/ui/Button";
+import StatusPanel from "@/app/components/ui/StatusPanel";
 import CatsExport from "@/app/components/cats-admin/CatsExport";
+import { getCatPhoto } from "@/lib/utils/catMedia";
 
 import compactStyles from "./CatsCompactTable.module.css";
 
@@ -588,8 +591,8 @@ export default function CatsDataGrid({ initialCats }: Props) {
     <div className="cats-admin">
       <div className={compactColumns ? `cats-toolbar ${compactStyles.toolbar}` : "cats-toolbar"}>
         <div className="cats-filters">
-          <label className="cats-search">
-            <Search size={17} />
+          <label className="cats-search search-field">
+            <Search size={17} aria-hidden="true" />
 
             <input
               value={filters.search}
@@ -600,10 +603,12 @@ export default function CatsDataGrid({ initialCats }: Props) {
                 }))
               }
               placeholder="Szukaj kota..."
+              aria-label="Szukaj kota"
             />
           </label>
 
-          <select
+          <FormSelect
+            aria-label="Status kota"
             value={filters.status}
             onChange={(event) =>
               setFilters((current) => ({
@@ -619,9 +624,10 @@ export default function CatsDataGrid({ initialCats }: Props) {
                 {option.label}
               </option>
             ))}
-          </select>
+          </FormSelect>
 
-          <select
+          <FormSelect
+            aria-label="Płeć kota"
             value={filters.gender}
             onChange={(event) =>
               setFilters((current) => ({
@@ -637,14 +643,15 @@ export default function CatsDataGrid({ initialCats }: Props) {
                 {option.label}
               </option>
             ))}
-          </select>
+          </FormSelect>
         </div>
 
         {view === "all" && (
           <div className="cats-columns-menu">
             <button
               type="button"
-              className="cats-columns-button"
+              className="button button--outline-primary cats-columns-button"
+              aria-expanded={showColumnSettings}
               onClick={() => setShowColumnSettings((value) => !value)}
             >
               <Settings2 size={17} />
@@ -653,15 +660,13 @@ export default function CatsDataGrid({ initialCats }: Props) {
             </button>
 
             {showColumnSettings && (
-              <div className="cats-columns-popover">
+              <div className="cats-columns-popover popover-surface">
                 <div className="cats-columns-popover__header">
                   Widoczne kolumny
                 </div>
 
                 {COLUMNS.map((column) => (
-                  <label key={column.key} className="cats-column-option">
-                    <input
-                      type="checkbox"
+                    <CheckboxField key={column.key}
                       checked={Boolean(visibleColumns[column.key])}
                       disabled={
                         column.key === "media" ||
@@ -674,10 +679,9 @@ export default function CatsDataGrid({ initialCats }: Props) {
                           [column.key]: !current[column.key],
                         }))
                       }
-                    />
-
-                    <span>{column.label}</span>
-                  </label>
+                    >
+                      {column.label}
+                    </CheckboxField>
                 ))}
               </div>
             )}
@@ -703,7 +707,7 @@ export default function CatsDataGrid({ initialCats }: Props) {
 
       <label className={compactStyles.viewSelect}>
         Widok
-        <select
+        <FormSelect
           value={view}
           onChange={(event) => changeView(event.target.value as GridView)}
           className="control-focus"
@@ -711,7 +715,7 @@ export default function CatsDataGrid({ initialCats }: Props) {
           {viewOptions.map((option) => (
             <option key={option} value={option}>{VIEWS[option].label}</option>
           ))}
-        </select>
+        </FormSelect>
       </label>
 
       <div className="cats-grid-status">
@@ -749,7 +753,18 @@ export default function CatsDataGrid({ initialCats }: Props) {
         <span>Kliknij komórkę, aby ją edytować.</span>
       </div>
 
-      {compactColumns ? (
+      {filteredCats.length === 0 ? (
+        <StatusPanel
+          title={cats.length === 0 ? "Brak kotów w panelu" : "Brak wyników"}
+          description={cats.length > 0 ? "Zmień wyszukiwanie albo wyczyść filtry." : undefined}
+        >
+          {cats.length > 0 && (
+            <Button mode="outline" onClick={() => setFilters({ search: "", status: "", gender: "" })}>
+              Wyczyść filtry
+            </Button>
+          )}
+        </StatusPanel>
+      ) : compactColumns ? (
         <div className="cats-grid-wrapper" key="compact">
           <table className={compactStyles.table} role="table" aria-label={tableLabel}>
             <thead role="rowgroup">
@@ -785,13 +800,6 @@ export default function CatsDataGrid({ initialCats }: Props) {
                   ))}
                 </tr>
               ))}
-              {filteredCats.length === 0 && (
-                <tr role="row">
-                  <td role="cell" colSpan={compactColumns.length + 1} className={compactStyles.empty}>
-                    Brak kotów pasujących do filtrów.
-                  </td>
-                </tr>
-              )}
             </tbody>
           </table>
         </div>
@@ -881,13 +889,6 @@ export default function CatsDataGrid({ initialCats }: Props) {
                 </tr>
               ))}
 
-              {filteredCats.length === 0 && (
-                <tr>
-                  <td colSpan={visible.length + 1} className="cats-grid-empty">
-                    Brak kotów pasujących do filtrów.
-                  </td>
-                </tr>
-              )}
             </tbody>
           </table>
         </div>
@@ -1127,7 +1128,7 @@ function CellEditor({ field, value, label, onCancel, onSave }: CellEditorProps) 
     }
 
     return (
-      <select
+      <FormSelect
         autoFocus
         className="cats-cell-editor"
         aria-label={label}
@@ -1142,7 +1143,7 @@ function CellEditor({ field, value, label, onCancel, onSave }: CellEditorProps) 
             {option.label}
           </option>
         ))}
-      </select>
+      </FormSelect>
     );
   }
 
@@ -1196,7 +1197,7 @@ function CellEditor({ field, value, label, onCancel, onSave }: CellEditorProps) 
 
     return (
       <div
-        className="cats-tags-editor"
+        className="cats-tags-editor popover-surface"
         onBlur={(event) => {
           /*
            * Nie zamykamy edytora,
@@ -1238,25 +1239,21 @@ function CellEditor({ field, value, label, onCancel, onSave }: CellEditorProps) 
             const checked = selectedTags.includes(tag);
 
             return (
-              <label
+              <CheckboxField
                 key={tag}
-                className={`cats-tag-option ${checked ? "is-selected" : ""}`}
+                className="cats-tag-option"
+                checked={checked}
+                onChange={() => toggleTag(tag)}
               >
-                <input
-                  type="checkbox"
-                  checked={checked}
-                  onChange={() => toggleTag(tag)}
-                />
-
-                <span>{tag}</span>
-              </label>
+                {tag}
+              </CheckboxField>
             );
           })}
         </div>
 
         <button
           type="button"
-          className="cats-tags-editor__done"
+          className="button button--primary cats-tags-editor__done"
           onMouseDown={(event) => {
             event.preventDefault();
           }}

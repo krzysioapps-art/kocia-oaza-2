@@ -4,7 +4,6 @@
 }
 
 .guide-intro .heading {
-    font-family: var(--font-caveat), "Caveat", cursive;
     overflow-wrap: anywhere;
     text-wrap: balance;
 }

@@ -1,7 +1,3 @@
-/* =========================
-   🔘 SHARE (SCOPED DO CAT)
-   ========================= */
-
 .cat-share .share-root {
   position: relative;
   width: var(--control-height);
@@ -9,91 +5,24 @@
   flex: 0 0 var(--control-height);
 }
 
-/* BUTTON */
-
 .cat-share .share-btn {
   width: 100%;
   height: 100%;
   padding: 0;
-
-  border-radius: 50%;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  background: transparent;
-  border: 1px solid var(--color-accent-strong);
-  color: var(--color-accent-strong);
-
-  cursor: pointer;
-  transition: all 0.2s ease;
-
-  appearance: none;
-  -webkit-appearance: none;
-  font: inherit;
 }
-
-.cat-share .share-btn:hover {
-  background: var(--color-accent-strong);
-  color: #fff;
-}
-
-/* =========================
-   📦 DROPDOWN
-   ========================= */
 
 .cat-share .share-dropdown {
   position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-
-  background: var(--color-bg);
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
-
-  padding: 6px;
-  min-width: 180px;
-  width: 100%;
-max-width: 280px;
-min-width: 180px;
-
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
   z-index: 999;
-  overflow: hidden;
-}
-
-.cat-share .share-dropdown button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-
-  width: 100%;
-  padding: 8px 10px;
-
-  border-radius: 8px;
-  cursor: pointer;
-
-  font-size: 14px;
-  color: var(--color-text);
-
-  background: none;
-  border: none;
-
-  box-sizing: border-box; /* 🔥 KLUCZ */
-}
-
-.cat-share .share-dropdown button:hover {
-  background: var(--color-bg-alt);
+  inset-block-start: calc(100% + var(--space-1));
+  inset-inline-end: 0;
+  display: grid;
+  gap: calc(var(--space-1) / 2);
+  width: min(13rem, calc(100vw - 2 * var(--container-padding)));
 }
 
 .cat-share .share-dropdown svg {
+  flex: none;
   width: 16px;
   height: 16px;
-  opacity: 0.5;
-  flex-shrink: 0;
 }

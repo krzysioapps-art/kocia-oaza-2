@@ -6,23 +6,18 @@ import "@/app/style/ui/modal.css";
 import "@/app/style/ui/button-share.css";
 import "@/app/style/ui/slider.css";
 
-import { Quicksand, Caveat } from "next/font/google";
+import { Quicksand } from "next/font/google";
 import type { Metadata } from "next";
 
 import CookieConsent from "@/app/components/cookies/CookieConsent";
 import "@/app/style/ui/cookie-consent.css";
+import "@/app/style/ui/form-controls.css";
+import "@/app/style/ui/popover.css";
 
 const quicksand = Quicksand({
-  weight: ['400', '600', '700'],
-  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  subsets: ["latin", "latin-ext"],
   variable: '--font-quicksand',
-  display: 'swap',
-});
-
-const caveat = Caveat({
-  weight: ['400', '700'],
-  subsets: ["latin"],
-  variable: '--font-caveat',
   display: 'swap',
 });
 
@@ -92,8 +87,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="pl">
-      <body className={`${quicksand.variable} ${caveat.variable}`}>
+    <html lang="pl" className={quicksand.variable}>
+      <body>
 
         <script
           type="application/ld+json"

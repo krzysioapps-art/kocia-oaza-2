@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useId } from "react";
 import { FaShareAlt, FaFacebookF, FaEnvelope, FaLink } from "react-icons/fa";
 
 type Props = {
@@ -10,6 +10,8 @@ type Props = {
 
 export default function ShareButton({ title, url }: Props) {
   const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuId = useId();
 
   const finalUrl =
     url ?? (typeof window !== "undefined" ? window.location.href : "");
@@ -66,11 +68,18 @@ export default function ShareButton({ title, url }: Props) {
   }, []);
 
   return (
-    <div className="share-root">
+    <div className="share-root" onKeyDown={(event) => {
+      if (event.key !== "Escape" || !open) return;
+      event.stopPropagation();
+      setOpen(false);
+      triggerRef.current?.focus();
+    }}>
       <button
         type="button"
-        className="share-btn control-focus"
+        ref={triggerRef}
+        className="button button--outline-primary share-btn"
         aria-label="Udostępnij profil kota"
+        aria-controls={open ? menuId : undefined}
         aria-expanded={open}
         onClick={(e) => {
           e.stopPropagation();
@@ -82,20 +91,21 @@ export default function ShareButton({ title, url }: Props) {
 
       {open && (
         <div
-          className="share-dropdown"
+          id={menuId}
+          className="share-dropdown popover-surface"
           onClick={(e) => e.stopPropagation()}
         >
-          <button onClick={copyLink}>
-            <FaLink />
+          <button type="button" className="popover-item control-focus" onClick={copyLink}>
+            <FaLink aria-hidden="true" />
             {copied ? "Skopiowano" : "Kopiuj link"}
           </button>
 
-          <button onClick={shareToFacebook}>
-            <FaFacebookF /> Facebook
+          <button type="button" className="popover-item control-focus" onClick={shareToFacebook}>
+            <FaFacebookF aria-hidden="true" /> Facebook
           </button>
 
-          <button onClick={shareToEmail}>
-            <FaEnvelope /> Email
+          <button type="button" className="popover-item control-focus" onClick={shareToEmail}>
+            <FaEnvelope aria-hidden="true" /> Email
           </button>
         </div>
       )}

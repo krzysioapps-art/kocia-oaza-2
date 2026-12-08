@@ -26,20 +26,21 @@ export default async function CatMediaPage({
 
   const {
     data: cat,
+    error,
   } = await supabase
     .from("cats")
     .select(
       "id, name, slug"
     )
     .eq("id", id)
-    .single();
+    .maybeSingle();
 
-  if (!cat) {
-    notFound();
-  }
+  if (error && error.code !== "22P02") throw error;
+  if (!cat) notFound();
 
   const {
     data: media,
+    error: mediaError,
   } = await supabase
     .from("cat_media")
     .select("*")
@@ -47,6 +48,8 @@ export default async function CatMediaPage({
     .order("display_order", {
       ascending: true,
     });
+
+  if (mediaError) throw mediaError;
 
   return (
     <main className="container dashboard-page">

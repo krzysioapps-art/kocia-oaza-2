@@ -8,7 +8,6 @@ type ProcessStep = {
     description: React.ReactNode;
     icon: LucideIcon;
     variant: "primary" | "secondary" | "tertiary";
-    hint?: string;
 };
 
 type ProcessStepsProps = {
@@ -19,19 +18,17 @@ type ProcessStepsProps = {
 export default function ProcessSteps({ steps, animated = false }: ProcessStepsProps) {
     return (
         <ol className="process-steps" role="list">
-            {steps.map(({ title, description, variant, icon: Icon, hint }, index) => {
+            {steps.map(({ title, description, variant, icon: Icon }, index) => {
                 const className = `process-step process-step--${variant}`;
                 const content = (
                     <>
-                        <span className="process-step__number" aria-hidden="true">{index + 1}</span>
+                        <span className="process-step__icon" aria-hidden="true">
+                            <Icon size={20} />
+                        </span>
 
                         <div className="process-step__body">
-                            <div className="process-step__title">
-                                <Icon size={20} aria-hidden="true" />
-                                <h3 className="type-card">{title}</h3>
-                            </div>
+                            <h3 className="type-card">{title}</h3>
                             <p className="type-body">{description}</p>
-                            {hint && <p className="type-caption">{hint}</p>}
                         </div>
                     </>
                 );

@@ -1,3 +1,15 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+
+import Button from "@/app/components/ui/Button";
+
+import styles from "./login.module.css";
+
+export const metadata: Metadata = {
+    title: "Logowanie do panelu",
+    robots: { index: false, follow: false },
+};
+
 export default async function PanelLoginPage({
     searchParams,
 }: {
@@ -6,76 +18,45 @@ export default async function PanelLoginPage({
     const { error } = await searchParams;
 
     return (
-        <main className="form-layout">
-            <form
-                action="/api/panel-login"
-                method="POST"
-                className="form-container"
-                style={{
-                    maxWidth: 420,
-                    background: "#fff",
-                    borderRadius: 24,
-                    border: "1px solid #e5e5e5",
-
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: 16,
-                }}
-            >
-                <div>
-                    <h1 className="heading heading--lg">
-                        Panel
-                    </h1>
-
-                    <p
-                        style={{
-                            marginTop: 8,
-                            opacity: 0.7,
-                        }}
-                    >
-                        Zaloguj się na konto administratora.
-                    </p>
+        <main className={styles.layout}>
+            <form action="/api/panel-login" method="POST" className={`card-base ${styles.form}`}>
+                <div className={styles.intro}>
+                    <h1 className="type-title">Logowanie do panelu</h1>
+                    <p className="type-body">Zaloguj się na konto administratora.</p>
                 </div>
 
                 {error === "login" && (
-                    <p role="alert">Sprawdź dane logowania i uprawnienia konta.</p>
+                    <p className={`type-body ${styles.alert}`} role="alert">
+                        Nie udało się zalogować. Sprawdź dane logowania i uprawnienia konta.
+                    </p>
                 )}
 
-                <label htmlFor="panel-email">E-mail</label>
-                <input
-                    id="panel-email"
-                    type="email"
-                    name="email"
-                    autoComplete="username"
-                    required
-                    style={{
-                        padding: "0 16px",
-                        minHeight: 48,
-                        borderRadius: 9999,
-                        border: "1px solid #e5e5e5",
-                    }}
-                />
+                <div className={styles.field}>
+                    <label htmlFor="panel-email">E-mail</label>
+                    <input
+                        className="control-focus"
+                        id="panel-email"
+                        type="email"
+                        name="email"
+                        autoComplete="username"
+                        required
+                    />
+                </div>
 
-                <label htmlFor="panel-password">Hasło</label>
-                <input
-                    id="panel-password"
-                    autoComplete="current-password"
-                    type="password"
-                    name="password"
-                    placeholder="Hasło"
-                    required
-                    style={{
-                        height: 48,
-                        padding: "0 16px",
+                <div className={styles.field}>
+                    <label htmlFor="panel-password">Hasło</label>
+                    <input
+                        className="control-focus"
+                        id="panel-password"
+                        type="password"
+                        name="password"
+                        autoComplete="current-password"
+                        required
+                    />
+                </div>
 
-                        borderRadius: 9999,
-                        border: "1px solid #e5e5e5",
-                    }}
-                />
-
-                <button className="button button--primary">
-                    Zaloguj
-                </button>
+                <Button type="submit" size="large">Zaloguj</Button>
+                <Link href="/" className={`${styles.return} type-caption control-focus`}>Wróć do serwisu</Link>
             </form>
         </main>
     );

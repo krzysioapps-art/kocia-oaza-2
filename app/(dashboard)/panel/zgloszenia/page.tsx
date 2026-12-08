@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import Button from "@/app/components/ui/Button";
+import StatusPanel from "@/app/components/ui/StatusPanel";
 import { isAdminAuthenticated } from "@/lib/auth/admin";
 import { createClient } from "@/lib/supabase/server";
 import DashboardPageHeader from "../DashboardPageHeader";
@@ -29,7 +31,9 @@ export default async function AdoptionFormsPage() {
             />
 
             {error ? (
-                <p className="dashboard-empty type-body" role="alert">Nie udało się wczytać zgłoszeń.</p>
+                <StatusPanel title="Nie udało się wczytać zgłoszeń" error>
+                    <Button href="/panel/zgloszenia" size="large">Spróbuj ponownie</Button>
+                </StatusPanel>
             ) : forms.length ? (
                 <ul className="application-list">
                     {forms.map((form) => (
@@ -59,7 +63,7 @@ export default async function AdoptionFormsPage() {
                     ))}
                 </ul>
             ) : (
-                <p className="dashboard-empty type-body">Brak zgłoszeń.</p>
+                <StatusPanel title="Brak zgłoszeń" description="Nowe zgłoszenia pojawią się tutaj po wysłaniu formularza." />
             )}
         </main>
     );

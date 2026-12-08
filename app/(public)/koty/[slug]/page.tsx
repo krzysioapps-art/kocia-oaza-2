@@ -11,6 +11,7 @@ import {
     Weight,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
+import CatStatusBadge from "@/app/components/koty/CatStatusBadge";
 import CatMedia from "@/app/components/koty/CatMedia";
 import { getCatPhoto, labelCatMedia, sortCatMedia } from "@/lib/utils/catMedia";
 import type { CatMedia as CatMediaItem } from "@/types/cat";
@@ -32,29 +33,15 @@ type PageProps = {
    🧠 HELPERS
    ========================= */
 
-function getStatusLabel(status?: string) {
-    const labels: Record<string, string> = {
-        available: "Szuka domu",
-        reserved: "Zarezerwowany",
-        adopted: "Adoptowany",
-        deceased: "Za tęczowym mostem",
-    };
-
-    return status ? labels[status] ?? "Brak danych" : "Brak danych";
-}
-
 function getOptionLabel(
     options: readonly { value: string; label: string }[],
     value: string | null | undefined,
 ) {
-    return options.find((option) => option.value === value)?.label ?? "Brak danych";
+    return options.find((option) => option.value === value)?.label ?? null;
 }
 
 function getBooleanLabel(value: boolean | null | undefined) {
-    if (value === null || value === undefined) {
-        return "Brak danych";
-    }
-
+    if (typeof value !== "boolean") return null;
     return value ? "Tak" : "Nie";
 }
 
@@ -92,9 +79,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     };
     const suffix = cat.status ? statusSuffix[cat.status] : undefined;
     const title = available ? `${cat.name} szuka domu` : [cat.name, suffix].filter(Boolean).join(" — ");
-    const description = available
-        ? cat.description?.slice(0, 160) || `Poznaj ${cat.name} i daj mu dom.`
-        : `Poznaj historię kota ${cat.name}.`;
+    const description = cat.description?.trim().slice(0, 160) || (
+        available ? `Poznaj ${cat.name} i daj mu dom.` : `Poznaj kota ${cat.name} z Kociej Oazy.`
+    );
 
     return {
         title,
@@ -153,7 +140,8 @@ export default async function CatPage({ params }: PageProps) {
 
     // 🖼️ MEDIA
     const media: CatMediaItem[] = cat.media ?? [];
-    const allMedia = labelCatMedia(cat.name, sortCatMedia(media.filter(({ url }) => url?.trim())))
+    const gallery = sortCatMedia(media.filter(({ url }) => url?.trim()));
+    const allMedia = labelCatMedia(cat.name, gallery)
         .map(({ id, url, media_type, label }) => ({ id, url: url.trim(), media_type, label }));
     const mainPhotoLabel = allMedia.find(({ url, media_type }) => url === primaryImage && media_type !== "video")?.label
         ?? `${cat.name?.trim() || "Kot"} – zdjęcie 1`;
@@ -165,9 +153,30 @@ export default async function CatPage({ params }: PageProps) {
     const showShare = !isAdopted;
     const actionCount = Number(available) + Number(Boolean(virtualAdoptionUrl)) + Number(showShare);
     const waitingLabel = available ? getWaitingLabel(cat.arrival_date) : null;
+    const story = cat.description?.trim();
+    const age = formatAge(cat.birth_date);
+    const birthYear = cat.birth_date && Number.isFinite(Date.parse(cat.birth_date))
+        ? cat.birth_date.slice(0, 4)
+        : null;
+
+    const facts = [
+        { label: "Lokalizacja", value: getOptionLabel(CAT_LOCATIONS, cat.location), icon: MapPin },
+        { label: "Rok urodzenia", value: birthYear, icon: CalendarDays },
+        { label: "Waga", value: String(cat.weight ?? "").trim(), icon: Weight },
+    ];
+
+    const health = [
+        { label: "Sterylizacja", value: getBooleanLabel(cat.sterilized) },
+        { label: "Szczepienia", value: getBooleanLabel(cat.vaccinated) },
+        { label: "Odrobaczenie", value: getBooleanLabel(cat.dewormed) },
+        { label: "FIV", value: cat.fiv_status === "unknown" ? null : getOptionLabel(CAT_FIV_OPTIONS, cat.fiv_status), fallback: "Brak wyniku" },
+        { label: "FeLV", value: cat.felv_status === "unknown" ? null : getOptionLabel(CAT_FELV_OPTIONS, cat.felv_status), fallback: "Brak wyniku" },
+    ];
+
+    const hasHealthDetails = health.some(({ value }) => value !== null);
 
     return (
-        <main className={`cat-page ${cat.gender === "female" ? "cat--female" : "cat--male"}`}>
+        <main className="cat-page">
             <section className="cat-profile-section">
                 <Container>
                     <div className="cat-profile-banner">
@@ -182,16 +191,14 @@ export default async function CatPage({ params }: PageProps) {
                         <div className="cat-profile-banner__content">
                             <div className="cat-profile-banner__heading">
                                 <div>
-                                    <h1 className="cat-profile-banner__name type-title">{cat.name}</h1>
+                                    <h1 className="cat-profile-banner__name type-title">{cat.name?.trim() || "Kot"}</h1>
                                     <div className="cat-profile-banner__age">
                                         <Clock size={16} aria-hidden="true" />
-                                        <span>{formatAge(cat.birth_date) || "Brak danych"}</span>
+                                        <span>{age || "Wiek nieznany"}</span>
                                     </div>
                                 </div>
 
-                                <span className={`cat-profile-status cat-profile-status--${cat.status ?? "unknown"}`}>
-                                    {getStatusLabel(cat.status)}
-                                </span>
+                                <CatStatusBadge status={cat.status} />
                             </div>
 
                             {actionCount > 0 && (
@@ -228,29 +235,19 @@ export default async function CatPage({ params }: PageProps) {
                             )}
 
                             <div className="cat-profile-banner__facts">
-                                <div className="cat-profile-fact">
-                                    <MapPin size={18} aria-hidden="true" />
-                                    <div>
-                                        <span>Lokalizacja</span>
-                                        <strong>{getOptionLabel(CAT_LOCATIONS, cat.location)}</strong>
+                                {facts.map(({ label, value, icon: Icon }) => (
+                                    <div className="cat-profile-fact" key={label}>
+                                        <Icon size={18} aria-hidden="true" />
+                                        <div>
+                                            <span>{label}</span>
+                                            {value ? (
+                                                <strong>{value}</strong>
+                                            ) : (
+                                                <span className="cat-profile-missing-value">Nie podano</span>
+                                            )}
+                                        </div>
                                     </div>
-                                </div>
-
-                                <div className="cat-profile-fact">
-                                    <CalendarDays size={18} aria-hidden="true" />
-                                    <div>
-                                        <span>Rok urodzenia</span>
-                                        <strong>{cat.birth_date?.slice(0, 4) ?? "Brak danych"}</strong>
-                                    </div>
-                                </div>
-
-                                <div className="cat-profile-fact">
-                                    <Weight size={18} aria-hidden="true" />
-                                    <div>
-                                        <span>Waga</span>
-                                        <strong>{cat.weight ?? "Brak danych"}</strong>
-                                    </div>
-                                </div>
+                                ))}
                             </div>
 
                             {waitingLabel && (
@@ -274,46 +271,41 @@ export default async function CatPage({ params }: PageProps) {
                                     <h2 className="type-section">Stan zdrowia</h2>
                                 </div>
 
-                                <div className="cat-health__grid">
-                                    <div className="cat-health__item">
-                                        <span>Sterylizacja</span>
-                                        <strong>{getBooleanLabel(cat.sterilized)}</strong>
+                                {hasHealthDetails ? (
+                                    <div className="cat-health__grid">
+                                        {health.map(({ label, value, fallback = "Nie podano" }) => (
+                                            <div className="cat-health__item" key={label}>
+                                                <span>{label}</span>
+                                                {value ? (
+                                                    <strong>{value}</strong>
+                                                ) : (
+                                                    <span className="cat-profile-missing-value">{fallback}</span>
+                                                )}
+                                            </div>
+                                        ))}
                                     </div>
-                                    <div className="cat-health__item">
-                                        <span>Szczepienia</span>
-                                        <strong>{getBooleanLabel(cat.vaccinated)}</strong>
-                                    </div>
-                                    <div className="cat-health__item">
-                                        <span>Odrobaczenie</span>
-                                        <strong>{getBooleanLabel(cat.dewormed)}</strong>
-                                    </div>
-                                    <div className="cat-health__item">
-                                        <span>FIV</span>
-                                        <strong>{getOptionLabel(CAT_FIV_OPTIONS, cat.fiv_status)}</strong>
-                                    </div>
-                                    <div className="cat-health__item">
-                                        <span>FeLV</span>
-                                        <strong>{getOptionLabel(CAT_FELV_OPTIONS, cat.felv_status)}</strong>
-                                    </div>
-                                </div>
+                                ) : (
+                                    <p className="cat-profile-empty type-body">Informacje o zdrowiu nie zostały jeszcze uzupełnione.</p>
+                                )}
                             </section>
                         )}
 
                         <section className="cat-story card-base" id="story">
-                            <h2 className="type-section">Historia {cat.name}</h2>
-
-                            {cat.description ? (
-                                <p className="type-body">{cat.description}</p>
+                            <h2 className="type-section">Historia</h2>
+                            {story ? (
+                                <p className="type-body">{story}</p>
                             ) : (
-                                <div className="cat-profile__empty">
-                                    <p>Brak opisu dla tego kota</p>
-                                </div>
+                                <p className="cat-profile-empty type-body">Historia tego kota nie została jeszcze opisana.</p>
                             )}
                         </section>
 
                         <section className="cat-media card-base" id="media">
                             <h2 className="type-section">Zdjęcia i filmy</h2>
-                            <CatMedia media={allMedia} />
+                            {allMedia.length > 0 ? (
+                                <CatMedia media={allMedia} />
+                            ) : (
+                                <p className="cat-profile-empty type-body">Nie dodano jeszcze zdjęć ani filmów do galerii.</p>
+                            )}
                         </section>
                     </div>
                 </Container>

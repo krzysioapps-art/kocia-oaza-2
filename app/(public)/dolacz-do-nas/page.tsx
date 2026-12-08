@@ -1,3 +1,4 @@
+import AccentIcon from "@/app/components/ui/AccentIcon";
 import type { Metadata } from "next";
 import {
     ArrowRight,
@@ -142,9 +143,9 @@ export default function JoinUsPage() {
                             <ul className="join-duty__list">
                                 {duties.map(({ icon: Icon, label }) => (
                                     <li key={label} className="type-body">
-                                        <span className="join-duty__icon">
+                                        <AccentIcon variant="primary">
                                             <Icon size={18} aria-hidden="true" />
-                                        </span>
+                                        </AccentIcon>
                                         <span>{label}</span>
                                     </li>
                                 ))}

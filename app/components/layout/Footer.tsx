@@ -86,7 +86,9 @@ export default function Footer() {
                             <button
                                 type="button"
                                 className="footer__cookie-settings control-focus"
-                                onClick={() => window.dispatchEvent(new Event("kocia-oaza-open-cookie-settings"))}
+                                onClick={(event) => window.dispatchEvent(new CustomEvent("kocia-oaza-open-cookie-settings", {
+                                    detail: event.currentTarget,
+                                }))}
                             >
                                 Ustawienia cookies
                             </button>

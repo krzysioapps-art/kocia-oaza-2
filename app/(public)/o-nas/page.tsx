@@ -1,3 +1,4 @@
+import AccentIcon from "@/app/components/ui/AccentIcon";
 import type { Metadata } from "next";
 
 import {
@@ -50,7 +51,7 @@ const mission = [
     { icon: Leaf, text: "Opieka nad kotami wolno żyjącymi", variant: "primary" },
     { icon: Users, text: "Niewielkie stowarzyszenie z rosnącym zasięgiem", variant: "secondary" },
     { icon: Heart, text: "Budowanie relacji między ludźmi a zwierzętami", variant: "tertiary" },
-];
+] as const;
 
 const values = [
     {
@@ -113,9 +114,9 @@ export default function AboutPage() {
                     <ul className="about-mission" role="list">
                         {mission.map(({ icon: Icon, text, variant }) => (
                             <li className="about-mission__item" key={text}>
-                                <span className={`about-page__icon variant--${variant}`}>
+                                <AccentIcon variant={variant} tinted>
                                     <Icon size={20} aria-hidden="true" />
-                                </span>
+                                </AccentIcon>
                                 <span className="type-body">{text}</span>
                             </li>
                         ))}
@@ -163,9 +164,9 @@ export default function AboutPage() {
                                 href={href}
                                 className={`card-base about-contact__item${href ? " control-focus" : ""}`}
                             >
-                                <span className="about-page__icon variant--primary">
+                                <AccentIcon variant="primary">
                                     <Icon size={20} aria-hidden="true" />
-                                </span>
+                                </AccentIcon>
                                 <span className="type-body">{text}</span>
                             </Card>
                         ))}

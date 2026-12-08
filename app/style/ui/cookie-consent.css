@@ -5,7 +5,7 @@
     bottom: 0;
     z-index: 9999;
 
-    padding: 16px;
+    padding: var(--container-padding);
 }
 
 .cookie-consent__content {
@@ -15,32 +15,28 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 24px;
-
-    padding: 20px 24px;
-
-    background: #fff;
-    border: 1px solid rgba(0, 0, 0, 0.08);
-    border-radius: 16px;
-
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.14);
+    gap: var(--space-3);
+    padding: var(--space-3);
+    border-radius: var(--panel-radius);
+    background: var(--color-bg);
+    box-shadow: var(--popover-shadow);
 }
 
 .cookie-consent h2,
 .cookie-settings h2 {
-    margin: 0 0 8px;
-    font-size: 20px;
+    margin-block-end: var(--space-1);
+    font-size: var(--font-size-section);
 }
 
 .cookie-consent p,
 .cookie-settings p {
     margin: 0;
-    line-height: 1.55;
-    font-size: 14px;
+    line-height: var(--line-height-body);
+    font-size: var(--font-size-caption);
 }
 
 .cookie-consent p + p {
-    margin-top: 6px;
+    margin-top: var(--space-1);
 }
 
 .cookie-consent__actions {
@@ -48,76 +44,36 @@
 
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-1);
 }
 
 .cookie-consent__button {
-    min-height: 44px;
-    padding: 10px 18px;
-
-    border: 1px solid transparent;
-    border-radius: 10px;
-
-    font: inherit;
-    font-weight: 600;
-
-    cursor: pointer;
+    --button-color: #222;
 }
 
-.cookie-consent__button--primary {
-    background: #222;
-    color: #fff;
-}
-
-.cookie-consent__button--secondary {
-    background: #fff;
-    color: #222;
-    border-color: #d7d7d7;
-}
-
-.cookie-consent__button:hover {
-    opacity: 0.9;
-}
-
-.cookie-settings {
-    position: fixed;
-    inset: 0;
-    z-index: 10000;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    padding: 20px;
-}
-
-.cookie-settings__backdrop {
-    position: absolute;
-    inset: 0;
-
-    background: rgba(0, 0, 0, 0.45);
+.cookie-settings::backdrop {
+    background: rgb(0 0 0 / 45%);
 }
 
 .cookie-settings__panel {
-    position: relative;
-    z-index: 1;
-
-    width: min(620px, 100%);
-    max-height: calc(100vh - 40px);
+    position: fixed;
+    inset: 0;
+    width: min(620px, calc(100% - 2 * var(--container-padding)));
+    max-height: calc(100dvh - 2 * var(--container-padding));
+    margin: auto;
     overflow-y: auto;
-
-    padding: 28px;
-
-    background: #fff;
-    border-radius: 18px;
-
-    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+    overscroll-behavior: contain;
+    padding: var(--space-4);
+    border: 0;
+    border-radius: var(--panel-radius);
+    background: var(--color-bg);
+    color: var(--color-text);
 }
 
 .cookie-settings__header {
     display: flex;
     justify-content: space-between;
-    gap: 20px;
+    gap: var(--space-2);
 }
 
 .cookie-settings__close {
@@ -129,7 +85,7 @@
     border: 0;
     border-radius: 50%;
 
-    background: #f3f3f3;
+    background: var(--color-bg-alt);
 
     font-size: 24px;
     line-height: 1;
@@ -141,24 +97,23 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 20px;
+    gap: var(--space-2);
 
-    margin-top: 20px;
-    padding: 18px;
-
-    border: 1px solid #e2e2e2;
-    border-radius: 14px;
+    margin-top: var(--space-2);
+    padding: var(--panel-padding);
+    border-radius: var(--panel-inset-radius);
+    background: var(--color-bg-alt);
 }
 
 .cookie-settings__option strong {
     display: block;
-    margin-bottom: 5px;
+    margin-bottom: var(--space-1);
 }
 
 .cookie-settings__status {
     flex-shrink: 0;
 
-    font-size: 13px;
+    font-size: var(--font-size-caption);
     font-weight: 600;
 }
 
@@ -207,6 +162,11 @@
     background: #222;
 }
 
+.cookie-settings__switch input:focus-visible + span {
+    outline: 2px solid var(--color-action-primary);
+    outline-offset: 2px;
+}
+
 .cookie-settings__switch input:checked + span::after {
     transform: translateX(22px);
 }
@@ -214,21 +174,16 @@
 .cookie-settings__actions {
     display: flex;
     justify-content: flex-end;
-    gap: 8px;
+    gap: var(--space-1);
 
-    margin-top: 24px;
+    margin-top: var(--space-3);
 }
 
 @media (max-width: 760px) {
-    .cookie-consent {
-        padding: 10px;
-    }
-
     .cookie-consent__content {
         flex-direction: column;
         align-items: stretch;
 
-        padding: 18px;
     }
 
     .cookie-consent__actions {
@@ -240,11 +195,8 @@
         width: 100%;
     }
 
-    .cookie-settings__panel {
-        padding: 22px;
-    }
-
     .cookie-settings__option {
+        flex-wrap: wrap;
         align-items: flex-start;
     }
 

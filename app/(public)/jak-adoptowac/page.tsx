@@ -1,11 +1,13 @@
+import AccentIcon from "@/app/components/ui/AccentIcon";
 import type { Metadata } from "next";
 
 import Button from "@/app/components/ui/Button";
 import PageIntro from "@/app/components/ui/PageIntro";
 import ProcessSteps from "@/app/components/ui/ProcessSteps";
+import { adoptionSteps } from "@/app/data/adoptionSteps";
 import Section from "@/app/components/ui/Section";
 
-import { ArrowRight, FileText, Home, LayoutGrid, Phone, ShieldCheck, User } from "lucide-react";
+import { ArrowRight, Home, LayoutGrid, ShieldCheck } from "lucide-react";
 
 import "./jak-adoptowac.css";
 
@@ -29,38 +31,11 @@ export const metadata: Metadata = {
 
 const adoptionAction = { href: "/koty", label: "Zobacz koty do adopcji" };
 
-const steps = [
-    {
-        title: "Zgłoszenie",
-        description: "Wyślij formularz, klikając „Adoptuj” przy wybranym kocie, lub zadzwoń.",
-        icon: Phone,
-        variant: "primary",
-    },
-    {
-        title: "Poznanie kota",
-        description: "Spotykasz kota w kociarni lub domu tymczasowym.",
-        icon: User,
-        variant: "secondary",
-    },
-    {
-        title: "Decyzja i umowa",
-        description: "Podpisujemy umowę i przygotowujemy Cię na przyjęcie kota.",
-        icon: FileText,
-        variant: "tertiary",
-    },
-    {
-        title: "Po adopcji",
-        description: "Rejestracja chipa i spokojna adaptacja kota.",
-        icon: Home,
-        variant: "primary",
-    },
-] as const;
-
 const requirements = [
     { icon: Home, label: "Dom niewychodzący", variant: "primary" },
     { icon: ShieldCheck, label: "Zabezpieczone okna", variant: "secondary" },
     { icon: LayoutGrid, label: "Osiatkowany balkon", variant: "tertiary" },
-];
+] as const;
 
 const questions = [
     {
@@ -93,7 +68,7 @@ export default function AdoptionPage() {
                 </Section.Header>
 
                 <Section.Content>
-                    <ProcessSteps steps={steps} />
+                    <ProcessSteps steps={adoptionSteps} />
                 </Section.Content>
             </Section>
 
@@ -107,9 +82,9 @@ export default function AdoptionPage() {
                     <ul className="adoption-req" role="list">
                         {requirements.map(({ icon: Icon, label, variant }) => (
                             <li className="adoption-req__item" key={label}>
-                                <span className={`adoption-req__icon variant--${variant}`}>
+                                <AccentIcon variant={variant} tinted large>
                                     <Icon size={24} aria-hidden="true" />
-                                </span>
+                                </AccentIcon>
                                 <span className="type-card">{label}</span>
                             </li>
                         ))}

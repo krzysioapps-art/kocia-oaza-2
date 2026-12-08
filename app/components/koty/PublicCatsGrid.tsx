@@ -7,19 +7,16 @@ import {
     useState,
 } from "react";
 
-import Link from "next/link";
-
 import {
-    Clock3,
-    Mars,
     Search,
     SlidersHorizontal,
-    Venus,
     X,
 } from "lucide-react";
 
-import { formatAge } from "@/lib/utils/formatAge";
-import { getWaitingLabel } from "@/lib/utils/getWaitingLabel";
+import Button from "@/app/components/ui/Button";
+import { CheckboxField } from "@/app/components/ui/FormControls";
+import CatCard from "./CatCard";
+import StatusPanel from "@/app/components/ui/StatusPanel";
 
 type CatStatus =
     | "available"
@@ -199,6 +196,54 @@ function normalizeTag(
         );
 }
 
+function FilterGroup<T extends string>({ title, options, isChecked, onToggle }: {
+    title: string;
+    options: readonly { value: T; label: string }[];
+    isChecked: (value: T) => boolean;
+    onToggle: (value: T) => void;
+}) {
+    return (
+        <fieldset className="public-cats__filter-group">
+            <legend>{title}</legend>
+            <div className="public-cats__filters">
+                {options.map(({ value, label }) => (
+                    <CheckboxField key={value} checked={isChecked(value)} onChange={() => onToggle(value)}>
+                        {label}
+                    </CheckboxField>
+                ))}
+            </div>
+        </fieldset>
+    );
+}
+
+function FilterGroups({ statuses, genders, ages, tags, availableTags, onStatus, onGender, onAge, onTag }: {
+    statuses: readonly CatStatus[];
+    genders: readonly ("male" | "female")[];
+    ages: readonly AgeFilter[];
+    tags: readonly string[];
+    availableTags: readonly string[];
+    onStatus: (value: CatStatus) => void;
+    onGender: (value: "male" | "female") => void;
+    onAge: (value: AgeFilter) => void;
+    onTag: (value: string) => void;
+}) {
+    return (
+        <div className="public-cats__filter-groups">
+            <FilterGroup title="Status" options={STATUS_FILTERS} isChecked={(value) => statuses.includes(value)} onToggle={onStatus} />
+            <FilterGroup title="Płeć" options={GENDER_FILTERS} isChecked={(value) => genders.includes(value)} onToggle={onGender} />
+            <FilterGroup title="Wiek" options={AGE_FILTERS} isChecked={(value) => ages.includes(value)} onToggle={onAge} />
+            {availableTags.length > 0 && (
+                <FilterGroup
+                    title="Cechy"
+                    options={availableTags.map((tag) => ({ value: tag, label: tag }))}
+                    isChecked={(value) => tags.some((tag) => normalizeTag(tag) === normalizeTag(value))}
+                    onToggle={onTag}
+                />
+            )}
+        </div>
+    );
+}
+
 export default function PublicCatsGrid({
     cats,
 }: Props) {
@@ -248,7 +293,7 @@ export default function PublicCatsGrid({
         if (!isFilterModalOpen || !dialog) return;
 
         const trigger = filterTriggerRef.current;
-        const mobile = window.matchMedia("(max-width: 700px)");
+        const mobile = window.matchMedia("(max-width: 900px)");
         if (!dialog.open) dialog.showModal();
 
         const closeOnDesktop = (event: MediaQueryListEvent) => {
@@ -769,7 +814,7 @@ export default function PublicCatsGrid({
     return (
         <div className="public-cats">
             <div className="public-cats__toolbar">
-                <div className="public-cats__search">
+                <div className="public-cats__search search-field">
                     <Search
                         size={18}
                         aria-hidden="true"
@@ -810,201 +855,21 @@ export default function PublicCatsGrid({
                         <h2>Filtry</h2>
 
                         {hasFilters && (
-                            <button
-                                type="button"
-                                className="public-cats__clear"
-                                onClick={clearFilters}
-                            >
-                                Wyczyść
-                            </button>
+                            <Button mode="text" onClick={clearFilters}>Wyczyść</Button>
                         )}
                     </div>
 
-                    <div className="public-cats__filter-group public-cats__filter-group--status">
-                        <span className="public-cats__filter-group-label">
-                            Status
-                        </span>
-
-                        <div className="public-cats__filters">
-                            {STATUS_FILTERS.map(
-                                (filter) => {
-                                    const active =
-                                        selectedStatuses.includes(
-                                            filter.value
-                                        );
-
-                                    return (
-                                        <button
-                                            key={
-                                                filter.value
-                                            }
-                                            type="button"
-                                            className={`public-cats__filter control-focus ${active
-                                                    ? "is-active"
-                                                    : ""
-                                                } public-cats__filter--${filter.value}`}
-                                            onClick={() =>
-                                                toggleStatus(
-                                                    filter.value
-                                                )
-                                            }
-                                            aria-pressed={
-                                                active
-                                            }
-                                        >
-                                            <span className="public-cats__filter-dot" />
-
-                                            {
-                                                filter.label
-                                            }
-                                        </button>
-                                    );
-                                }
-                            )}
-                        </div>
-                    </div>
-
-                    <div className="public-cats__filter-group public-cats__filter-group--gender">
-                        <span className="public-cats__filter-group-label">
-                            Płeć
-                        </span>
-
-                        <div className="public-cats__filters">
-                            {GENDER_FILTERS.map(
-                                (filter) => {
-                                    const active =
-                                        selectedGenders.includes(
-                                            filter.value
-                                        );
-
-                                    return (
-                                        <button
-                                            key={
-                                                filter.value
-                                            }
-                                            type="button"
-                                            className={`public-cats__filter control-focus ${active
-                                                    ? "is-active"
-                                                    : ""
-                                                }`}
-                                            onClick={() =>
-                                                toggleGender(
-                                                    filter.value
-                                                )
-                                            }
-                                            aria-pressed={
-                                                active
-                                            }
-                                        >
-                                            {filter.value ===
-                                                "female" ? (
-                                                <Venus
-                                                    size={14}
-                                                />
-                                            ) : (
-                                                <Mars
-                                                    size={14}
-                                                />
-                                            )}
-
-                                            {
-                                                filter.label
-                                            }
-                                        </button>
-                                    );
-                                }
-                            )}
-                        </div>
-                    </div>
-
-                    <div className="public-cats__filter-group public-cats__filter-group--age">
-                        <span className="public-cats__filter-group-label">
-                            Wiek
-                        </span>
-
-                        <div className="public-cats__filters">
-                            {AGE_FILTERS.map(
-                                (filter) => {
-                                    const active =
-                                        selectedAges.includes(
-                                            filter.value
-                                        );
-
-                                    return (
-                                        <button
-                                            key={
-                                                filter.value
-                                            }
-                                            type="button"
-                                            className={`public-cats__filter control-focus ${active
-                                                    ? "is-active"
-                                                    : ""
-                                                }`}
-                                            onClick={() =>
-                                                toggleAge(
-                                                    filter.value
-                                                )
-                                            }
-                                            aria-pressed={
-                                                active
-                                            }
-                                        >
-                                            {
-                                                filter.label
-                                            }
-                                        </button>
-                                    );
-                                }
-                            )}
-                        </div>
-                    </div>
-
-                    {availableTags.length >
-                        0 && (
-                            <div className="public-cats__filter-group public-cats__filter-group--traits">
-                                <span className="public-cats__filter-group-label">
-                                    Cechy
-                                </span>
-
-                                <div className="public-cats__filters">
-                                    {availableTags.map(
-                                        (tag) => {
-                                            const active =
-                                                selectedTags.some(
-                                                    (item) =>
-                                                        normalizeTag(
-                                                            item
-                                                        ) ===
-                                                        normalizeTag(
-                                                            tag
-                                                        )
-                                                );
-
-                                            return (
-                                                <button
-                                                    key={tag}
-                                                    type="button"
-                                                    className={`public-cats__filter control-focus ${active
-                                                            ? "is-active"
-                                                            : ""
-                                                        }`}
-                                                    onClick={() =>
-                                                        toggleTag(
-                                                            tag
-                                                        )
-                                                    }
-                                                    aria-pressed={
-                                                        active
-                                                    }
-                                                >
-                                                    {tag}
-                                                </button>
-                                            );
-                                        }
-                                    )}
-                                </div>
-                            </div>
-                        )}
+                    <FilterGroups
+                        statuses={selectedStatuses}
+                        genders={selectedGenders}
+                        ages={selectedAges}
+                        tags={selectedTags}
+                        availableTags={availableTags}
+                        onStatus={toggleStatus}
+                        onGender={toggleGender}
+                        onAge={toggleAge}
+                        onTag={toggleTag}
+                    />
                 </div>
 
                 {/* =================================================
@@ -1014,7 +879,7 @@ export default function PublicCatsGrid({
                 <button
                     type="button"
                     ref={filterTriggerRef}
-                    className="public-cats__mobile-filter-button control-focus"
+                    className="button button--outline-primary button--large public-cats__mobile-filter-button"
                     aria-expanded={isFilterModalOpen}
                     onClick={
                         openFilterModal
@@ -1037,15 +902,9 @@ export default function PublicCatsGrid({
                 </button>
 
                 {hasFilters && (
-                    <button
-                        type="button"
-                        className="public-cats__clear public-cats__clear--mobile"
-                        onClick={
-                            clearFilters
-                        }
-                    >
+                    <Button mode="text" className="public-cats__clear--mobile" onClick={clearFilters}>
                         Wyczyść filtry
-                    </button>
+                    </Button>
                 )}
             </div>
 
@@ -1097,256 +956,30 @@ export default function PublicCatsGrid({
                             </button>
                         </div>
 
-                        {/* STATUS */}
-                        <div className="public-cats__modal-section">
-                            <h3>
-                                Status
-                            </h3>
-
-                            <div className="public-cats__modal-options">
-                                {STATUS_FILTERS.map(
-                                    (filter) => {
-                                        const active =
-                                            draftStatuses.includes(
-                                                filter.value
-                                            );
-
-                                        return (
-                                            <button
-                                                key={
-                                                    filter.value
-                                                }
-                                                type="button"
-                                                className={`public-cats__modal-option control-focus ${active
-                                                        ? "is-active"
-                                                        : ""
-                                                    } public-cats__modal-option--${filter.value}`}
-                                                onClick={() =>
-                                                    toggleDraftStatus(
-                                                        filter.value
-                                                    )
-                                                }
-                                                aria-pressed={
-                                                    active
-                                                }
-                                            >
-                                                <span className="public-cats__modal-option-dot" />
-
-                                                <span>
-                                                    {
-                                                        filter.label
-                                                    }
-                                                </span>
-
-                                                <span className="public-cats__modal-option-check">
-                                                    {active
-                                                        ? "✓"
-                                                        : ""}
-                                                </span>
-                                            </button>
-                                        );
-                                    }
-                                )}
-                            </div>
-                        </div>
-
-                        {/* PŁEĆ */}
-                        <div className="public-cats__modal-section">
-                            <h3>
-                                Płeć
-                            </h3>
-
-                            <div className="public-cats__modal-options public-cats__modal-options--grid">
-                                {GENDER_FILTERS.map(
-                                    (filter) => {
-                                        const active =
-                                            draftGenders.includes(
-                                                filter.value
-                                            );
-
-                                        return (
-                                            <button
-                                                key={
-                                                    filter.value
-                                                }
-                                                type="button"
-                                                className={`public-cats__modal-option control-focus ${active
-                                                        ? "is-active"
-                                                        : ""
-                                                    }`}
-                                                onClick={() =>
-                                                    toggleDraftGender(
-                                                        filter.value
-                                                    )
-                                                }
-                                                aria-pressed={
-                                                    active
-                                                }
-                                            >
-                                                {filter.value ===
-                                                    "female" ? (
-                                                    <Venus
-                                                        size={16}
-                                                    />
-                                                ) : (
-                                                    <Mars
-                                                        size={16}
-                                                    />
-                                                )}
-
-                                                <span>
-                                                    {
-                                                        filter.label
-                                                    }
-                                                </span>
-
-                                                <span className="public-cats__modal-option-check">
-                                                    {active
-                                                        ? "✓"
-                                                        : ""}
-                                                </span>
-                                            </button>
-                                        );
-                                    }
-                                )}
-                            </div>
-                        </div>
-
-                        {/* WIEK */}
-                        <div className="public-cats__modal-section">
-                            <h3>
-                                Wiek
-                            </h3>
-
-                            <div className="public-cats__modal-options">
-                                {AGE_FILTERS.map(
-                                    (filter) => {
-                                        const active =
-                                            draftAges.includes(
-                                                filter.value
-                                            );
-
-                                        return (
-                                            <button
-                                                key={
-                                                    filter.value
-                                                }
-                                                type="button"
-                                                className={`public-cats__modal-option control-focus ${active
-                                                        ? "is-active"
-                                                        : ""
-                                                    }`}
-                                                onClick={() =>
-                                                    toggleDraftAge(
-                                                        filter.value
-                                                    )
-                                                }
-                                                aria-pressed={
-                                                    active
-                                                }
-                                            >
-                                                <span>
-                                                    {
-                                                        filter.label
-                                                    }
-                                                </span>
-
-                                                <span className="public-cats__modal-option-check">
-                                                    {active
-                                                        ? "✓"
-                                                        : ""}
-                                                </span>
-                                            </button>
-                                        );
-                                    }
-                                )}
-                            </div>
-                        </div>
-
-                        {/* CECHY */}
-                        {availableTags.length >
-                            0 && (
-                                <div className="public-cats__modal-section">
-                                    <h3>
-                                        Cechy
-                                    </h3>
-
-                                    <div className="public-cats__modal-options public-cats__modal-options--tags">
-                                        {availableTags.map(
-                                            (tag) => {
-                                                const active =
-                                                    draftTags.some(
-                                                        (item) =>
-                                                            normalizeTag(
-                                                                item
-                                                            ) ===
-                                                            normalizeTag(
-                                                                tag
-                                                            )
-                                                    );
-
-                                                return (
-                                                    <button
-                                                        key={tag}
-                                                        type="button"
-                                                        className={`public-cats__modal-tag ${active
-                                                                ? "is-active"
-                                                                : ""
-                                                            }`}
-                                                        onClick={() =>
-                                                            toggleDraftTag(
-                                                                tag
-                                                            )
-                                                        }
-                                                        aria-pressed={
-                                                            active
-                                                        }
-                                                    >
-                                                        {tag}
-
-                                                        {active && (
-                                                            <span>
-                                                                ✓
-                                                            </span>
-                                                        )}
-                                                    </button>
-                                                );
-                                            }
-                                        )}
-                                    </div>
-                                </div>
-                            )}
+                        <FilterGroups
+                            statuses={draftStatuses}
+                            genders={draftGenders}
+                            ages={draftAges}
+                            tags={draftTags}
+                            availableTags={availableTags}
+                            onStatus={toggleDraftStatus}
+                            onGender={toggleDraftGender}
+                            onAge={toggleDraftAge}
+                            onTag={toggleDraftTag}
+                        />
 
                         <div className="public-cats__modal-footer">
-                            <button
-                                type="button"
-                                className="public-cats__modal-clear control-focus"
-                                onClick={() => {
-                                    setDraftStatuses(
-                                        DEFAULT_STATUSES
-                                    );
-
-                                    setDraftGenders(
-                                        []
-                                    );
-
-                                    setDraftAges([]);
-
-                                    setDraftTags([]);
-                                }}
-                            >
+                            <Button mode="text" onClick={() => {
+                                setDraftStatuses(DEFAULT_STATUSES);
+                                setDraftGenders([]);
+                                setDraftAges([]);
+                                setDraftTags([]);
+                            }}>
                                 Przywróć domyślne
-                            </button>
-
-                            <button
-                                type="button"
-                                className="public-cats__modal-apply control-focus"
-                                onClick={
-                                    applyMobileFilters
-                                }
-                            >
-                                Zapisz filtry
-                            </button>
+                            </Button>
+                            <Button size="large" onClick={applyMobileFilters}>
+                                Zastosuj filtry
+                            </Button>
                         </div>
                 </dialog>
             )}
@@ -1355,7 +988,7 @@ export default function PublicCatsGrid({
           SUMMARY
           ================================================= */}
 
-            <div className="public-cats__summary">
+            <div className="public-cats__summary" aria-live="polite">
                 <strong>
                     {filteredCats.length}
                 </strong>
@@ -1373,212 +1006,20 @@ export default function PublicCatsGrid({
                 </span>
             </div>
 
-            {/* =================================================
-          EMPTY
-          ================================================= */}
-
-            {filteredCats.length ===
-                0 ? (
-                <div className="public-cats__empty">
-                    <div className="public-cats__empty-icon">
-                        🐱
-                    </div>
-
-                    <h2>
-                        Nie znaleźliśmy takiego kota
-                    </h2>
-
-                    <p>
-                        Spróbuj zmienić wyszukiwanie
-                        albo wybrać inne filtry.
-                    </p>
-
-                    <button
-                        type="button"
-                        className="public-cats__empty-button"
-                        onClick={
-                            clearFilters
-                        }
-                    >
-                        Przywróć filtry
-                    </button>
-                </div>
+            {filteredCats.length === 0 ? (
+                <StatusPanel
+                    title={cats.length === 0 ? "Brak kotów do wyświetlenia" : "Brak wyników"}
+                    description={cats.length > 0 ? "Zmień wyszukiwanie lub przywróć filtry." : undefined}
+                >
+                    {cats.length > 0 && (
+                        <Button size="large" mode="outline" onClick={clearFilters}>
+                            Przywróć filtry
+                        </Button>
+                    )}
+                </StatusPanel>
             ) : (
                 <div className="public-cats__grid">
-                    {filteredCats.map(
-                        (cat) => {
-                            const age =
-                                formatAge(
-                                    cat.birth_date
-                                );
-
-                            const waitingLabel =
-                                getWaitingLabel(
-                                    cat.arrival_date
-                                );
-
-                            const isDeceased =
-                                cat.status ===
-                                "deceased";
-
-                            const isAdopted =
-                                cat.status ===
-                                "adopted";
-
-                            return (
-                                <Link
-                                    key={cat.id}
-                                    href={`/koty/${cat.slug}`}
-                                    className={`public-cat-card ${isDeceased
-                                            ? "public-cat-card--deceased"
-                                            : ""
-                                        }`}
-                                >
-                                    <div className="public-cat-card__image-wrap">
-                                        <img
-                                            src={cat.image}
-                                            alt={`Kot ${cat.name}`}
-                                            className="public-cat-card__image"
-                                        />
-
-                                        {isDeceased && (
-                                            <div
-                                                className="public-cat-card__rainbow"
-                                                aria-label="Za tęczowym mostem"
-                                                title="Za tęczowym mostem"
-                                            >
-                                                <span>
-                                                    🌈
-                                                </span>
-                                            </div>
-                                        )}
-
-                                        <div
-                                            className={`public-cat-card__status public-cat-card__status--${cat.status ??
-                                                "available"
-                                                }`}
-                                        >
-                                            {isDeceased ? (
-                                                <>
-                                                    <span>
-                                                        {cat.gender === "female"
-                                                            ? "Odeszła"
-                                                            : cat.gender === "male"
-                                                                ? "Odszedł"
-                                                                : "Odszedł / odeszła"}
-                                                    </span>
-
-                                                    <small>
-                                                        za tęczowy most
-                                                    </small>
-                                                </>
-                                            ) : cat.status ===
-                                                "available" ? (
-                                                "Szukam domu"
-                                            ) : cat.status ===
-                                                "reserved" ? (
-                                                "Zarezerwowany"
-                                            ) : isAdopted ? (
-                                                "Mam już dom"
-                                            ) : (
-                                                "Szukam domu"
-                                            )}
-                                        </div>
-                                    </div>
-
-                                    <div className="public-cat-card__body">
-                                        <div className="public-cat-card__heading">
-                                            <h2 className="type-card">
-                                                {cat.name}
-                                            </h2>
-
-                                            <span className="public-cat-card__arrow" aria-hidden="true">
-                                                →
-                                            </span>
-                                        </div>
-
-                                        <div className="public-cat-card__meta type-caption">
-                                            {cat.gender ===
-                                                "male" && (
-                                                    <span>
-                                                        <Mars
-                                                            size={15}
-                                                        />
-                                                        Kocurek
-                                                    </span>
-                                                )}
-
-                                            {cat.gender ===
-                                                "female" && (
-                                                    <span>
-                                                        <Venus
-                                                            size={15}
-                                                        />
-                                                        Kotka
-                                                    </span>
-                                                )}
-
-                                            {age && (
-                                                <span>
-                                                    {age}
-                                                </span>
-                                            )}
-                                        </div>
-
-                                        {cat.status ===
-                                            "available" &&
-                                            waitingLabel && (
-                                                <div className="public-cat-card__waiting">
-                                                    <Clock3
-                                                        size={14}
-                                                    />
-                                                    {waitingLabel}
-                                                </div>
-                                            )}
-
-                                        {cat.tags &&
-                                            cat.tags.length >
-                                            0 && (
-                                                <div className="public-cat-card__tags">
-                                                    {cat.tags
-                                                        .slice(
-                                                            0,
-                                                            3
-                                                        )
-                                                        .map(
-                                                            (
-                                                                tag
-                                                            ) => (
-                                                                <span
-                                                                    key={
-                                                                        tag
-                                                                    }
-                                                                >
-                                                                    {tag}
-                                                                </span>
-                                                            )
-                                                        )}
-                                                </div>
-                                            )}
-
-                                        {cat.description && (
-                                            <p>
-                                                {cat.description}
-                                            </p>
-                                        )}
-
-                                        <span className="public-cat-card__link">
-                                            Zobacz profil
-
-                                            <span>
-                                                →
-                                            </span>
-                                        </span>
-                                    </div>
-                                </Link>
-                            );
-                        }
-                    )}
+                    {filteredCats.map((cat) => <CatCard key={cat.id} cat={cat} />)}
                 </div>
             )}
             </div>

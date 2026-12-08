@@ -34,14 +34,10 @@ export default async function EditCatPage({
       media:cat_media(*)
     `)
     .eq("id", id)
-    .single();
+    .maybeSingle();
 
-  if (
-    error ||
-    !cat
-  ) {
-    notFound();
-  }
+  if (error && error.code !== "22P02") throw error;
+  if (!cat) notFound();
 
   return (
     <main className="container dashboard-page">

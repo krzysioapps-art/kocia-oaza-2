@@ -15,13 +15,11 @@
     width: 100%;
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
+    gap: var(--space-3);
 
     background: var(--color-bg);
     padding: var(--space-4);
-    border-radius: var(--radius-lg);
-
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.06);
+    border-radius: var(--panel-radius);
 }
 
 .form-section {
@@ -71,12 +69,13 @@
 :where(.adoption-page) .card-base--center {
     align-items: center;
     text-align: center;
-    background: var(--color-bg);
+    background: var(--color-bg-alt);
     color: inherit;
     font: inherit;
     cursor: pointer;
-    transition: background-color 0.2s ease, border-color 0.2s ease;
-    border: 1px solid var(--color-border);
+    transition: background-color 0.2s ease;
+    border: 0;
+    border-radius: var(--panel-inset-radius);
 }
 
 @media (hover: hover) {
@@ -86,8 +85,8 @@
 }
 
 :where(.adoption-page) .card-base--center[aria-pressed="true"] {
-    border-color: var(--color-accent-1-strong);
     background: var(--color-accent-1);
+    color: var(--color-text);
 }
 
 /* =========================
@@ -97,27 +96,6 @@
 :where(.adoption-page) label {
     font-size: var(--font-size-caption);
     color: var(--color-text-muted);
-}
-
-:where(.adoption-page) input,
-:where(.adoption-page) textarea {
-    width: 100%;
-    padding: 12px 14px;
-
-    border-radius: var(--radius-md);
-    border: 1px solid var(--color-border);
-
-    font-size: 16px;
-    font-family: inherit;
-
-    transition: border-color 0.2s ease, background-color 0.2s ease;
-}
-
-:where(.adoption-page) input:focus,
-:where(.adoption-page) textarea:focus {
-    outline: 2px solid var(--color-accent-1-strong);
-    outline-offset: 1px;
-    border-color: var(--color-accent-1-strong);
 }
 
 :where(.adoption-page) textarea {
@@ -131,6 +109,7 @@
 
 .floating-field :is(input, textarea) {
     display: block;
+    width: 100%;
     padding: 12px 14px;
     line-height: var(--line-height-heading);
 }

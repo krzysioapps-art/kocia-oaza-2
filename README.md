@@ -84,10 +84,18 @@ The [How we help page](app/(public)/jak-pomagamy/page.tsx) and
   supplies the standard `Container`. Use `Container width="narrow"` for
   focused layouts such as forms.
 - Use `type-title`, `type-section`, `type-card`, `type-body`, and
-  `type-caption` for text roles. Caveat is used for introductory headings,
-  and Quicksand is used for functional headings and body text.
+  `type-caption` for text roles. Quicksand is used for headings and body text.
 - Reuse `ProcessSteps` for ordered steps, `InfoCards` for information or
   action cards, and `Button size="large"` for primary actions.
+- Use spacing and background color to group content. Use a smaller radius for
+  elements inset in a card. Reserve borders for controls that need a visible
+  boundary, and keep keyboard focus outlines on interactive elements.
+- Use a filled button for the main action, an outlined button that fills on
+  highlight for an alternative, and a text button for navigation or a low-priority action.
+- Reuse the controls in `app/components/ui/FormControls.tsx` and their styles in
+  `app/style/ui/form-controls.css` for text fields, selects and checkbox groups.
+- Use `popover-surface` for anchored menus and `popover-item` for actions inside
+  them. Keep menu positioning in the component or view stylesheet.
 - Use the color, spacing, radius, and control-size variables in
   [root.css](app/root.css). Import shared styles with their components from
   `app/style/ui`. Use page CSS for layouts specific to that route, such as a
@@ -114,7 +122,7 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to load Quicksand.
 
 ## Learn More
 

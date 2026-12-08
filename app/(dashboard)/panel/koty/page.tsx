@@ -2,6 +2,8 @@ import Link from "next/link";
 
 import { createClient } from "@/lib/supabase/server";
 
+import Button from "@/app/components/ui/Button";
+import StatusPanel from "@/app/components/ui/StatusPanel";
 import CatsDataGrid from "@/app/components/cats-admin/CatsDataGrid";
 
 import DashboardPageHeader from "../DashboardPageHeader";
@@ -27,18 +29,10 @@ export default async function CatsAdminPage() {
 
     if (error) {
         return (
-            <main className="cats-admin-page">
-                <div className="cats-admin-shell">
-                    <div className="cats-admin-error">
-                        <h1>
-                            Nie udało się załadować kotów
-                        </h1>
-
-                        <p>
-                            {error.message}
-                        </p>
-                    </div>
-                </div>
+            <main className="container dashboard-page">
+                <StatusPanel as="h1" title="Nie udało się wczytać listy kotów" error>
+                    <Button href="/panel/koty" size="large">Spróbuj ponownie</Button>
+                </StatusPanel>
             </main>
         );
     }

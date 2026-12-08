@@ -22,15 +22,19 @@
 
     /* INTERACTION / TEXT */
 
-    --color-accent-1-strong: #3aa39a;
-    --color-accent-2-strong: #dfc350;
-    --color-accent-3-strong: #c77c84;
+    --color-accent-1-strong: #22aa9f;
+    --color-accent-2-strong: #edca35;
+    --color-accent-3-strong: #df748b;
 
     /* UI */
     --color-border: #e5e5e5;
+    --color-field-border: var(--color-border);
+    --color-action-primary: var(--color-accent-1-strong);
+    --color-action-secondary: var(--color-accent-2-strong);
+    --color-action-tertiary: var(--color-accent-3-strong);
     --color-control-error: #c0392b;
-    --control-height: 48px;
-    --control-height-compact: 40px;
+    --control-height: 44px;
+    --control-height-compact: 38px;
 
     --font-size-title: clamp(26px, 2.4vw, 34px);
     --font-size-section: clamp(20px, 1.8vw, 24px);
@@ -47,23 +51,26 @@
 
     --container-width: 1200px;
     --container-narrow-content-width: 560px;
-    --container-padding: 24px;
+    --container-padding: var(--space-3);
 
     --radius-sm: 8px;
     --radius-md: 12px;
     --radius-lg: 16px;
     --radius-xl: 20px;
+    --panel-radius: var(--radius-xl);
+    --panel-padding: var(--space-2);
+    --panel-inset-radius: max(var(--radius-sm), calc(var(--panel-radius) - var(--panel-padding)));
 
     /* ---------- SPACING SYSTEM ---------- */
 
     --space-1: 8px;
-    --space-2: 16px;
-    --space-3: 24px;
-    --space-4: 32px;
-    --space-5: 48px;
-    --space-6: 64px;
-    --space-7: 80px;
-    --space-8: 96px;
+    --space-2: 14px;
+    --space-3: 21px;
+    --space-4: 28px;
+    --space-5: 42px;
+    --space-6: 56px;
+    --space-7: 72px;
+    --space-8: 88px;
 }
 
 
@@ -83,6 +90,24 @@ body {
     color: var(--color-text);
     font-family: var(--font-quicksand), system-ui, sans-serif;
     line-height: 1.6;
+}
+
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+strong,
+b {
+    font-weight: 600;
 }
 
 input,
@@ -284,8 +309,7 @@ a {
 .type-title,
 .type-section,
 .type-card {
-    font-family: var(--font-quicksand), system-ui, sans-serif;
-    font-weight: 700;
+    font-weight: 600;
     line-height: var(--line-height-heading);
     overflow-wrap: anywhere;
 }
@@ -314,17 +338,10 @@ a {
 }
 
 .heading {
-    font-weight: 400;
-    line-height: 1.2;
-    font-family: 'Caveat', serif;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    font-variant-caps: small-caps;
+    font-weight: 600;
+    line-height: var(--line-height-heading);
+    text-wrap: balance;
     color: #1a1a1a;
-}
-
-.heading::first-letter {
-    font-size: 1.2em;
 }
 
 .heading--xl {
@@ -342,8 +359,15 @@ a {
 /* ---------- BUTTON ---------- */
 
 .button {
+    --button-color: var(--color-action-primary);
+    --button-highlight-color: var(--color-accent-1);
+    --button-bg: var(--button-color);
+    --button-ink: var(--color-bg);
+    --button-highlight-bg: var(--button-highlight-color);
+    --button-highlight-ink: var(--color-text);
+
     min-height: var(--control-height-compact);
-    padding: 0 20px;
+    padding: 0 1.125rem;
     border-radius: var(--radius-pill);
 
     display: inline-flex;
@@ -354,9 +378,11 @@ a {
     font-weight: 500;
 
     border: none;
+    background-color: var(--button-bg);
+    color: var(--button-ink);
     cursor: pointer;
 
-    transition: filter 0.2s ease;
+    transition: background-color 0.2s ease, color 0.2s ease;
 
     gap: 8px;
     font-family: inherit;
@@ -367,6 +393,7 @@ a {
 }
 
 .button:focus-visible,
+.choice-button:focus-visible,
 .control-focus:focus-visible {
     outline: 2px solid var(--color-text);
     outline-offset: 3px;
@@ -378,13 +405,13 @@ a {
     justify-content: center;
     min-height: var(--control-height-compact);
     padding-inline: var(--space-2);
-    border: 1px solid var(--color-border);
+    border: 0;
     border-radius: var(--radius-pill);
-    background: var(--color-bg);
+    background: var(--color-bg-alt);
     color: var(--color-text);
     font: inherit;
     cursor: pointer;
-    transition: background-color 0.2s ease, border-color 0.2s ease;
+    transition: background-color 0.2s ease;
 }
 
 @media (hover: hover) {
@@ -394,98 +421,61 @@ a {
 }
 
 .choice-button[aria-pressed="true"] {
-    border-color: var(--color-accent-1-strong);
     background: var(--color-accent-1);
-}
-
-.button:hover {
-    filter: brightness(1.08);
+    color: var(--color-text);
 }
 
 @media (hover: hover) {
-    .button:hover {
-        filter: brightness(1.08);
+    .button:not(:disabled, [aria-disabled="true"]):hover {
+        background-color: var(--button-highlight-bg);
+        color: var(--button-highlight-ink);
     }
 }
 
-.button:active {
-    filter: brightness(0.95);
+.button:not(:disabled, [aria-disabled="true"]):is(:focus-visible, :active) {
+    background-color: var(--button-highlight-bg);
+    color: var(--button-highlight-ink);
 }
 
-/* Variants */
-
-.button--primary {
-    background: var(--color-accent-1-strong);
-    color: #ffffff;
+.button:is(:disabled, [aria-disabled="true"]) {
+    cursor: default;
+    opacity: 0.5;
 }
 
-.button--secondary {
-    background: var(--color-accent-2-strong);
-    color: #ffffff;
+.button--secondary,
+.button--outline-secondary,
+.button--text-secondary {
+    --button-color: var(--color-action-secondary);
+    --button-highlight-color: var(--color-accent-2);
 }
 
-.button--tertiary {
-    background: var(--color-accent-3-strong);
-    color: #ffffff;
+.button--tertiary,
+.button--outline-tertiary,
+.button--text-tertiary {
+    --button-color: var(--color-action-tertiary);
+    --button-highlight-color: var(--color-accent-3);
 }
 
-/* OUTLINE BUTTONS */
-
-.button--outline-primary {
-    background: transparent;
-    color: var(--color-accent-1-strong);
-    border: 1px solid var(--color-accent-1-strong);
-}
-
-.button--outline-secondary {
-    background: transparent;
-    color: var(--color-accent-2-strong);
-    border: 1px solid var(--color-accent-2-strong);
-}
-
+.button--outline-primary,
+.button--outline-secondary,
 .button--outline-tertiary {
-    background: transparent;
-    color: var(--color-accent-3-strong);
-    border: 1px solid var(--color-accent-3-strong);
+    --button-bg: transparent;
+    --button-ink: var(--button-color);
+    --button-highlight-bg: var(--button-color);
+    --button-highlight-ink: var(--color-bg);
+
+    border: 1px solid var(--button-color);
 }
 
-/* HOVER → FULL INVERT */
+.button--text-primary,
+.button--text-secondary,
+.button--text-tertiary {
+    --button-bg: transparent;
+    --button-ink: var(--button-color);
+    --button-highlight-bg: transparent;
+    --button-highlight-ink: var(--color-text);
 
-@media (hover: hover) {
-    .button--outline-primary:hover {
-        background: var(--color-accent-1-strong);
-        color: #ffffff;
-    }
-
-    .button--outline-secondary:hover {
-        background: var(--color-accent-2-strong);
-        color: #ffffff;
-    }
-
-    .button--outline-tertiary:hover {
-        background: var(--color-accent-3-strong);
-        color: #ffffff;
-    }
-}
-
-/* ACTIVE */
-
-.button--outline-primary:active {
-    background: var(--color-accent-1-strong);
-    color: #ffffff;
-    filter: brightness(0.95);
-}
-
-.button--outline-secondary:active {
-    background: var(--color-accent-2-strong);
-    color: #ffffff;
-    filter: brightness(0.95);
-}
-
-.button--outline-tertiary:active {
-    background: var(--color-accent-3-strong);
-    color: #ffffff;
-    filter: brightness(0.95);
+    padding-inline: var(--space-1);
 }
 
 .card__body {
@@ -500,7 +490,7 @@ a {
     flex-direction: column;
     gap: var(--space-2);
     padding: var(--space-3);
-    border-radius: var(--radius-md);
+    border-radius: var(--panel-radius);
 }
 
 .card-base--center {
@@ -512,33 +502,44 @@ a {
    VARIANT SYSTEM (GLOBAL)
    ========================= */
 
-.variant--primary {
-    background: var(--color-accent-1);
+:where(.variant--primary, [data-accent="primary"]) {
+    --variant-tint: var(--color-accent-1);
+    --variant-accent: var(--color-action-primary);
+}
+
+:where(.variant--secondary, [data-accent="secondary"]) {
+    --variant-tint: var(--color-accent-2);
+    --variant-accent: var(--color-action-secondary);
+}
+
+:where(.variant--tertiary, [data-accent="tertiary"]) {
+    --variant-tint: var(--color-accent-3);
+    --variant-accent: var(--color-action-tertiary);
+}
+
+:is(.variant--primary, .variant--secondary, .variant--tertiary) {
+    background: var(--variant-tint);
     color: var(--color-text);
 }
 
-.variant--secondary {
-    background: var(--color-accent-2);
-    color: var(--color-text);
+.accent-icon {
+    --accent-icon-size: var(--control-height-compact);
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: var(--accent-icon-size);
+    height: var(--accent-icon-size);
+    border-radius: var(--radius-pill);
+    background: var(--color-bg);
+    color: var(--variant-accent, var(--color-action-primary));
 }
 
-.variant--tertiary {
-    background: var(--color-accent-3);
-    color: var(--color-text);
+.accent-icon[data-tinted] {
+    background: var(--variant-tint, var(--color-accent-1));
 }
 
-/* ICON / ACCENT COLORS */
-
-.variant--primary .variant__icon {
-    color: var(--color-accent-1-strong);
-}
-
-.variant--secondary .variant__icon {
-    color: var(--color-accent-2-strong);
-}
-
-.variant--tertiary .variant__icon {
-    color: var(--color-accent-3-strong);
+.accent-icon[data-large] {
+    --accent-icon-size: var(--control-height);
 }
 
 /* =========================
@@ -572,14 +573,15 @@ a {
 @media (max-width: 768px) {
     :root {
         --space-1: 6px;
-        --space-2: 12px;
-        --space-3: 16px;
-        --space-4: 24px;
-        --space-5: 32px;
-        --space-6: 48px;
-        --space-7: 64px;
-        --space-8: 72px;
-        --container-padding: clamp(16px, 4vw, 24px);
+        --space-2: 11px;
+        --space-3: 14px;
+        --space-4: 21px;
+        --space-5: 28px;
+        --space-6: 42px;
+        --space-7: 56px;
+        --space-8: 64px;
+        --control-height-compact: 40px;
+        --container-padding: clamp(15px, 4vw, 21px);
         --radius-sm: 6px;
         --radius-md: 10px;
         --radius-lg: 14px;

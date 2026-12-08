@@ -1,5 +1,5 @@
 type Variant = "primary" | "secondary" | "tertiary";
-type Mode = "solid" | "outline";
+type Mode = "solid" | "outline" | "text";
 
 type ButtonProps = {
   children: React.ReactNode;
@@ -10,7 +10,7 @@ type ButtonProps = {
   type?: "button" | "submit" | "reset";
 
   disabled?: boolean;
-  onClick?: () => void;
+  onClick?: React.MouseEventHandler<HTMLButtonElement>;
   href?: string;
   target?: string;
   rel?: string;
@@ -36,9 +36,7 @@ export default function Button({
 }: ButtonProps) {
   const classes = [
     "button",
-    mode === "outline"
-      ? `button--outline-${variant}`
-      : `button--${variant}`,
+    mode === "solid" ? `button--${variant}` : `button--${mode}-${variant}`,
     size === "large" && "button--large",
     disabled && "button--disabled",
     className,
