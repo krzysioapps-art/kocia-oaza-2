@@ -25,29 +25,12 @@ type Cat = {
     id?: string;
     name?: string;
     slug?: string;
-    image_url?: string | null;
-    media?: {
-        url: string;
-        is_primary?: boolean | null;
-    }[] | null;
+    photo?: string;
 };
 
 type Props = {
     cat: Cat;
     initialType?: AdoptionFormType;
-};
-
-/* =========================
-   🖼 HELPERS
-========================= */
-
-const getPrimaryImage = (cat: Cat) => {
-    return (
-        cat.media?.find((m) => m.is_primary)?.url ||
-        cat.media?.[0]?.url ||
-        cat.image_url ||
-        "/avatar.jpg"
-    );
 };
 
 const initialForm = {
@@ -259,7 +242,7 @@ export default function FormClient({ cat, initialType }: Props) {
                     {cat?.id ? (
                         <div className="form-cat">
                             <img
-                                src={getPrimaryImage(cat)}
+                                src={cat.photo || "/avatar.jpg"}
                                 alt={cat.name}
                                 className="form-cat__image"
                             />

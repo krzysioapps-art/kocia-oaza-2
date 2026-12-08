@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { createClient } from "@/lib/supabase/server";
+import { getCatPhoto } from "@/lib/utils/catMedia";
 
 import Container from "@/app/components/ui/Container";
 import Heading from "@/app/components/ui/Heading";
@@ -13,7 +14,6 @@ type Cat = {
   id: string;
   name: string;
   description: string | null;
-  image_url: string | null;
   slug: string;
 
   status?:
@@ -42,14 +42,7 @@ type Cat = {
   }[];
 };
 
-function mapCat(cat: Cat) {
-  const primary =
-    cat.media?.find(
-      (media) =>
-        media.is_primary
-    )?.url ||
-    cat.media?.[0]?.url;
-
+function mapCat(cat: Cat, image: string) {
   return {
     id: cat.id,
     name: cat.name,
@@ -66,10 +59,7 @@ function mapCat(cat: Cat) {
       cat.tags ?? [],
     arrival_date:
       cat.arrival_date,
-    image:
-      primary ??
-      cat.image_url ??
-      "/placeholder-cat.jpg",
+    image,
   };
 }
 
@@ -154,12 +144,10 @@ export default async function CatsPage() {
 
   const cats =
     ((data ?? []) as Cat[])
-      .filter(
-        (cat) =>
-          cat.media &&
-          cat.media.length > 0
-      )
-      .map(mapCat);
+      .flatMap((cat) => {
+        const image = getCatPhoto(cat);
+        return image ? [mapCat(cat, image)] : [];
+      });
 
   return (
     <main className="cats-page">

@@ -16,6 +16,8 @@ import {
   X,
 } from "lucide-react";
 
+import { getCatPhoto } from "@/lib/utils/catMedia";
+
 import type { Cat, EditableCatField } from "@/types/cat";
 
 import {
@@ -279,12 +281,7 @@ function getInitialVisibleColumns() {
 }
 
 function getPrimaryImage(cat: Cat) {
-  return (
-    cat.media?.find((media) => media.is_primary)?.url ??
-    cat.media?.[0]?.url ??
-    cat.image_url ??
-    "/avatar.jpg"
-  );
+  return getCatPhoto(cat) ?? "/avatar.jpg";
 }
 
 function getOptionLabel(

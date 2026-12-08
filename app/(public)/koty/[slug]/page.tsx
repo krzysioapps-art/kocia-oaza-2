@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import CatMedia from "@/app/components/koty/CatMedia";
-import { labelCatMedia, sortCatMedia } from "@/lib/utils/catMedia";
+import { getCatPhoto, labelCatMedia, sortCatMedia } from "@/lib/utils/catMedia";
 import type { CatMedia as CatMediaItem } from "@/types/cat";
 import {
     CAT_FELV_OPTIONS,
@@ -58,20 +58,6 @@ function getBooleanLabel(value: boolean | null | undefined) {
     return value ? "Tak" : "Nie";
 }
 
-type CatImageSource = {
-    image_url?: string | null;
-    media?: { url: string | null; is_primary?: boolean | null }[] | null;
-};
-
-function getPrimaryImage(cat: CatImageSource, fallback = "/avatar.jpg") {
-    return (
-        cat.media?.find((medium) => medium.is_primary)?.url ||
-        cat.media?.[0]?.url ||
-        cat.image_url ||
-        fallback
-    );
-}
-
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
     const { slug } = await params;
 
@@ -84,14 +70,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
             status,
             description,
             slug,
-            image_url,
-            media:cat_media(url, is_primary)
+            media:cat_media(url, media_type, is_primary)
         `)
         .eq("slug", slug)
         .is("deleted_at", null)
         .maybeSingle();
 
-    if (!cat) {
+    const image = cat && getCatPhoto(cat);
+    if (!cat || !image) {
         return {
             title: "Nie znaleziono kota",
             robots: { index: false, follow: false },
@@ -109,7 +95,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     const description = available
         ? cat.description?.slice(0, 160) || `Poznaj ${cat.name} i daj mu dom.`
         : `Poznaj historię kota ${cat.name}.`;
-    const image = getPrimaryImage(cat, "https://new.kocia-oaza.pl/og-default.jpg");
 
     return {
         title,
@@ -163,14 +148,15 @@ export default async function CatPage({ params }: PageProps) {
 
     if (error) throw error;
     if (!cat) notFound();
+    const primaryImage = getCatPhoto(cat);
+    if (!primaryImage) notFound();
 
     // 🖼️ MEDIA
     const media: CatMediaItem[] = cat.media ?? [];
-    const allMedia = labelCatMedia(cat.name, sortCatMedia(media))
-        .map(({ id, url, media_type, label }) => ({ id, url, media_type, label }));
-    const primaryImage = getPrimaryImage(cat);
+    const allMedia = labelCatMedia(cat.name, sortCatMedia(media.filter(({ url }) => url?.trim())))
+        .map(({ id, url, media_type, label }) => ({ id, url: url.trim(), media_type, label }));
     const mainPhotoLabel = allMedia.find(({ url, media_type }) => url === primaryImage && media_type !== "video")?.label
-        ?? (primaryImage === "/avatar.jpg" ? "" : `${cat.name?.trim() || "Kot"} – zdjęcie 1`);
+        ?? `${cat.name?.trim() || "Kot"} – zdjęcie 1`;
 
     const isAdopted = cat.status === "adopted";
 

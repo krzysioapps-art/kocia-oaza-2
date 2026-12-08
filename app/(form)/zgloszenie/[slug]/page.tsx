@@ -6,6 +6,7 @@ import Button from "@/app/components/ui/Button";
 import Container from "@/app/components/ui/Container";
 import { isCatAvailableForAdoption } from "@/lib/adoption/cat-availability";
 import { createClient } from "@/lib/supabase/server";
+import { getCatPhoto } from "@/lib/utils/catMedia";
 import FormClient from "./FormClient";
 
 type PageProps = {
@@ -24,8 +25,7 @@ export default async function Page({ params }: PageProps) {
   name,
   slug,
   status,
-  image_url,
-  media:cat_media(url, is_primary)
+  media:cat_media(url, media_type, is_primary)
 `)
     .eq("slug", slug)
     .is("deleted_at", null)
@@ -33,6 +33,8 @@ export default async function Page({ params }: PageProps) {
 
   if (error) throw error;
   if (!cat) notFound();
+  const photo = getCatPhoto(cat);
+  if (!photo) notFound();
 
   if (!isCatAvailableForAdoption(cat.status)) {
     return (
@@ -47,5 +49,5 @@ export default async function Page({ params }: PageProps) {
     );
   }
 
-  return <FormClient cat={cat} />;
+  return <FormClient cat={{ id: cat.id, name: cat.name, slug: cat.slug, photo }} />;
 }

@@ -16,6 +16,8 @@ import Reveal from "@/app/components/ui/Reveal";
 import HomeSliderSection from "./HomeSliderSection";
 
 import { createClient } from "@/lib/supabase/client";
+import { getCatPhoto } from "@/lib/utils/catMedia";
+import type { Cat } from "@/types/cat";
 
 import { formatAge } from "@/lib/utils/formatAge";
 import { getWaitingLabel } from "@/lib/utils/getWaitingLabel";
@@ -363,20 +365,9 @@ function HelpSection() {
    CATS SECTION
 ========================================================= */
 
-function getPrimaryImage(cat: any) {
-  return (
-    cat.media?.find(
-      (media: any) => media.is_primary
-    )?.url ||
-    cat.media?.[0]?.url ||
-    cat.image_url ||
-    "/placeholder-cat.jpg"
-  );
-}
-
 function getStatusLabel(
   status?: CatStatus | null,
-  gender?: "male" | "female" | null
+  gender?: Cat["gender"]
 ) {
   switch (status) {
     case "reserved":
@@ -404,7 +395,7 @@ function getStatusLabel(
 
 function CatsSection() {
   const [latest, setLatest] =
-    useState<any[]>([]);
+    useState<(Cat & { image: string })[]>([]);
 
   const [loading, setLoading] =
     useState(true);
@@ -427,12 +418,10 @@ function CatsSection() {
 
         const filtered =
           (data ?? [])
-            .filter(
-              (cat) =>
-                (cat.media &&
-                  cat.media.length > 0) ||
-                cat.image_url
-            )
+            .flatMap((cat: Cat) => {
+              const image = getCatPhoto(cat);
+              return image ? [{ ...cat, image }] : [];
+            })
             .slice(0, 8);
 
         setLatest(filtered);
@@ -510,7 +499,7 @@ function CatsSection() {
               <div className="cats-section__image-wrap">
                 <img
                   className="cats-section__image"
-                  src={getPrimaryImage(cat)}
+                  src={cat.image}
                   alt={`Kot ${cat.name}`}
                 />
 

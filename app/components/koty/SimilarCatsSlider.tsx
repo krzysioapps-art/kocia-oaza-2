@@ -9,7 +9,7 @@ type Cat = {
   id: string;
   name: string;
   slug: string;
-  image_url?: string | null;
+  photo: string;
 };
 
 export default function SimilarCatsSlider({ cats }: { cats: Cat[] }) {
@@ -73,7 +73,7 @@ export default function SimilarCatsSlider({ cats }: { cats: Cat[] }) {
             >
               <img
                 className="card__media"
-                src={c.image_url ?? "/avatar.jpg"}
+                src={c.photo}
                 alt={c.name}
               />
 
