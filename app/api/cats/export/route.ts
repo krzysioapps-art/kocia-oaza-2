@@ -358,8 +358,8 @@ export async function POST(request: Request) {
      * PDF nie jest generowany tutaj.
      *
      * Zwracamy dane do widoku drukowania.
-     * Frontend otworzy stronę /panel/koty/eksport
-     * i wywoła window.print().
+     * Frontend przejdzie do /panel/koty/eksport w tej samej karcie
+     * i otworzy okno drukowania po wyrenderowaniu podglądu.
      */
     return NextResponse.json({
       cats,

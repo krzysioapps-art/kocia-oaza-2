@@ -1,9 +1,10 @@
 "use client";
 
-import {
-  useEffect,
-  useState,
-} from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { ArrowLeft, Printer } from "lucide-react";
+import "./export-print.css";
 
 type Cat = {
   id: string;
@@ -483,352 +484,117 @@ function FullFields({
   );
 }
 
-/* =========================================================
-   PAGE
-   ========================================================= */
+const exportTitles: Record<ExportData["mode"], string> = {
+  admin: "Lista administracyjna kotów",
+  full: "Pełna lista kotów",
+  names: "Lista kotów",
+};
 
-export default function CatsExportPage() {
-  const [data, setData] =
-    useState<ExportData | null>(
-      null,
-    );
-
-  const [
-    loading,
-    setLoading,
-  ] = useState(true);
-
-  useEffect(() => {
-    try {
-      const raw =
-        localStorage.getItem(
-          "cats-export",
-        );
-
-      if (!raw) {
-        setLoading(false);
-        return;
-      }
-
-      const parsed =
-        JSON.parse(raw) as ExportData;
-
-      if (
-        !parsed ||
-        !Array.isArray(
-          parsed.cats,
-        )
-      ) {
-        throw new Error(
-          "Nieprawidłowe dane eksportu.",
-        );
-      }
-
-      setData(parsed);
-
-      /*
-       * Dane są już w React state,
-       * więc możemy usunąć je z localStorage.
-       */
-      localStorage.removeItem(
-        "cats-export",
-      );
-
-      setLoading(false);
-
-      /*
-       * Czekamy aż tabela zostanie
-       * faktycznie wyrenderowana.
-       */
-      window.setTimeout(() => {
-        window.print();
-      }, 700);
-    } catch (error) {
-      console.error(
-        "Błąd eksportu:",
-        error,
-      );
-
-      localStorage.removeItem(
-        "cats-export",
-      );
-
-      setData(null);
-      setLoading(false);
-    }
-  }, []);
-
-  if (loading) {
-    return (
-      <main className="print-page print-page--loading">
-        <p>
-          Przygotowywanie eksportu...
-        </p>
-      </main>
-    );
+function ExportDocument({ data }: { data: ExportData }) {
+  const groups = new Map<string, Cat[]>();
+  for (const cat of data.cats) {
+    const location = data.groupBy === "location" ? cat.location?.trim() || "Brak lokalizacji" : "";
+    const group = groups.get(location);
+    if (group) group.push(cat);
+    else groups.set(location, [cat]);
   }
-
-  if (!data) {
-    return (
-      <main className="print-page print-page--error">
-        <header className="print-header">
-          <h1>
-            Kocia Oaza
-          </h1>
-
-          <h2>
-            Eksport kotów
-          </h2>
-        </header>
-
-        <p>
-          Brak danych eksportu.
-        </p>
-
-        <p>
-          Zamknij tę kartę i uruchom
-          eksport ponownie z panelu
-          administracyjnego.
-        </p>
-      </main>
-    );
-  }
-
-  /*
-   * ---------------------------------------------------------
-   * ADMINISTRACYJNA
-   * ---------------------------------------------------------
-   *
-   * Cała administracyjna lista jest jedną tabelą.
-   * Jeżeli wybrano grupowanie po lokalizacji,
-   * przed każdą tabelą pojawia się nagłówek lokalizacji.
-   */
-
-  if (data.mode === "admin") {
-    const groups =
-      new Map<string, Cat[]>();
-
-    if (
-      data.groupBy ===
-      "location"
-    ) {
-      for (const cat of data.cats) {
-        const location =
-          cat.location?.trim() ||
-          "Brak lokalizacji";
-
-        if (
-          !groups.has(
-            location,
-          )
-        ) {
-          groups.set(
-            location,
-            [],
-          );
-        }
-
-        groups
-          .get(location)!
-          .push(cat);
-      }
-    } else {
-      groups.set(
-        "",
-        data.cats,
-      );
-    }
-
-    const entries =
-      [...groups.entries()].sort(
-        ([a], [b]) =>
-          a.localeCompare(
-            b,
-            "pl",
-          ),
-      );
-
-    return (
-      <main className="print-page print-page--admin">
-        <header className="print-header print-header--admin">
-          <div>
-            <h1>
-              Kocia Oaza
-            </h1>
-
-            <h2>
-              Lista administracyjna kotów
-            </h2>
-          </div>
-
-          <div className="print-header__meta">
-            <div>
-              Liczba kotów:{" "}
-              <strong>
-                {data.cats.length}
-              </strong>
-            </div>
-
-            <div>
-              Data eksportu:{" "}
-              {new Date().toLocaleDateString(
-                "pl-PL",
-              )}
-            </div>
-          </div>
-        </header>
-
-        {entries.map(
-          ([location, cats]) => (
-            <section
-              key={location}
-              className="print-admin-group"
-            >
-              {data.groupBy ===
-                "location" && (
-                <h3 className="print-admin-group__title">
-                  {location}
-                </h3>
-              )}
-
-              <AdminTable
-                cats={cats}
-              />
-            </section>
-          ),
-        )}
-      </main>
-    );
-  }
-
-  /*
-   * ---------------------------------------------------------
-   * POZOSTAŁE FORMATY
-   * ---------------------------------------------------------
-   */
-
-  const groups =
-    new Map<string, Cat[]>();
-
-  if (
-    data.groupBy ===
-    "location"
-  ) {
-    for (const cat of data.cats) {
-      const location =
-        cat.location?.trim() ||
-        "Brak lokalizacji";
-
-      if (
-        !groups.has(
-          location,
-        )
-      ) {
-        groups.set(
-          location,
-          [],
-        );
-      }
-
-      groups
-        .get(location)!
-        .push(cat);
-    }
-  } else {
-    groups.set(
-      "",
-      data.cats,
-    );
-  }
-
-  const entries =
-    [...groups.entries()].sort(
-      ([a], [b]) =>
-        a.localeCompare(
-          b,
-          "pl",
-        ),
-    );
+  const entries = [...groups.entries()].sort(([a], [b]) => a.localeCompare(b, "pl"));
 
   return (
-    <main className="print-page">
+    <article className={`print-page print-page--${data.mode}`}>
       <header className="print-header">
-        <h1>
-          Kocia Oaza
-        </h1>
-
-        <h2>
-          {data.mode ===
-          "names"
-            ? "Lista kotów"
-            : "Pełna lista kotów"}
-        </h2>
-
-        <p>
-          Liczba kotów:{" "}
-          <strong>
-            {data.cats.length}
-          </strong>
-        </p>
-
-        <p>
-          Data eksportu:{" "}
-          {new Date().toLocaleDateString(
-            "pl-PL",
-          )}
-        </p>
+        <div>
+          <p>Kocia Oaza</p>
+          <h1>{exportTitles[data.mode]}</h1>
+        </div>
+        <div className="print-header__meta">
+          <strong>Liczba kotów: {data.cats.length}</strong>
+          <span>{new Date().toLocaleDateString("pl-PL")}</span>
+        </div>
       </header>
 
-      {entries.map(
-        ([location, cats]) => (
-          <section
-            key={location}
-            className="print-group"
-          >
-            {data.groupBy ===
-              "location" && (
-              <h3>
-                {location}
-              </h3>
-            )}
+      {entries.map(([location, cats]) => (
+        <section key={location} className="print-group">
+          {location && <h2 className="print-group__title">{location}</h2>}
+          {data.mode === "admin" && <AdminTable cats={cats} />}
+          {data.mode === "names" && (
+            <ul className="print-names">
+              {cats.map((cat) => <li key={cat.id}>{value(cat.name)}</li>)}
+            </ul>
+          )}
+          {data.mode === "full" && cats.map((cat) => (
+            <section key={cat.id} className="print-cat">
+              <h3>{value(cat.name)}</h3>
+              <FullFields cat={cat} />
+            </section>
+          ))}
+        </section>
+      ))}
+    </article>
+  );
+}
 
-            {data.mode ===
-            "names" ? (
-              cats.map(
-                (cat) => (
-                  <div
-                    key={cat.id}
-                    className="print-name"
-                  >
-                    {value(
-                      cat.name,
-                    )}
-                  </div>
-                ),
-              )
-            ) : (
-              cats.map(
-                (cat) => (
-                  <article
-                    key={cat.id}
-                    className="print-cat"
-                  >
-                    <h4>
-                      {value(
-                        cat.name,
-                      )}
-                    </h4>
+export default function CatsExportPage() {
+  const router = useRouter();
+  const [data, setData] = useState<ExportData | null | undefined>(undefined);
 
-                    <FullFields
-                      cat={cat}
-                    />
-                  </article>
-                ),
-              )
-            )}
-          </section>
-        ),
-      )}
+  useEffect(() => {
+    const readExport = window.setTimeout(() => {
+      try {
+        const raw = sessionStorage.getItem("cats-export");
+        if (!raw) {
+          setData(null);
+          return;
+        }
+
+        sessionStorage.removeItem("cats-export");
+        const parsed = JSON.parse(raw) as ExportData | null;
+        if (!parsed || !Array.isArray(parsed.cats) || !Object.hasOwn(exportTitles, parsed.mode)) {
+          throw new Error("Nieprawidłowe dane eksportu.");
+        }
+
+        setData(parsed);
+      } catch (error) {
+        console.error("Błąd eksportu:", error);
+        setData(null);
+      }
+    }, 0);
+
+    return () => window.clearTimeout(readExport);
+  }, []);
+
+  useEffect(() => {
+    if (!data) return;
+
+    const returnToList = () => router.back();
+    window.addEventListener("afterprint", returnToList, { once: true });
+
+    let printFrame = 0;
+    const previewFrame = window.requestAnimationFrame(() => {
+      printFrame = window.requestAnimationFrame(() => window.print());
+    });
+    return () => {
+      window.removeEventListener("afterprint", returnToList);
+      window.cancelAnimationFrame(previewFrame);
+      window.cancelAnimationFrame(printFrame);
+    };
+  }, [data, router]);
+
+  return (
+    <main className="cats-print-preview">
+      <div className="cats-print-toolbar">
+        <Link className="button button--outline" href="/panel/koty">
+          <ArrowLeft size={17} aria-hidden="true" /> Wróć do listy kotów
+        </Link>
+        {data && (
+          <button type="button" className="button button--primary" onClick={() => window.print()}>
+            <Printer size={17} aria-hidden="true" /> Drukuj lub zapisz PDF
+          </button>
+        )}
+      </div>
+      {data && <ExportDocument data={data} />}
+      {data === undefined && <p role="status">Przygotowywanie podglądu…</p>}
+      {data === null && <p role="status">Brak danych eksportu. Wróć do listy kotów i ponów eksport.</p>}
     </main>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   Download,
   FileText,
@@ -29,6 +30,7 @@ export default function CatsExport({
   filteredCatIds,
   selectedCatIds,
 }: Props) {
+  const router = useRouter();
   const [open, setOpen] =
     useState(false);
 
@@ -171,29 +173,9 @@ export default function CatsExport({
       const data =
         await response.json();
 
-      /*
-       * localStorage jest współdzielony
-       * pomiędzy kartami tego samego originu.
-       *
-       * sessionStorage może być osobne dla
-       * nowo otwartej karty, przez co strona
-       * eksportu dostawała null.
-       */
-      localStorage.setItem(
-        "cats-export",
-        JSON.stringify(data),
-      );
-
-      /*
-       * Otwieramy stronę eksportu dopiero
-       * po zapisaniu danych.
-       */
-      window.open(
-        "/panel/koty/eksport",
-        "_blank",
-      );
-
+      sessionStorage.setItem("cats-export", JSON.stringify(data));
       setOpen(false);
+      router.push("/panel/koty/eksport");
     } catch (error) {
       console.error(error);
 

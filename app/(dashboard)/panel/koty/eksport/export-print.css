@@ -1,0 +1,227 @@
+@page cats-export-standard {
+    size: A4 portrait;
+    margin: 13mm;
+}
+
+@page cats-export-wide {
+    size: A4 landscape;
+    margin: 10mm;
+}
+
+.cats-print-preview {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.cats-print-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.cats-print-toolbar .button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.print-page {
+    --ink: #172e2b;
+    --accent: #205b52;
+    --rule: #a9bfba;
+    --tint: #eaf3f0;
+
+    max-width: 210mm;
+    margin: 0 auto;
+    padding: clamp(14px, 3vw, 36px);
+    background: white;
+    color: var(--ink);
+    box-shadow: 0 2px 16px #172e2b20;
+    font: 10pt/1.45 Arial, sans-serif;
+}
+
+.print-page--admin {
+    max-width: 297mm;
+}
+
+.print-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    margin-bottom: 18px;
+    padding: 0 0 12px;
+    border-bottom: 2px solid var(--accent);
+}
+
+.print-header p {
+    margin: 0 0 4px;
+    color: var(--accent);
+    font-weight: 700;
+}
+
+.print-header h1 {
+    margin: 0;
+    color: var(--ink);
+    font: 700 20pt/1.12 Arial, sans-serif;
+}
+
+.print-header__meta {
+    display: grid;
+    gap: 2px;
+    font-size: 9pt;
+}
+
+.print-group + .print-group {
+    margin-top: 16px;
+}
+
+.print-group__title {
+    margin: 0 0 8px;
+    padding: 5px 8px;
+    border-left: 3px solid var(--accent);
+    background: var(--tint);
+    color: var(--ink);
+    font: 700 11pt/1.25 Arial, sans-serif;
+    overflow-wrap: anywhere;
+}
+
+.print-admin-table-wrap {
+    overflow-x: auto;
+}
+
+.print-admin-table {
+    width: 100%;
+    min-width: 860px;
+    border-collapse: collapse;
+    font-size: 9pt;
+    line-height: 1.25;
+}
+
+.print-admin-table th,
+.print-admin-table td {
+    padding: 5px 4px;
+    border-bottom: 1px solid var(--rule);
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+}
+
+.print-admin-table th {
+    background: var(--tint);
+    color: var(--ink);
+    font-weight: 700;
+}
+
+.print-admin-table tbody tr:nth-child(even) {
+    background: #f5f8f7;
+}
+
+.print-admin-table__name {
+    font-weight: 700;
+}
+
+.print-names {
+    columns: 2 185px;
+    column-gap: 24px;
+    margin: 0;
+    padding-inline-start: 20px;
+}
+
+.print-names li {
+    padding: 4px 0;
+    border-bottom: 1px solid var(--rule);
+    overflow-wrap: anywhere;
+}
+
+.print-cat {
+    margin-bottom: 10px;
+    padding: 9px 10px;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+}
+
+.print-cat h3 {
+    margin: 0 0 6px;
+    color: var(--accent);
+    font: 700 12pt/1.2 Arial, sans-serif;
+}
+
+.print-cat__fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 3px 12px;
+    overflow-wrap: anywhere;
+}
+
+@media print {
+    body:has(.cats-print-preview) {
+        margin: 0;
+        background: white;
+    }
+
+    body:has(.cats-print-preview) .dashboard-root {
+        display: block;
+        height: auto;
+        min-height: 0;
+        overflow: visible;
+        background: white;
+    }
+
+    body:has(.cats-print-preview) .dashboard-content {
+        overflow: visible;
+    }
+
+    body:has(.cats-print-preview) .dashboard-topbar,
+    body:has(.cats-print-preview) .cookie-consent,
+    body:has(.cats-print-preview) .cookie-settings,
+    .cats-print-toolbar {
+        display: none;
+    }
+
+    .cats-print-preview,
+    .print-page {
+        width: auto;
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+    }
+
+    .print-page {
+        page: cats-export-standard;
+        print-color-adjust: exact;
+    }
+
+    .print-page--admin {
+        page: cats-export-wide;
+    }
+
+    .print-header,
+    .print-group__title {
+        break-after: avoid;
+    }
+
+    .print-admin-table-wrap {
+        overflow: visible;
+    }
+
+    .print-admin-table {
+        min-width: 0;
+        font-size: 8pt;
+    }
+
+    .print-admin-table thead {
+        display: table-header-group;
+    }
+
+    .print-admin-table tr,
+    .print-cat,
+    .print-names li {
+        break-inside: avoid;
+    }
+}
