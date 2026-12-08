@@ -172,7 +172,7 @@ export default function FormClient({ cat, initialType }: Props) {
 
             if (!response.ok) {
                 const result: unknown = await response.json().catch(() => null);
-                if (response.status === 400 && result && typeof result === "object"
+                if ((response.status === 400 || response.status === 429) && result && typeof result === "object"
                     && "error" in result && typeof result.error === "string") {
                     setSubmitError(result.error);
                     return;

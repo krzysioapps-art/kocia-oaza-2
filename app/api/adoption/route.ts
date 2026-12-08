@@ -1,6 +1,5 @@
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@supabase/supabase-js";
 import { sendEmail } from "@/lib/email";
-import { isCatAvailableForAdoption } from "@/lib/adoption/cat-availability";
 import { validateAdoptionSubmission } from "@/lib/adoption/form-validation";
 
 function escapeHtml(value: unknown) {
@@ -22,38 +21,38 @@ export async function POST(req: Request) {
   const { cat_id, data, form_type } = validated.submission;
 
   try {
-    const supabase = await createClient();
-
-    let catName = "Nie wskazano";
-
-    if (cat_id) {
-      const { data: cat, error } = await supabase
-        .from("cats")
-        .select("name, status")
-        .eq("id", cat_id)
-        .is("deleted_at", null)
-        .maybeSingle();
-
-      if (error) throw error;
-      if (!cat) {
-        return Response.json({ error: "Nie znaleziono wybranego kota." }, { status: 400 });
-      }
-
-      if (!isCatAvailableForAdoption(cat.status)) {
-        return Response.json({ error: "Ten kot jest obecnie niedostępny do adopcji." }, { status: 400 });
-      }
-
-      catName = cat.name || catName;
+    const secretKey = process.env.SUPABASE_SECRET_KEY;
+    if (!secretKey) {
+      throw new Error("Missing SUPABASE_SECRET_KEY");
     }
 
-    const { error } = await supabase.from("adoption_forms").insert({
-      cat_id,
-      data,
-      form_type,
-      status: "new",
+    const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, secretKey, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    });
+    const { data: result, error } = await supabase.rpc("submit_adoption_form", {
+      p_cat_id: cat_id,
+      p_data: data,
+      p_form_type: form_type,
     });
 
     if (error) throw error;
+    switch (result?.status) {
+      case "cat_not_found":
+        return Response.json({ error: "Nie znaleziono wybranego kota." }, { status: 400 });
+      case "cat_unavailable":
+        return Response.json({ error: "Ten kot jest obecnie niedostępny do adopcji." }, { status: 400 });
+      case "rate_limited":
+        return Response.json(
+          { error: "Osiągnięto limit zgłoszeń. Spróbuj ponownie później." },
+          { status: 429 },
+        );
+      case "saved":
+        break;
+      default:
+        throw new Error("Unexpected adoption submission result");
+    }
+
+    const catName = result.cat_name || "Nie wskazano";
 
     // =========================
     // 3. TYP ZGŁOSZENIA
@@ -302,10 +301,10 @@ export async function POST(req: Request) {
     });
 
   } catch (error) {
-    console.error(
-      "ADOPTION API ERROR:",
-      error
-    );
+    console.error("ADOPTION API ERROR", {
+      code: error && typeof error === "object" && "code" in error ? error.code : undefined,
+      message: error instanceof Error ? error.message : undefined,
+    });
 
     return Response.json(
       {

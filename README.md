@@ -10,8 +10,10 @@ npm ci
 
 Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in
 `.env.local` using the project URL and publishable (or legacy anon) key from
-**Supabase Dashboard → Project Settings → API**. Do not use a `service_role` key in this app. Keep `.env.local` local
-and untracked. Restart the dev server after changing environment variables.
+**Supabase Dashboard → Project Settings → API**. For the adoption endpoint, set
+`SUPABASE_SECRET_KEY` to a Supabase secret key from the same project in the
+server environment. Keep it out of `NEXT_PUBLIC_*` variables and version control.
+Restart the dev server after changing environment variables.
 
 ## Administrator setup
 
@@ -29,13 +31,21 @@ returning id, raw_app_meta_data -> 'kocia_oaza_admin' as panel_admin;
 Sign in at `/panel-login` with that account. The old panel password and
 session-secret environment variables are no longer used.
 
-Deploy the updated application and verify the new sign-in before applying
-[the RLS migration](supabase/migrations/20261206000100_restrict_public_data_access.sql)
-to the same database. The migration replaces policies on `adoption_forms`,
-`cats`, `cat_media`, `fundraisers`, and `posts`. The updated public form
-inserts a submission without requesting it back. After applying the migration,
-verify a public form submission, the administrator's ability to view it, and
-that an anonymous client cannot read it.
+## Adoption form deployment
+
+1. Verify the panel sign-in with Supabase Auth and confirm that
+   [the baseline RLS migration](supabase/migrations/20261206000100_restrict_public_data_access.sql)
+   has been applied. Apply it if needed after verifying sign-in.
+2. Run [the submission function migration](supabase/migrations/20261208000100_add_adoption_submission_rpc.sql)
+   on the target database. Set `SUPABASE_SECRET_KEY` and deploy the application.
+   The function accepts up to 3 submissions per email and 60 across all emails
+   in the preceding hour. The endpoint returns HTTP 429 when a limit is reached.
+3. Submit a test form through the site and confirm an administrator can read it.
+   Then run [the permissions cutover](supabase/migrations/20261208000200_remove_public_adoption_insert.sql)
+   and repeat the test. Verify that an anonymous client is denied direct reads,
+   direct inserts and calls to the submission function.
+
+Run the two new migrations separately with the application deployment between them.
 
 Set `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and
 `CLOUDINARY_API_SECRET` to enable media uploads and deletion from the panel.
